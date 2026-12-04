@@ -11,7 +11,7 @@ data takes a function the app gives it.
 
 ## `useFollow`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `useFollow(ref, following?)` returns `{ following, jump }`. It keeps a scrolling element pinned to its end as content
 arrives, until the person scrolls away; `jump()` goes back to the end. A `following` you pass controls it instead.
@@ -23,7 +23,7 @@ const { following, jump } = useFollow(ref);
 
 ## `useNow`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `useNow(every = 1000, now?)` returns the time in milliseconds, ticking every `every` milliseconds. A `now` you pass is
 returned as it is, and nothing ticks.
@@ -34,7 +34,7 @@ const now = useNow(1000);
 
 ## `useElapsed`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `useElapsed(from, to?, now?)` returns the milliseconds from `from` to `to`, or to now while `to` is missing. Each takes
 an ISO time or epoch milliseconds.
@@ -47,7 +47,7 @@ See also [`formatElapsed`](/reference/core/#formatelapsed).
 
 ## `usePacedText`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `usePacedText(text, { pace = 90, paced = true })` returns the text so far, revealed a few words at a time at `pace`
 characters a second, and never more than about half a second behind. When `text` is replaced rather than extended, it
@@ -59,7 +59,7 @@ const shown = usePacedText(turn.text);
 
 ## `useStream`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `useStream(subscribe)` returns the latest value a subscription pushed. `useStream(subscribe, reduce, initial)` folds
 each value into a state. `subscribe` takes a function to call with each value and returns a function that stops it.
@@ -74,7 +74,7 @@ See also [`reduce`](/reference/core/#reduce).
 
 ## `useSelection`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `useSelection(ref)` returns `{ selected, clear }`. `selected` is the text selected inside the element and its
 rectangle, or `null` when nothing inside it is selected.
@@ -85,7 +85,7 @@ const { selected } = useSelection(ref);
 
 ## `HostProvider`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `<HostProvider host={...}>` gives every component inside it what only the app can do. Each field you leave out keeps
 its web default, and a provider inside another changes only what it names.
