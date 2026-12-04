@@ -84,7 +84,8 @@ describe('the changelog after changeset version', () => {
     const tight = announced.replace('A fix.\n  \n', 'A fix.\n');
     const long = announced.replaceAll('```', '````');
     const tildes = announced.replaceAll('```', '~~~');
-    for (const text of [announced, plain, tight, long, tildes])
+    const spaced = announced.replace('```announce', '``` announce');
+    for (const text of [announced, plain, tight, long, tildes, spaced])
       expect(changelogSection(tidyChangelog(text, '2026-12-04').text, '1.0.2')).toBe(
         '### Patch Changes\n\n- A fix.',
       );
