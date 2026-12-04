@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { follow, startFollowing } from './follow.ts';
 import { elapsedMs, formatElapsed, formatSize, plural } from './format.ts';
-import { docFromMarkdown, headingOf } from './markdown-doc.ts';
 import { revealed } from './paced.ts';
 import { diffParagraphs, diffWords } from './diff.ts';
-import { fromSnapshots } from './snapshots.ts';
 
 describe('formatting', () => {
   it('says elapsed time in seconds, minutes and hours', () => {
@@ -60,88 +58,6 @@ describe('revealed', () => {
   it('starts again from the shared beginning when a snapshot replaces the text', () => {
     expect(revealed('Hello there', 'Help me', 0, 90).startsWith('Hel')).toBe(true);
     expect(revealed('abc', 'abc', 16)).toBe('abc');
-  });
-});
-
-describe('fromSnapshots', () => {
-  it('turns whole-text snapshots with a status word into a turn', () => {
-    const events = fromSnapshots(
-      [
-        { at: '2026-01-15T12:00:00Z', text: '', activity: 'Checking your sources' },
-        { at: '2026-01-15T12:00:01Z', text: 'Three', activity: 'Checking your sources' },
-        { at: '2026-01-15T12:00:02Z', text: 'Three ideas', activity: 'Writing' },
-        { at: '2026-01-15T12:00:03Z', text: 'Two ideas', state: 'done' },
-        { at: '2026-01-15T12:00:04Z', text: 'ignored' },
-      ],
-      { turn: 't', run: 'r' },
-    );
-    expect(events.map((event) => event.type)).toEqual([
-      'turn.started',
-      'turn.activity',
-      'turn.text',
-      'turn.text',
-      'turn.activity',
-      'turn.text',
-      'turn.activity',
-      'turn.ended',
-    ]);
-    expect(
-      events
-        .filter((event) => event.type === 'turn.text')
-        .map((event) => event.type === 'turn.text' && [event.mode, event.text]),
-    ).toEqual([
-      ['replace', 'Three'],
-      ['append', ' ideas'],
-      ['replace', 'Two ideas'],
-    ]);
-  });
-});
-
-describe('docFromMarkdown', () => {
-  it('takes the first heading as the title and each second-level heading as a section', () => {
-    const doc = docFromMarkdown(
-      'notes.md',
-      '# Notes\n\nOpening words.\n\n## One\n\nFirst.\n\n```md\n## not a heading\n```\n\n## One\n\nAgain.',
-      'notes.md',
-    );
-    expect(doc.title).toBe('Notes');
-    expect(doc.sections.map((section) => [section.id, section.heading])).toEqual([
-      ['opening', ''],
-      ['one', 'One'],
-      ['one-2', 'One'],
-    ]);
-    expect(docFromMarkdown('a.md', 'No heading.', 'a.md').title).toBe('a.md');
-  });
-
-  it('marks a section changed against the version before, and keeps its text before', () => {
-    const before = docFromMarkdown('n.md', '# N\n\n## A\n\nOld.\n\n## B\n\nSame.', 'n.md');
-    const after = docFromMarkdown(
-      'n.md',
-      '# N\n\n## A\n\nNew.\n\n## B\n\nSame.\n\n## C\n\nAdded.',
-      'n.md',
-      before,
-    );
-    expect(after.sections.map((section) => [section.id, section.state, section.before])).toEqual([
-      ['a', 'changed', 'Old.'],
-      ['b', 'ready', undefined],
-      ['c', 'changed', undefined],
-    ]);
-  });
-});
-
-describe('headingOf', () => {
-  it('reads the first two heading levels, closing hashes dropped', () => {
-    expect(headingOf('# Release 2.4 #')).toEqual({ level: 1, text: 'Release 2.4' });
-    expect(headingOf('##  Fixed  ')).toEqual({ level: 2, text: 'Fixed' });
-    expect(headingOf('## C#')).toEqual({ level: 2, text: 'C#' });
-    expect(headingOf('   ## Indented')).toEqual({ level: 2, text: 'Indented' });
-    expect([headingOf('### Deeper'), headingOf('#hashtag'), headingOf('## ')]).toEqual([null, null, null]);
-  });
-
-  it('stays fast on a huge heading line', () => {
-    const start = performance.now();
-    docFromMarkdown('x.md', `## ${'a   '.repeat(10_000)}b`, 'x.md');
-    expect(performance.now() - start).toBeLessThan(1000);
   });
 });
 

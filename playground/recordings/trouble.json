@@ -1,5 +1,9 @@
 {
   "version": 1,
+  "source": {
+    "kind": "claude-code",
+    "session": "7a0b11e2-trouble"
+  },
   "title": "Clean up and push",
   "events": [
     {
@@ -8,7 +12,8 @@
       "run": {
         "id": "7a0b11e2-trouble",
         "title": "Clean up and push",
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-5",
+        "cwd": "~/shop"
       }
     },
     {
@@ -56,7 +61,15 @@
       "step": {
         "id": "toolu_t1",
         "kind": "command",
-        "label": "Ran Remove the build folders"
+        "label": "Ran Remove the build folders",
+        "tool": {
+          "name": "Bash",
+          "call": "toolu_t1"
+        },
+        "slot": {
+          "response": 1,
+          "call": 1
+        }
       }
     },
     {
@@ -86,7 +99,9 @@
             "intent": "decline"
           }
         ],
-        "waiting": "blocked"
+        "waiting": "blocked",
+        "kind": "permission",
+        "tool": "Bash"
       }
     },
     {
@@ -106,7 +121,15 @@
       "step": {
         "id": "toolu_t2",
         "kind": "command",
-        "label": "Ran export API_TOKEN=[secret] && git push origin main"
+        "label": "Ran export API_TOKEN=[secret] && git push origin main",
+        "tool": {
+          "name": "Bash",
+          "call": "toolu_t2"
+        },
+        "slot": {
+          "response": 2,
+          "call": 1
+        }
       }
     },
     {
@@ -120,7 +143,8 @@
       "at": "2026-01-15T11:50:14.000Z",
       "turn": "7a0b11e2-trouble:7a0b-0002",
       "text": "The push failed: the remote has work this branch doesn't. I'll pull first, then",
-      "mode": "append"
+      "mode": "append",
+      "response": 3
     },
     {
       "type": "turn.ended",
@@ -171,7 +195,8 @@
       "at": "2026-01-15T11:50:21.000Z",
       "turn": "7a0b11e2-trouble:7a0b-0009",
       "text": "Understood. Nothing was pushed, and the build folders are still there.",
-      "mode": "append"
+      "mode": "append",
+      "response": 1
     },
     {
       "type": "turn.ended",

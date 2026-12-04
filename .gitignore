@@ -12,3 +12,4 @@ docs/src/content/docs/reference/cli.mdx
 docs/src/content/docs/reference/json.mdx
 docs/src/content/docs/reference/tokens.mdx
 docs/public/schema/
+!vendor/*.tgz

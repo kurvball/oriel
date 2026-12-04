@@ -37,7 +37,7 @@ const SNAPSHOTS = fromSnapshots(
       state: 'done',
     },
   ],
-  { turn: 'snapshot', run: 'snapshot', speaker: { kind: 'agent', name: 'Assistant' } },
+  { turn: 'snapshot', run: 'snapshot', speaker: { kind: 'agent', name: 'Assistant' }, scrub: false },
 );
 
 export function ConversationScreen() {

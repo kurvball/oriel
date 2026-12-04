@@ -55,6 +55,10 @@ pnpm add https://github.com/kurvball/oriel/releases/download/v<version>/kurvball
 
 Oriel needs React 19, and Node 22.18 or later for `oriel record`.
 
+Oriel carries Acta, the record it draws, inside its own tarball (`bundleDependencies`), so it installs with no access
+to Acta's repository. npm and pnpm install it that way, and the smoke test proves it; other package managers aren't
+tested.
+
 ## The name
 
 An oriel is a bay window that juts out from an upper wall, usually of stone, to give a wider view: the window people

@@ -50,10 +50,11 @@ const IMPORTS = [
   "import { renderToString } from 'react-dom/server';",
   "import { createElement } from 'react';",
   "import { LiveLine, HostProvider } from '@kurvball/oriel';",
-  "import { replay, fromClaudeCode, formatElapsed } from '@kurvball/oriel/core';",
+  "import { canonical, replay, fromClaudeCode, formatElapsed } from '@kurvball/oriel/core';",
   "import { useFollow, useNow } from '@kurvball/oriel/hooks';",
   "if (typeof useFollow !== 'function' || typeof useNow !== 'function' || typeof fromClaudeCode !== 'function') process.exit(1);",
   "if (replay([]).runs.length !== 0 || formatElapsed(63000) !== '1m 3s') process.exit(1);",
+  'if (canonical({ version: 1, events: [] }).version !== 1) process.exit(1);',
   "const html = renderToString(createElement(HostProvider, null, createElement(LiveLine, { activity: 'Reading', started: 0, now: 12000 })));",
   "if (!html.includes('data-slot=\"live-line\"') || !html.includes('12s')) { console.error(html); process.exit(1); }",
 ].join('\n');
@@ -91,6 +92,10 @@ function smoke(): void {
     );
     const installed = join(project, 'node_modules', '@kurvball', 'oriel');
     for (const file of FILES) assert.ok(existsSync(join(installed, file)), `the package has no ${file}`);
+    const acta = JSON.parse(
+      readFileSync(join(installed, 'node_modules', '@kurvball', 'acta', 'package.json'), 'utf8'),
+    ) as { version: string };
+    assert.match(acta.version, /^\d+\.\d+\.\d+$/, 'the package carries Acta inside it');
     const leaked = walk(join(installed, 'dist')).filter((file) => LEFT_OUT.test(file));
     assert.deepEqual(leaked, [], 'stories, tests and reach scripts stay out of the package');
     const styles = readFileSync(join(installed, 'dist/styles.css'), 'utf8');
@@ -131,7 +136,7 @@ function smoke(): void {
     ].join('\n');
     must(process.execPath, ['--input-type=module', '-e', selection], project);
     process.stdout.write(
-      `The ${tarball} tarball installs, every entry loads, ./highlight colours code, ./selection-ask loads with Base UI, the agent skill ships, and oriel record runs in a fresh project.\n`,
+      `The ${tarball} tarball installs, every entry loads with the Acta it carries, ./highlight colours code, ./selection-ask loads with Base UI, the agent skill ships, and oriel record runs in a fresh project.\n`,
     );
   } finally {
     if (KEEP) process.stdout.write(`Kept ${work}\n`);

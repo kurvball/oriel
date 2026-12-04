@@ -153,6 +153,10 @@ export function jsonPage(): string[] {
   const lines = [
     'Oriel publishes two JSON Schemas, draft 2020-12. Each is served at its `$id`, so a validator can fetch it by name.',
     '',
+    "They are Oriel 1.0's, frozen. From 1.1 the record is Acta's, and Acta's schemas describe it, open within version 1:",
+    "they sit in the Acta package inside Oriel's (`node_modules/@kurvball/acta/schema/v1/`). A recording these schemas",
+    "take still reads and replays, but one 1.1 writes carries fields they don't take, so validate it with Acta's.",
+    '',
     '| Schema | `$id` |',
     '| --- | --- |',
     '| Recording | [`/schema/v1/recording.schema.json`](/schema/v1/recording.schema.json) |',
@@ -265,7 +269,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       description:
         'The recording and view-model schemas, every event and every field, with the version each arrived in.',
       type: 'reference',
-      source: 'scripts/schemas.ts',
+      source: 'schema/v1/',
     },
     jsonPage(),
   );

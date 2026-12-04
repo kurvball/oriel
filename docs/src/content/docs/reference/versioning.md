@@ -28,6 +28,10 @@ Release with the package's tarball attached, and its changes are in the [changel
 Before 1.0.0, a minor release may change a shape, and its changelog entry says so. From 1.0.0, a JSON shape that
 changes is a major release and a new `schema/v2/`.
 
+From 1.1.0, the record is Acta's, and it grows by Acta's rules: open within version 1, with new optional fields and
+event types in minor releases. Acta's schemas describe it; Oriel's `schema/v1/` is 1.0's, frozen, and a recording 1.1
+writes carries fields that schema doesn't take.
+
 ## Which versions get fixes
 
 The latest minor version of the latest major version.

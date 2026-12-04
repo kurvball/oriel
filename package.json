@@ -87,12 +87,16 @@
     "browsers": "node scripts/browsers.ts"
   },
   "dependencies": {
+    "@kurvball/acta": "file:vendor/kurvball-acta-0.4.0.tgz",
     "hast-util-to-jsx-runtime": "2.3.7",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-gfm": "3.1.0",
     "mdast-util-to-hast": "13.2.2",
     "micromark-extension-gfm": "3.0.0"
   },
+  "bundleDependencies": [
+    "@kurvball/acta"
+  ],
   "peerDependencies": {
     "@base-ui/react": "^1.9.0",
     "react": "^19.0.0",

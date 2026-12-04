@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Run } from './model.ts';
+import type { Run } from '@kurvball/acta';
 import { runTree } from './run-tree.ts';
 
 const at = '2026-01-15T12:00:00Z';
