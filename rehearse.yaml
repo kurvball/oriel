@@ -1,0 +1,17 @@
+base: main
+prepare: pnpm install --frozen-lockfile --offline
+services:
+  playground:
+    describe: The playground, a page per component and the gate screens.
+    up: pnpm exec vite --config playground/vite.config.ts --host 127.0.0.1 --port {{port}} --strictPort
+    port: auto
+    ready: http://127.0.0.1:{{port}}/
+    timeout: 120
+scenarios:
+  pieces:
+    paths: ['src/components/*/*.stories.tsx']
+    preview: playground/preview.tsx
+    styles: src/styles.css
+    config: playground/vite.config.ts
+    schemes: [light, dark]
+  flows: ['src/components/*/reach.ts', 'src/components/*/*.flow.yaml', 'playground/screens/*/reach.ts']

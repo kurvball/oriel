@@ -1,0 +1,15 @@
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--oriel-font-sans);
+  line-height: var(--oriel-line-body);
+}
+
+.oriel-preview {
+  padding: var(--oriel-space-4);
+}
