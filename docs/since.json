@@ -12,13 +12,13 @@
     "show": "1.3.0",
     "show --json": "1.3.0",
     "mcp": "1.3.0",
-    "init": "unreleased",
-    "init --dir": "unreleased",
-    "init --css": "unreleased",
-    "init --components": "unreleased",
-    "init --dry-run": "unreleased",
-    "init --force": "unreleased",
-    "init --json": "unreleased"
+    "init": "1.5.0",
+    "init --dir": "1.5.0",
+    "init --css": "1.5.0",
+    "init --components": "1.5.0",
+    "init --dry-run": "1.5.0",
+    "init --force": "1.5.0",
+    "init --json": "1.5.0"
   },
   "json": {
     "recording": "0.1.0",
@@ -26,7 +26,7 @@
     "field told": "1.0.0",
     "list": "1.3.0",
     "show": "1.3.0",
-    "init": "unreleased"
+    "init": "1.5.0"
   },
   "tokens": {
     "*": "0.1.0",
