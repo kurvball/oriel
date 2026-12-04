@@ -75,6 +75,22 @@ describe('the changelog after changeset version', () => {
     expect(tidied.indexOf('Every change a user')).toBeLessThan(tidied.indexOf('## 1.0.2'));
   });
 
+  it('drops the block that announces a change to Rehearse', () => {
+    const announced = KEPT.replace(
+      '# Changelog\n',
+      '# Changelog\n\n## 1.0.2\n\n### Patch Changes\n\n- abc1234: A fix.\n  \n  ```announce\n  rehearse: contracts/record.rehearse.yaml\n  ```\n',
+    );
+    const plain = announced.replace('A fix.\n  \n', 'A fix.\n\n');
+    const tight = announced.replace('A fix.\n  \n', 'A fix.\n');
+    const long = announced.replaceAll('```', '````');
+    const tildes = announced.replaceAll('```', '~~~');
+    const spaced = announced.replace('```announce', '``` announce');
+    for (const text of [announced, plain, tight, long, tildes, spaced])
+      expect(changelogSection(tidyChangelog(text, '2026-12-04').text, '1.0.2')).toBe(
+        '### Patch Changes\n\n- A fix.',
+      );
+  });
+
   it('dates a version once, however often it runs', () => {
     const once = tidyChangelog(versioned, '2026-12-04').text;
     expect(tidyChangelog(once, '2026-12-05').text).toBe(once);

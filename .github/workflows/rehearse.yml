@@ -1,0 +1,50 @@
+name: Rehearse
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rehearse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: What the change reaches, against the base
+    if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm exec playwright-core install --with-deps chromium
+      - name: Stories, flows and contracts the change reaches, compared with the base
+        id: compare
+        run: |
+          set +e
+          pnpm exec rehearse compare --affected --parallel 2 --base "origin/$BASE" --announce-from changesets --gate > "$RUNNER_TEMP/rehearse-answer.json"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+        env:
+          BASE: ${{ github.base_ref }}
+      - name: The gate answer, in the job's summary and on the lines it names
+        if: always() && steps.compare.outcome != 'skipped'
+        run: |
+          node scripts/gate-summary.ts "$RUNNER_TEMP/rehearse-answer.json" "$CODE" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/gate-summary.ts "$RUNNER_TEMP/rehearse-answer.json" "$CODE" --annotations
+        env:
+          CODE: ${{ steps.compare.outputs.code }}
+      - name: Stop what the comparison started
+        if: always() && steps.compare.outcome != 'skipped'
+        run: pnpm exec rehearse down --all
