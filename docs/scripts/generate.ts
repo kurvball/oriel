@@ -151,9 +151,9 @@ export function jsonPage(): string[] {
   const model = readSchema('view-model.schema.json');
   const recording = readSchema('recording.schema.json');
   const lines = [
-    'Oriel publishes two JSON Schemas, draft 2020-12. Each is served at its `$id`, so a validator can fetch it by name.',
+    'Oriel publishes JSON Schemas, draft 2020-12. Each is served at its `$id`, so a validator can fetch it by name.',
     '',
-    "They are Oriel 1.0's, frozen. From 1.1 the record is Acta's, and Acta's schemas describe it, open within version 1:",
+    "The recording and view-model schemas are Oriel 1.0's, frozen. From 1.1 the record is Acta's, and Acta's schemas describe it, open within version 1:",
     "they sit in the Acta package inside Oriel's (`node_modules/@kurvball/acta/schema/v1/`). A recording these schemas",
     "take still reads and replays, but one 1.1 writes carries fields they don't take, so validate it with Acta's.",
     '',
@@ -161,6 +161,10 @@ export function jsonPage(): string[] {
     '| --- | --- |',
     '| Recording | [`/schema/v1/recording.schema.json`](/schema/v1/recording.schema.json) |',
     '| View model | [`/schema/v1/view-model.schema.json`](/schema/v1/view-model.schema.json) |',
+    '| `oriel list --json` | [`/schema/v1/list.schema.json`](/schema/v1/list.schema.json) |',
+    '| `oriel show --json` | [`/schema/v1/show.schema.json`](/schema/v1/show.schema.json) |',
+    '',
+    'The `list` and `show` answers describe the components, as the [CLI](/reference/cli/) and its MCP server give them.',
     '',
     'Before 1.0.0 a shape may change in a minor release, and the changelog says so. From 1.0.0, version 1 is frozen: a',
     'changed shape is a major release and a `schema/v2/`.',
@@ -298,7 +302,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ].join('\n'),
   );
   mkdirSync(join(ROOT, 'docs/public/schema/v1'), { recursive: true });
-  for (const name of ['recording.schema.json', 'view-model.schema.json']) {
+  for (const name of [
+    'recording.schema.json',
+    'view-model.schema.json',
+    'list.schema.json',
+    'show.schema.json',
+  ]) {
     copyFileSync(join(ROOT, 'schema/v1', name), join(ROOT, 'docs/public/schema/v1', name));
   }
   process.stdout.write('Wrote the CLI, JSON contract, tokens and changelog pages, and served the schemas.\n');
