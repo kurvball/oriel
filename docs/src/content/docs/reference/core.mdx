@@ -105,6 +105,7 @@ line, and `children` maps each sub-agent's run to its agent id, so you can find 
 | `details` | boolean | `false`               | Keeps the first 40 lines of each tool result                              |
 | `scrub`   | boolean | `true`                | Scrubs every event it returns                                             |
 | `partial` | boolean | `false`               | Adds an Agent SDK stream's text deltas as partial text, outside scrubbing |
+| `told`    | object  | none                  | The role the run's agent was given, as Cast's `toldLink` builds it        |
 
 ```ts title="sdk.ts"
 const reader = claudeCodeReader({ run: 'session-1' });

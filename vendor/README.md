@@ -1,7 +1,7 @@
 # Vendored
 
-`kurvball-acta-0.4.0.tgz` is Acta 0.4.0, the run record Oriel's core comes from, as its GitHub Release ships it
-(https://github.com/kurvball/acta/releases/tag/v0.4.0). It is MIT, Copyright (c) 2026 Kurvball, and its licence is
+`kurvball-acta-1.0.0.tgz` is Acta 1.0.0, the run record Oriel's core comes from, as its GitHub Release ships it
+(https://github.com/kurvball/acta/releases/tag/v1.0.0). It is MIT, Copyright (c) 2026 Kurvball, and its licence is
 inside the tarball.
 
 Acta isn't on npm and its repository is private, so Oriel carries it: `package.json` depends on this file and bundles
