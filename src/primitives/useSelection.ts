@@ -57,15 +57,18 @@ export function useSelection(ref: RefObject<HTMLElement | null>, options: Select
       pressed = false;
       read();
     };
+    const view = document.defaultView;
     document.addEventListener('selectionchange', changed);
     document.addEventListener('pointerdown', down);
     document.addEventListener('pointerup', up);
     document.addEventListener('pointercancel', up);
+    view?.addEventListener('blur', up);
     return () => {
       document.removeEventListener('selectionchange', changed);
       document.removeEventListener('pointerdown', down);
       document.removeEventListener('pointerup', up);
       document.removeEventListener('pointercancel', up);
+      view?.removeEventListener('blur', up);
     };
   }, [ref, keep]);
   const clear = useCallback(() => {

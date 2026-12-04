@@ -124,7 +124,7 @@ An answered or withdrawn ask, in one line: approved, declined or answered (from 
 
 <Since v="unreleased" />
 
-Wraps text so a person can select words in it and ask about them: a popover anchored to the selection quotes it and takes a question. Import it from `@kurvball/oriel/selection-ask`: it needs `@base-ui/react` installed beside Oriel, and the main entry never loads it. It opens once the person lets go of the pointer, or as a keyboard selection changes, and follows the words as the page scrolls. It holds the selection while the person types in it. Its popover renders right after the text, so Tab reaches it, or into the host's `portal`, and a polite status says it opened.
+Wraps text so a person can select words in it and ask about them: a popover anchored to the selection quotes it and takes a question. Import it from `@kurvball/oriel/selection-ask`: it needs `@base-ui/react` installed beside Oriel, and the main entry never loads it. It opens once the person lets go of the pointer, or as a keyboard selection changes, and follows the words as the page scrolls. It holds the selection while the person types in it. Its popover renders right after the text, so Tab reaches it, or into the host's `portal`, and a polite status says it opened. A wrapper with `overflow: hidden` or a transform clips it there: give the host a `portal` outside it.
 
 ```tsx title="Reply.tsx"
 import { SelectionAsk } from '@kurvball/oriel/selection-ask';

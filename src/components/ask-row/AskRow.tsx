@@ -46,8 +46,8 @@ const SHORT = new Set([
 export function firstSentence(text: string): string {
   for (const end of text.matchAll(/[.!?](?=\s|$)/g)) {
     const at = end.index;
-    const word = /(\S+)$/.exec(text.slice(0, at))?.[1] ?? '';
-    const next = /^\s*(\S)/.exec(text.slice(at + 1))?.[1];
+    const word = /(\S+)$/.exec(text.slice(Math.max(0, at - 40), at))?.[1] ?? '';
+    const next = /^\s*(\S)/.exec(text.slice(at + 1, at + 41))?.[1];
     const short = end[0] === '.' && (SHORT.has(word.toLowerCase()) || /^\p{L}$/u.test(word));
     if (!short && (next === undefined || !/\p{Ll}/u.test(next))) return text.slice(0, at + 1);
   }
