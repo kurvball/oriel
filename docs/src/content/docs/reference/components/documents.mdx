@@ -11,7 +11,7 @@ for every component inside it.
 
 ## `ProseDiff`
 
-<Since v="unreleased" />
+<Since v="0.3.0" />
 
 What changed between two versions of a text, word by word, in `ins` and `del`. Paragraphs are paired by what they share first, so an added paragraph doesn't shift the rest. Each change carries a word for screen readers, which don't all announce `ins` and `del`.
 
@@ -19,11 +19,11 @@ What changed between two versions of a text, word by word, in `ins` and `del`. P
 <ProseDiff before={section.before} after={text} />
 ```
 
-| Prop     | Type                      | Default            | Added in                 | What it does       |
-| -------- | ------------------------- | ------------------ | ------------------------ | ------------------ |
-| `before` | string                    | none: required     | <Since v="unreleased" /> | The text before    |
-| `after`  | string                    | none: required     | <Since v="unreleased" /> | The text after     |
-| `words`  | `Partial<ProseDiffWords>` | `PROSE_DIFF_WORDS` | <Since v="unreleased" /> | The words it shows |
+| Prop     | Type                      | Default            | Added in            | What it does       |
+| -------- | ------------------------- | ------------------ | ------------------- | ------------------ |
+| `before` | string                    | none: required     | <Since v="0.3.0" /> | The text before    |
+| `after`  | string                    | none: required     | <Since v="0.3.0" /> | The text after     |
+| `words`  | `Partial<ProseDiffWords>` | `PROSE_DIFF_WORDS` | <Since v="0.3.0" /> | The words it shows |
 
 | Word        | Default            |
 | ----------- | ------------------ |
