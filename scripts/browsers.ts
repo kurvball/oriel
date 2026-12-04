@@ -104,32 +104,50 @@ async function check(engine: BrowserType, base: string, all: Route[], axe: strin
   try {
     for (const pass of PASSES) {
       const context = await browser.newContext({ colorScheme: pass.scheme, reducedMotion: 'reduce' });
+      await context.addInitScript(() => {
+        const seen: string[] = [];
+        (globalThis as unknown as { orielRefused: string[] }).orielRefused = seen;
+        document.addEventListener('securitypolicyviolation', (event) =>
+          seen.push(
+            `${event.violatedDirective} refused ${event.blockedURI || 'inline'} (${event.sourceFile || 'the page'}:${event.lineNumber})`,
+          ),
+        );
+      });
       const page = await context.newPage();
       let said: string[] = [];
       page.on('console', (message) => {
         if (message.type() === 'error' || message.type() === 'warning') said.push(message.text());
       });
       page.on('pageerror', (error) => said.push(error.message));
-      for (const route of all) {
+      for (const [index, route] of all.entries()) {
         said = [];
         await page.goto(`${base}${route.path}`);
+        await page.locator('main h1').first().waitFor();
         await page.evaluate((attributes) => {
           for (const [name, value] of Object.entries(attributes))
             document.documentElement.setAttribute(name, value);
         }, pass.attributes);
-        await page.locator('main h1').first().waitFor();
         await page.waitForTimeout(200);
         if (!(await page.evaluate("typeof globalThis.axe !== 'undefined'"))) await page.evaluate(axe);
-        const found = await page.evaluate(async (tags) => {
-          const runner = (globalThis as unknown as { axe: Axe }).axe;
-          const target = document.querySelector('[data-story]') ?? document.querySelector('main');
-          const result = await runner.run(target, { runOnly: { type: 'tag', values: tags } });
-          return result.violations.map((violation) => `${violation.id} (${violation.nodes.length})`);
-        }, TAGS);
-        for (const violation of found)
-          problems.push(`${engine.name()} ${pass.name} ${route.name}: axe ${violation}`);
-        for (const message of said)
-          problems.push(`${engine.name()} ${pass.name} ${route.name}: console: ${message}`);
+        const found = await page.evaluate(
+          async ({ tags, whole }) => {
+            const runner = (globalThis as unknown as { axe: Axe }).axe;
+            const target = whole
+              ? document.documentElement
+              : (document.querySelector('[data-story]') ?? document.querySelector('main'));
+            const result = await runner.run(target, { runOnly: { type: 'tag', values: tags } });
+            return result.violations.map((violation) => `${violation.id} (${violation.nodes.length})`);
+          },
+          { tags: TAGS, whole: index === 0 },
+        );
+        const refused = await page.evaluate(() => {
+          const seen = (globalThis as unknown as { orielRefused: string[] }).orielRefused;
+          return seen.splice(0, seen.length);
+        });
+        const where = `${engine.name()} ${pass.name} ${route.name}${index === 0 ? ' (the whole page)' : ''}`;
+        for (const violation of found) problems.push(`${where}: axe ${violation}`);
+        for (const message of refused) problems.push(`${where}: policy: ${message}`);
+        for (const message of said) problems.push(`${where}: console: ${message}`);
       }
       await context.close();
     }

@@ -88,6 +88,12 @@ describe('reduce', () => {
     expect(model.docs).toEqual([{ id: 'd', title: 'Release notes', sections: [] }]);
   });
 
+  it('replays events out of order without dropping the earlier ones', () => {
+    const shuffled = [events[0]!, events[10]!, ...events.slice(1, 10)];
+    expect(replay(shuffled, at(5)).runs).toHaveLength(1);
+    expect(replay(shuffled, at(5)).turns[0]?.text).toBe('Found it.');
+  });
+
   it('reopens a run that works again, and drops its end', () => {
     const model = reduce(replay(events), { type: 'run.state', at: at(8), run: 'r', state: 'working' });
     expect(model.runs[0]).not.toHaveProperty('ended');

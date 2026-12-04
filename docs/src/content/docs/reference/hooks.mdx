@@ -62,8 +62,9 @@ const shown = usePacedText(turn.text);
 <Since v="unreleased" />
 
 `useStream(subscribe)` returns the latest value a subscription pushed. `useStream(subscribe, reduce, initial)` folds
-each value into a state. `subscribe` takes a function to call with each value and returns a function that stops it;
-keep it stable, with `useCallback` or outside the component.
+each value into a state. `subscribe` takes a function to call with each value and returns a function that stops it.
+Keep `subscribe` stable, with `useCallback` or outside the component: a new one subscribes again, from `initial`.
+`reduce` may change from one render to the next.
 
 ```tsx title="Live.tsx"
 const model = useStream(subscribeToEvents, reduce, emptyModel());

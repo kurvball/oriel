@@ -5,7 +5,7 @@ import { RecordingsScreen } from './RecordingsScreen.tsx';
 describe('RecordingsScreen', () => {
   it('replays a recording at the moment the slider picks', () => {
     render(<RecordingsScreen />);
-    fireEvent.change(screen.getByLabelText('Recording'), { target: { value: 'forked' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Compare the two checkouts' }));
     expect(screen.getByText('Read the card checkout: done, joins with quorum “all”')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Moment'), { target: { value: '0' } });
     expect(screen.queryByText(/Read the card checkout/)).toBeNull();

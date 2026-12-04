@@ -252,6 +252,12 @@
       "state": "done"
     },
     {
+      "type": "run.state",
+      "at": "2026-01-15T11:50:18.000Z",
+      "run": "9c4d22f3-forked/toolu_f2",
+      "state": "done"
+    },
+    {
       "type": "turn.text",
       "at": "2026-01-15T11:50:19.000Z",
       "turn": "9c4d22f3-forked/toolu_f1:9c4d-0002",
@@ -281,12 +287,6 @@
       "at": "2026-01-15T11:50:23.000Z",
       "step": "toolu_f2",
       "state": "ok"
-    },
-    {
-      "type": "run.state",
-      "at": "2026-01-15T11:50:23.000Z",
-      "run": "9c4d22f3-forked/toolu_f2",
-      "state": "done"
     },
     {
       "type": "turn.text",

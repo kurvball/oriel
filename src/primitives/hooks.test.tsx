@@ -89,6 +89,11 @@ describe('useStream', () => {
       push(3);
     });
     expect(summed.result.current).toBe(5);
+    const inline = renderHook(() => useStream(subscribe, (sum: number, value: number) => sum + value, 0));
+    act(() => push(4));
+    inline.rerender();
+    act(() => push(1));
+    expect(inline.result.current).toBe(5);
     const latest = renderHook(() => useStream(subscribe));
     expect(latest.result.current).toBeUndefined();
     act(() => push(7));

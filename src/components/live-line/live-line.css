@@ -43,4 +43,15 @@
   [data-slot='live-line-stop'] {
     margin-inline-start: auto;
   }
+
+  @media (forced-colors: active) {
+    [data-slot='live-line-mark'] {
+      border: 1px solid CanvasText;
+      background: CanvasText;
+    }
+
+    [data-slot='live-line'][data-state='waiting'] [data-slot='live-line-mark'] {
+      background: Canvas;
+    }
+  }
 }

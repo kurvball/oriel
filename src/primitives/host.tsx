@@ -27,28 +27,38 @@ export interface Host {
 }
 
 const SAFE_SCHEMES = new Set(['http:', 'https:', 'mailto:']);
+const BASE = 'https://oriel.invalid/';
+
+function tidy(value: string): string {
+  const joined = value.split('\t').join('').split('\n').join('').split('\r').join('');
+  let start = 0;
+  let end = joined.length;
+  while (start < end && joined.charCodeAt(start) <= 0x20) start += 1;
+  while (end > start && joined.charCodeAt(end - 1) <= 0x20) end -= 1;
+  return joined.slice(start, end);
+}
+
+function parsed(value: string): URL | null {
+  try {
+    return new URL(value, BASE);
+  } catch {
+    return null;
+  }
+}
 
 export function safeHref(href: string): string | null {
-  const trimmed = href.trim();
-  if (trimmed === '') return null;
-  if (
-    trimmed.startsWith('#') ||
-    trimmed.startsWith('/') ||
-    trimmed.startsWith('./') ||
-    trimmed.startsWith('../')
-  ) {
-    return trimmed;
-  }
-  const scheme = /^([a-z][a-z\d+.-]*):/i.exec(trimmed)?.[1];
-  if (!scheme) return trimmed;
-  return SAFE_SCHEMES.has(`${scheme.toLowerCase()}:`) ? trimmed : null;
+  const cleaned = tidy(href);
+  if (cleaned === '') return null;
+  const url = parsed(cleaned);
+  if (!url) return null;
+  return url.origin === new URL(BASE).origin || SAFE_SCHEMES.has(url.protocol) ? cleaned : null;
 }
 
 export function sameOrigin(src: string): boolean {
-  const trimmed = src.trim();
-  if (/^(data|blob|javascript):/i.test(trimmed)) return false;
-  if (/^[a-z][a-z\d+.-]*:/i.test(trimmed) || trimmed.startsWith('//')) return false;
-  return trimmed !== '';
+  const cleaned = tidy(src);
+  if (cleaned === '') return false;
+  const url = parsed(cleaned);
+  return url !== null && url.origin === new URL(BASE).origin && url.protocol === 'https:';
 }
 
 export const webHost: Host = {

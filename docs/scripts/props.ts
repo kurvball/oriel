@@ -50,17 +50,23 @@ export function componentProblems(root: string = ROOT): string[] {
     );
     for (const file of files) {
       const source = readFileSync(join(root, 'src/components', folder, file), 'utf8');
-      for (const match of source.matchAll(/export interface (\w+)Props /g)) {
-        const name = match[1]!;
-        if (!new RegExp(`export function ${name}\\b`).test(source)) continue;
+      const exported = [...source.matchAll(/export function ([A-Z]\w*)\(/g)].map((match) => match[1]!);
+      for (const name of exported) {
         const section = pages.map((page) => sectionOf(page, name)).find((found) => found !== null);
         if (!section) {
           problems.push(`${name} has no section in the components reference.`);
           continue;
         }
         if (!section.includes('<Since')) problems.push(`${name}'s section has no "Added in".`);
+        const props = membersOf(source, `${name}Props`);
+        if (!props || props.length === 0) {
+          problems.push(
+            `${name}'s props couldn't be read: write them as \`export interface ${name}Props { … }\`.`,
+          );
+          continue;
+        }
         for (const [kind, header, members] of [
-          ['prop', 'Prop', membersOf(source, `${name}Props`) ?? []],
+          ['prop', 'Prop', props],
           ['word', 'Word', membersOf(source, `${name}Words`) ?? []],
         ] as const) {
           const rows = rowsOf(section, header);

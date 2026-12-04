@@ -146,10 +146,7 @@ export function replay(recording: Recording | RunEvent[], until?: string | numbe
   const events = Array.isArray(recording) ? recording : recording.events;
   const end = until === undefined ? Number.POSITIVE_INFINITY : timeOf(until);
   let model = emptyModel();
-  for (const event of events) {
-    if (timeOf(event.at) > end) break;
-    model = reduce(model, event);
-  }
+  for (const event of events) if (timeOf(event.at) <= end) model = reduce(model, event);
   return model;
 }
 

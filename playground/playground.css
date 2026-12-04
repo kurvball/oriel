@@ -48,12 +48,46 @@ a {
   font-size: var(--oriel-text-sm);
 }
 
-.controls legend {
+.choice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--oriel-space-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.choice legend {
+  float: left;
+  margin-inline-end: var(--oriel-space-1);
+  padding: 0;
+  color: var(--muted-foreground);
+}
+
+.hidden {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: var(--oriel-space-2);
+  inset-block-start: -3rem;
+  padding: var(--oriel-space-2);
+  background: var(--background);
+}
+
+.skip:focus {
+  inset-block-start: var(--oriel-space-2);
+}
+
+.page h1:focus {
+  outline: none;
 }
 
 .controls label,

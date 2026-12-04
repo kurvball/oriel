@@ -34,11 +34,23 @@ export function useFollow(ref: RefObject<HTMLElement | null>, following?: boolea
       send({ type: 'measured', distance: distanceOf(element) });
     };
     pin();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(pin);
-    observer.observe(element);
-    for (const child of Array.from(element.children)) observer.observe(child);
-    return () => observer.disconnect();
+    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(pin);
+    const watch = (node: Element) => sizes?.observe(node);
+    watch(element);
+    for (const child of Array.from(element.children)) watch(child);
+    const added =
+      typeof MutationObserver === 'undefined'
+        ? null
+        : new MutationObserver((changes) => {
+            for (const change of changes)
+              for (const node of Array.from(change.addedNodes)) if (node instanceof Element) watch(node);
+            pin();
+          });
+    added?.observe(element, { childList: true });
+    return () => {
+      sizes?.disconnect();
+      added?.disconnect();
+    };
   }, [ref, pinned, controlled]);
 
   const jump = useCallback(() => {

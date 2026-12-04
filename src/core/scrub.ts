@@ -6,7 +6,7 @@ export interface Scrubbed {
 
 const SECRET = '[secret]';
 const SECRETS: RegExp[] = [
-  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
+  /-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]{0,40}PRIVATE KEY-----|$)/g,
   /\bsk-ant-[A-Za-z0-9_-]{16,}/g,
   /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}/g,
   /\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}/g,
@@ -19,44 +19,73 @@ const SECRETS: RegExp[] = [
   /\bAIza[0-9A-Za-z_-]{35}\b/g,
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g,
 ];
-const ASSIGNED =
-  /\b([A-Za-z0-9_]*(?:SECRET|TOKEN|PASSWORD|PASSWD|API_?KEY|PRIVATE_KEY|ACCESS_KEY|CREDENTIALS?)[A-Za-z0-9_]*\s*[=:]\s*)(["']?)([^\s"'`]{8,})\2/gi;
-const BEARER = /\b(Bearer\s+)[A-Za-z0-9._~+/-]{16,}=*/g;
-const EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g;
-const HOMES: [RegExp, string][] = [
-  [/\/home\/[^/\s"'`:]+/g, '~'],
-  [/\/Users\/[^/\s"'`:]+/g, '~'],
-  [/[A-Za-z]:\\Users\\[^\\\s"'`]+/g, '~'],
+const URL_CREDENTIALS = /\b([a-z][a-z0-9+.-]{1,20}:\/\/)[^\s:@/]{1,64}:[^\s@/]{1,128}@/gi;
+const KEYWORD = 'SECRET|TOKEN|PASSWORD|PASSWD|API_?KEY|PRIVATE_KEY|ACCESS_KEY|CREDENTIALS?';
+const ASSIGNED = new RegExp(
+  `(["']?)\\b([A-Za-z0-9_]{0,40}(?:${KEYWORD})[A-Za-z0-9_]{0,20})\\1(\\s{0,4}[=:]\\s{0,4})(["']?)([^\\s"'\`,;]{8,256})\\4`,
+  'gi',
+);
+const SCHEME_AUTH = /\b(Bearer|Basic)(\s+)[A-Za-z0-9._~+/-]{8,}=*/g;
+const EMAIL = /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.){1,8}([A-Za-z]{2,24})\b/g;
+const FILE_ENDINGS = new Set([
+  'png',
+  'jpg',
+  'jpeg',
+  'gif',
+  'svg',
+  'webp',
+  'ico',
+  'css',
+  'js',
+  'mjs',
+  'ts',
+  'tsx',
+  'json',
+  'md',
+  'txt',
+  'html',
+  'pdf',
+]);
+const HOMES: RegExp[] = [
+  /(?<![\w/.:~-])\/home\/[^/\s"'`:]{1,64}/g,
+  /(?<![\w/.:~-])\/Users\/[^/\s"'`:]{1,64}/g,
+  /\b[A-Za-z]:\\Users\\[^\\\s"'`]{1,64}/g,
 ];
+const PROJECT_FOLDER = /(?<=[/\\])-(?:home|Users)-[A-Za-z0-9._]{1,64}(?=[-/\\]|$)/g;
+
+const looksSecret = (value: string): boolean => /\d/.test(value) || value.length >= 20;
 
 export const noneScrubbed = (): Scrubbed => ({ paths: 0, emails: 0, secrets: 0 });
 
 export function scrubText(text: string, counts: Scrubbed = noneScrubbed()): string {
   let out = text;
-  for (const pattern of SECRETS) {
-    out = out.replace(pattern, () => {
-      counts.secrets += 1;
-      return SECRET;
-    });
-  }
-  out = out.replace(ASSIGNED, (_whole, name: string, quote: string) => {
+  const secret = () => {
     counts.secrets += 1;
-    return `${name}${quote}${SECRET}${quote}`;
-  });
-  out = out.replace(BEARER, (_whole, prefix: string) => {
-    counts.secrets += 1;
-    return `${prefix}${SECRET}`;
-  });
-  out = out.replace(EMAIL, () => {
+    return SECRET;
+  };
+  for (const pattern of SECRETS) out = out.replace(pattern, secret);
+  out = out.replace(URL_CREDENTIALS, (_whole, scheme: string) => `${scheme}${secret()}@`);
+  out = out.replace(
+    ASSIGNED,
+    (whole, quote: string, name: string, between: string, valueQuote: string, value: string) =>
+      looksSecret(value) ? `${quote}${name}${quote}${between}${valueQuote}${secret()}${valueQuote}` : whole,
+  );
+  out = out.replace(SCHEME_AUTH, (_whole, scheme: string, space: string) => `${scheme}${space}${secret()}`);
+  out = out.replace(EMAIL, (whole, ending: string) => {
+    if (FILE_ENDINGS.has(ending.toLowerCase())) return whole;
     counts.emails += 1;
     return '[email]';
   });
-  for (const [pattern, home] of HOMES) {
+  for (const pattern of HOMES) {
     out = out.replace(pattern, () => {
       counts.paths += 1;
-      return home;
+      return '~';
     });
   }
+  out = out.replace(PROJECT_FOLDER, () => {
+    counts.paths += 1;
+    return '-~';
+  });
   return out;
 }
 

@@ -75,7 +75,7 @@ export function cliPage(): string[] {
     '',
   ];
   for (const command of COMMANDS) {
-    const name = command.name.startsWith('--') ? `oriel ${command.name}` : `oriel ${command.name}`;
+    const name = `oriel ${command.name}`;
     lines.push(`## ${name}`, '', `<Since v="${since('cli', command.name)}" />`, '');
     lines.push(
       'The command takes this form.',
@@ -128,12 +128,17 @@ function typeOf(schema: Schema): string {
   return schema.type ?? 'value';
 }
 
+function rows(schema: Schema, added: string, prefix = '', required = true): string[] {
+  return Object.entries(schema.properties ?? {}).flatMap(([key, value]) => {
+    const path = `${prefix}${key}`;
+    const needed = required && (schema.required?.includes(key) ?? false);
+    const row = `| \`${path}\` | ${typeOf(value)} | ${needed ? 'yes' : 'no'} | <Since v="${added}" /> |`;
+    return value.properties ? [row, ...rows(value, added, `${path}.`, needed)] : [row];
+  });
+}
+
 function table(schema: Schema, added: string): string[] {
-  const rows = Object.entries(schema.properties ?? {}).map(
-    ([key, value]) =>
-      `| \`${key}\` | ${typeOf(value)} | ${schema.required?.includes(key) ? 'yes' : 'no'} | <Since v="${added}" /> |`,
-  );
-  return ['| Field | Type | Required | Added in |', '| --- | --- | --- | --- |', ...rows, ''];
+  return ['| Field | Type | Required | Added in |', '| --- | --- | --- | --- |', ...rows(schema, added), ''];
 }
 
 const readSchema = (name: string): Schema =>

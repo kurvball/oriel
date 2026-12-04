@@ -29,8 +29,10 @@ Claude Code keeps each session's transcript as `~/.claude/projects/<project>/<se
    Scrubbed 0 home paths, 0 email addresses and 0 secrets.
    ```
 
-3. **Read what it kept.** A step keeps its label, its kind and its state, not its result. Add `--details` to keep the
-   first 40 lines of each result. Thinking keeps only how long it took.
+3. **Read what it kept.** A step keeps its label, its kind and its state, not its result; add `--details` to keep the
+   first 40 lines of each result. Thinking keeps only how long it took. The recording does keep every message's text,
+   the full text of each Markdown file the agent wrote or edited (and, for an edit, the file before it), an approach
+   offered for approval, your answers to its questions, and each sub-agent's instructions.
 
 4. **Replay it.** Load the JSON and replay it at any moment with `replay`, from `@kurvball/oriel/core`.
 

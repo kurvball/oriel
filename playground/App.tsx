@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { ComponentPage } from './ComponentPage.tsx';
+import { useRouteFocus } from './primitives/useRouteFocus.ts';
 import { hrefOf, useRoute } from './primitives/useRoute.ts';
 import { SCREENS } from './screens.ts';
 import { ENTRIES } from './stories.ts';
@@ -38,9 +40,25 @@ function View() {
   return screen ? <screen.Screen /> : <Missing />;
 }
 
+function titleOf(kind: string | undefined, slug: string | undefined): string {
+  const name =
+    kind === 'c'
+      ? ENTRIES.find((each) => each.slug === slug)?.name
+      : kind === 's'
+        ? SCREENS.find((each) => each.slug === slug)?.name
+        : undefined;
+  return name ? `${name} · Oriel playground` : 'Oriel playground';
+}
+
 export function App() {
+  const route = useRoute();
+  const main = useRef<HTMLElement>(null);
+  useRouteFocus(main, route.join('/'), titleOf(route[0], route[1]));
   return (
     <div className="shell">
+      <a className="skip" href="#content">
+        Skip to the content
+      </a>
       <header className="bar">
         <a href={hrefOf()} className="brand">
           Oriel
@@ -65,7 +83,7 @@ export function App() {
           ))}
         </ul>
       </nav>
-      <main className="content">
+      <main className="content" id="content" ref={main}>
         <View />
       </main>
     </div>

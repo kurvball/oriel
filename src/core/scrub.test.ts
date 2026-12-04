@@ -50,4 +50,47 @@ describe('scrubText', () => {
     expect(scrubJson(value, counts)).toEqual({ by: '[email]', list: ['~/a', 3, null, { deep: 'ok' }] });
     expect(counts).toEqual({ paths: 1, emails: 1, secrets: 0 });
   });
+
+  it('scrubs quoted keys, a key cut short, credentials in an address, and Basic auth', () => {
+    const counts = noneScrubbed();
+    const pem = ['-----BEGIN', 'PRIVATE KEY-----\nMIIEv\nQwerty'].join(' ');
+    expect(scrubText('{"password": "hunter2hunter2", "api_key": "abc123def456"}', counts)).toBe(
+      '{"password": "[secret]", "api_key": "[secret]"}',
+    );
+    expect(scrubText(`key: ${pem}\n…`, counts)).toBe('key: [secret]');
+    expect(scrubText('postgres://admin:pw4321@10.0.0.5/db', counts)).toBe('postgres://[secret]@10.0.0.5/db');
+    expect(scrubText('Authorization: Basic dXNlcjpwYXNzd29yZA==', counts)).toBe(
+      'Authorization: Basic [secret]',
+    );
+    expect(counts.secrets).toBe(5);
+  });
+
+  it("scrubs the user's name from Claude Code's project folders", () => {
+    const counts = noneScrubbed();
+    expect(scrubText('~/.claude/projects/-home-jdoe-Documents-app/x.jsonl', counts)).toBe(
+      '~/.claude/projects/-~-Documents-app/x.jsonl',
+    );
+    expect(counts.paths).toBe(1);
+  });
+
+  it('leaves ordinary text alone', () => {
+    const counts = noneScrubbed();
+    for (const text of [
+      'https://x.com/home/settings',
+      'password: required',
+      'tokens = response.usage',
+      'icon@2x.png',
+    ]) {
+      expect(scrubText(text, counts)).toBe(text);
+    }
+    expect(counts).toEqual({ paths: 0, emails: 0, secrets: 0 });
+  });
+
+  it('stays fast on long hostile text', () => {
+    const start = performance.now();
+    scrubText('a.'.repeat(40_000));
+    scrubText('%20a'.repeat(20_000));
+    scrubText(`TOKEN${'x'.repeat(50_000)}`);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
 });

@@ -29,7 +29,12 @@ export interface LiveLineProps {
 function Elapsed({ started, now, words }: { started: string | number; now?: number; words: LiveLineWords }) {
   const time = formatElapsed(useElapsed(started, undefined, now));
   return (
-    <span data-slot="live-line-elapsed" role="timer" aria-label={words.elapsed(time)}>
+    <span
+      data-slot="live-line-elapsed"
+      role="timer"
+      aria-label={words.elapsed(time)}
+      suppressHydrationWarning
+    >
       {time}
     </span>
   );

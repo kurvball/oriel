@@ -151,10 +151,112 @@ describe('lines that share a turn', () => {
   });
 });
 
+const t = (second: number) => `2026-01-15T12:00:${String(second).padStart(2, '0')}.000Z`;
+const user = (second: number, content: unknown, more: object = {}) => ({
+  type: 'user',
+  timestamp: t(second),
+  uuid: `u${second}`,
+  message: { content },
+  ...more,
+});
+const said = (second: number, content: unknown[]) => ({
+  type: 'assistant',
+  timestamp: t(second),
+  uuid: `a${second}`,
+  message: { id: `m${second}`, content },
+});
+const call = (id: string, name: string, input: object) => ({ type: 'tool_use', id, name, input });
+const result = (second: number, id: string, more: object = {}, extra: object = {}) =>
+  user(second, [{ type: 'tool_result', tool_use_id: id, content: 'ok', ...more }], extra);
+
+describe('sub-agents, asks and the end of a run', () => {
+  it('ends a background sub-agent when its own transcript ends, not when it was launched', () => {
+    const recording = fromClaudeCode(
+      [
+        user(0, 'Go.'),
+        said(1, [call('bg', 'Agent', { description: 'Look around', run_in_background: true })]),
+        result(2, 'bg', {}, { toolUseResult: { agentId: 'z' } }),
+        said(40, [{ type: 'text', text: 'Done.' }]),
+      ],
+      { subagents: { z: [user(3, 'Look around.'), said(30, [{ type: 'text', text: 'Seen.' }])] } },
+    );
+    const child = replay(recording).runs.find((run) => run.id.endsWith('/bg'));
+    expect(child).toMatchObject({ state: 'done', ended: t(30) });
+  });
+
+  it('stops a sub-agent whose result never came, and withdraws an ask still open, at the end', () => {
+    const model = replay(
+      fromClaudeCode([
+        user(0, 'Go.'),
+        said(1, [
+          call('k', 'Agent', { description: 'Look' }),
+          call('q', 'AskUserQuestion', { questions: [{ question: 'Which?', options: [{ label: 'A' }] }] }),
+        ]),
+      ]),
+    );
+    expect(model.runs.map((run) => run.state)).toEqual(['done', 'stopped']);
+    expect(model.asks.map((ask) => ask.state)).toEqual(['withdrawn']);
+  });
+
+  it('starts the run again on a message after a result, as a multi-turn SDK session does', () => {
+    const reader = claudeCodeReader({ run: 'sdk' });
+    const events = [
+      ...reader.read({ type: 'user', message: { content: 'One.' } }, t(0)),
+      ...reader.read({ type: 'result', is_error: false }, t(1)),
+      ...reader.read({ type: 'user', message: { content: 'Two.' } }, t(2)),
+      ...reader.read({ type: 'assistant', message: { content: [{ type: 'text', text: 'Yes.' }] } }, t(3)),
+    ];
+    const model = replay(events);
+    expect(model.runs[0]?.state).toBe('working');
+    expect(model.turns.map((turn) => turn.text)).toEqual(['One.', 'Two.', 'Yes.']);
+  });
+
+  it('keeps $ patterns literal in an edit, and marks a section changed on the first edit seen', () => {
+    const before = '# Prices\n\n## Now\n\nIt costs 5.\n\n## Later\n\nSame.';
+    const model = replay(
+      fromClaudeCode([
+        user(0, 'Change the price.'),
+        said(1, [
+          call('e', 'Edit', {
+            file_path: '/w/prices.md',
+            old_string: 'It costs 5.',
+            new_string: "$& costs $$5 and $'",
+          }),
+        ]),
+        result(2, 'e', {}, { toolUseResult: { originalFile: before } }),
+      ]),
+    );
+    const [doc] = model.docs;
+    expect(doc?.sections.map((section) => [section.heading, section.state])).toEqual([
+      ['Now', 'changed'],
+      ['Later', 'ready'],
+    ]);
+    expect(doc?.sections[0]?.blocks[0]).toEqual({ kind: 'text', text: "$& costs $$5 and $'" });
+    expect(doc?.sections[0]?.before).toBe('It costs 5.');
+  });
+
+  it('stops a turn interrupted beside a tool result, and skips a compact summary', () => {
+    const model = replay(
+      fromClaudeCode([
+        user(0, 'Go.'),
+        said(1, [call('r', 'Read', { file_path: 'a.ts' })]),
+        user(2, [
+          { type: 'tool_result', tool_use_id: 'r', content: 'x' },
+          { type: 'text', text: '[Request interrupted by user for tool use]' },
+        ]),
+        user(3, 'Summary of the earlier conversation.', { isCompactSummary: true }),
+      ]),
+    );
+    expect(model.turns.map((turn) => [turn.speaker.kind, turn.state])).toEqual([
+      ['person', 'done'],
+      ['agent', 'stopped'],
+    ]);
+  });
+});
+
 describe('claudeCodeReader on a live stream', () => {
   it('reads SDK messages one at a time, with the time it is given, and sub-agents inline', () => {
     const reader = claudeCodeReader({ run: 'live' });
-    const t = (s: number) => `2026-01-15T12:00:0${s}.000Z`;
     const out = [
       ...reader.read({ type: 'system', subtype: 'init', session_id: 's', model: 'claude-opus-5-5' }, t(0)),
       ...reader.read({ type: 'user', message: { role: 'user', content: 'Look around.' } }, t(1)),
@@ -188,6 +290,9 @@ describe('claudeCodeReader on a live stream', () => {
       ['live/x', 'done', t(2)],
     ]);
     expect(model.turns.find((turn) => turn.run === 'live/x')).toMatchObject({ text: 'Seen.', state: 'done' });
-    expect(reader.read({ type: 'user', message: { content: 'after the end' } })).toEqual([]);
+    expect(reader.read({ type: 'user', message: { content: 'after the end' } })[0]).toMatchObject({
+      type: 'run.state',
+      state: 'working',
+    });
   });
 });

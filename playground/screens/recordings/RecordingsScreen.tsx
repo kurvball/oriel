@@ -1,20 +1,19 @@
 import { replay, span, formatElapsed, type Recording } from '@kurvball/oriel/core';
 import { useState } from 'react';
+import { Choice } from '../../Choice.tsx';
+import asks from '../../recordings/asks.json' with { type: 'json' };
+import document from '../../recordings/document.json' with { type: 'json' };
+import forked from '../../recordings/forked.json' with { type: 'json' };
+import plain from '../../recordings/plain.json' with { type: 'json' };
+import trouble from '../../recordings/trouble.json' with { type: 'json' };
 
-const loaded = import.meta.glob('../../recordings/*.json', { eager: true, import: 'default' }) as Record<
-  string,
-  Recording
->;
-
-export const RECORDINGS = Object.entries(loaded)
-  .map(([file, recording]) => ({
-    slug: file
-      .split('/')
-      .at(-1)!
-      .replace(/\.json$/, ''),
-    recording,
-  }))
-  .sort((a, b) => a.slug.localeCompare(b.slug));
+export const RECORDINGS: { slug: string; recording: Recording }[] = [
+  { slug: 'plain', recording: plain as Recording },
+  { slug: 'trouble', recording: trouble as Recording },
+  { slug: 'forked', recording: forked as Recording },
+  { slug: 'asks', recording: asks as Recording },
+  { slug: 'document', recording: document as Recording },
+];
 
 export function RecordingsScreen() {
   const [slug, setSlug] = useState(RECORDINGS[0]?.slug ?? '');
@@ -29,29 +28,23 @@ export function RecordingsScreen() {
       <h1>Recordings</h1>
       <p>A recording replayed into the view model, as plain lists. Move the slider to see any moment.</p>
       <div className="controls-row">
-        <label>
-          Recording
-          <select
-            value={slug}
-            onChange={(event) => {
-              setSlug(event.target.value);
-              setOffset(null);
-            }}
-          >
-            {RECORDINGS.map((each) => (
-              <option key={each.slug} value={each.slug}>
-                {each.recording.title ?? each.slug}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Choice
+          legend="Recording"
+          name="recording"
+          value={slug}
+          onChange={(next) => {
+            setSlug(next);
+            setOffset(null);
+          }}
+          options={RECORDINGS.map((each) => ({ value: each.slug, label: each.recording.title ?? each.slug }))}
+        />
         <label>
           Moment
           <input
             type="range"
             min={0}
             max={length}
-            step={1000}
+            step={1}
             value={at}
             onChange={(event) => setOffset(Number(event.target.value))}
             aria-valuetext={`${formatElapsed(at)} in`}

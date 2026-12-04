@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { follow, startFollowing } from './follow.ts';
 import { elapsedMs, formatElapsed, formatSize, plural } from './format.ts';
-import { docFromMarkdown } from './markdown-doc.ts';
+import { docFromMarkdown, headingOf } from './markdown-doc.ts';
 import { revealed } from './paced.ts';
 import { fromSnapshots } from './snapshots.ts';
 
@@ -125,5 +125,20 @@ describe('docFromMarkdown', () => {
       ['b', 'ready', undefined],
       ['c', 'changed', undefined],
     ]);
+  });
+});
+
+describe('headingOf', () => {
+  it('reads the first two heading levels, closing hashes dropped', () => {
+    expect(headingOf('# Release 2.4 #')).toEqual({ level: 1, text: 'Release 2.4' });
+    expect(headingOf('##  Fixed  ')).toEqual({ level: 2, text: 'Fixed' });
+    expect(headingOf('## C#')).toEqual({ level: 2, text: 'C#' });
+    expect([headingOf('### Deeper'), headingOf('#hashtag'), headingOf('## ')]).toEqual([null, null, null]);
+  });
+
+  it('stays fast on a huge heading line', () => {
+    const start = performance.now();
+    docFromMarkdown('x.md', `## ${'a   '.repeat(10_000)}b`, 'x.md');
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 });

@@ -1,6 +1,20 @@
 import type { Doc, Section } from './model.ts';
 
-const HEADING = /^(#{1,2})\s+(.+?)\s*#*\s*$/;
+export function headingOf(line: string): { level: 1 | 2; text: string } | null {
+  const level =
+    line.startsWith('## ') || line.startsWith('##\t')
+      ? 2
+      : line.startsWith('# ') || line.startsWith('#\t')
+        ? 1
+        : 0;
+  if (level === 0) return null;
+  let text = line.slice(level + 1).trim();
+  let end = text.length;
+  while (end > 0 && text[end - 1] === '#') end -= 1;
+  if (end < text.length && (end === 0 || text[end - 1] === ' ' || text[end - 1] === '\t'))
+    text = text.slice(0, end).trim();
+  return text === '' ? null : { level: level as 1 | 2, text };
+}
 const FENCE = /^\s*(`{3,}|~{3,})/;
 
 const slug = (heading: string, taken: Set<string>): string => {
@@ -23,9 +37,9 @@ export function docFromMarkdown(id: string, markdown: string, fallbackTitle: str
   for (const line of lines) {
     const opening = FENCE.exec(line)?.[1];
     if (opening && (fence === null || opening.startsWith(fence))) fence = fence === null ? opening : null;
-    const heading = fence === null ? HEADING.exec(line) : null;
-    if (heading && heading[1] === '#' && title === '') title = heading[2]!;
-    else if (heading && heading[1] === '##') parts.push({ heading: heading[2]!, lines: [] });
+    const heading = fence === null ? headingOf(line) : null;
+    if (heading?.level === 1 && title === '') title = heading.text;
+    else if (heading?.level === 2) parts.push({ heading: heading.text, lines: [] });
     else parts.at(-1)!.lines.push(line);
   }
   const taken = new Set<string>();

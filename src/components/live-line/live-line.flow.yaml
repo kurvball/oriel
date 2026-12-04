@@ -1,0 +1,6 @@
+name: A person stops the agent from its live line
+piece: src/components/live-line/LiveLine.stories.tsx#WithStop
+steps:
+  - click: Stop
+    role: button
+  - snapshot: Checking your sources…

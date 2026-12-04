@@ -107,7 +107,7 @@ export function refusedIn(line: Json, block: Json): boolean {
   const decision = record(line.permissionDecision);
   if (decision && decision.decision === 'deny') return true;
   const said = typeof line.toolUseResult === 'string' ? line.toolUseResult : resultText(block.content);
-  return /^User rejected|doesn['’]t want to proceed with this tool use/i.test(said);
+  return /^(User rejected|The user doesn['’]t want to proceed with this tool use)/i.test(said.trim());
 }
 
 export interface Question {
@@ -139,6 +139,11 @@ export function answersIn(line: Json, block: Json): Record<string, string> {
   return found;
 }
 
+export function originalOf(line: Json): string | null {
+  const original = record(line.toolUseResult)?.originalFile;
+  return typeof original === 'string' ? original : null;
+}
+
 export function editedText(line: Json, input: Json): string | null {
   const original = record(line.toolUseResult)?.originalFile;
   if (typeof original !== 'string') return null;
@@ -149,7 +154,7 @@ export function editedText(line: Json, input: Json): string | null {
     const from = text(edit.old_string);
     const to = text(edit.new_string);
     if (from === '') return null;
-    next = edit.replace_all === true ? next.split(from).join(to) : next.replace(from, to);
+    next = edit.replace_all === true ? next.split(from).join(to) : next.replace(from, () => to);
   }
   return next;
 }

@@ -5,6 +5,7 @@ import {
   editedText,
   firstLine,
   MARKDOWN_FILE,
+  originalOf,
   questionsIn,
   record,
   refusedIn,
@@ -18,9 +19,7 @@ import {
 import type { Recording, RunEvent } from './events.ts';
 import { formatElapsed } from './format.ts';
 import { docFromMarkdown } from './markdown-doc.ts';
-import type { Attachment, Doc, Quorum, StepState } from './model.ts';
-
-export { stepKindOf, stepLabelOf } from './claude-code-tools.ts';
+import type { Attachment, Doc, Quorum, RunState, StepState } from './model.ts';
 
 export interface ClaudeCodeOptions {
   run?: string;
@@ -74,12 +73,20 @@ function personText(content: unknown): { said: string; images: number } {
 
 const fileName = (path: string): string => path.split(/[\\/]/).at(-1) ?? path;
 
+function previousOf(path: string, line: Json): Doc | undefined {
+  const original = originalOf(line);
+  return original === null ? undefined : docFromMarkdown(path, original, fileName(path));
+}
+
 export function claudeCodeReader(options: ClaudeCodeOptions = {}): ClaudeCodeReader {
   const agent = options.agent ?? 'Claude';
   let run = options.run ?? '';
   let at = options.started ?? '1970-01-01T00:00:00.000Z';
   let started = false;
-  let settled = false;
+  let idle = false;
+  const childStates = new Map<string, RunState>();
+  const background = new Set<string>();
+  const openAsks = new Set<string>();
   let count = 0;
   const places = new Map<string, Place>();
   const pending = new Map<string, Pending>();
@@ -87,7 +94,12 @@ export function claudeCodeReader(options: ClaudeCodeOptions = {}): ClaudeCodeRea
   const children = new Map<string, string>();
   let out: RunEvent[] = [];
 
-  const emit = (event: RunEvent) => out.push(event);
+  const emit = (event: RunEvent) => {
+    if (event.type === 'ask.opened') openAsks.add(event.ask.id);
+    if (event.type === 'ask.closed') openAsks.delete(event.ask);
+    if (event.type === 'run.state' && childStates.has(event.run)) childStates.set(event.run, event.state);
+    out.push(event);
+  };
   const placeOf = (id: string): Place => {
     let place = places.get(id);
     if (!place) {
@@ -144,6 +156,8 @@ export function claudeCodeReader(options: ClaudeCodeOptions = {}): ClaudeCodeRea
     if (child) {
       const reason = firstLine(text(input.description) || text(input.prompt), 80) || 'A sub-agent';
       const quorum: Quorum = input.run_in_background === true ? 'each' : 'all';
+      childStates.set(child, 'working');
+      if (input.run_in_background === true) background.add(child);
       emit({
         type: 'run.started',
         at,
@@ -264,7 +278,7 @@ export function claudeCodeReader(options: ClaudeCodeOptions = {}): ClaudeCodeRea
     const markdown = open.tool === 'Write' ? text(open.input.content) : editedText(line, open.input);
     if (markdown === null || (open.tool !== 'Write' && open.tool !== 'Edit' && open.tool !== 'MultiEdit'))
       return;
-    const previous = docs.get(path);
+    const previous = docs.get(path) ?? previousOf(path, line);
     const doc: Doc = {
       ...docFromMarkdown(path, markdown, fileName(path), open.tool === 'Write' ? undefined : previous),
       run: open.run,
@@ -288,13 +302,15 @@ export function claudeCodeReader(options: ClaudeCodeOptions = {}): ClaudeCodeRea
       if (open.child) {
         const agentId = text(record(line.toolUseResult)?.agentId);
         if (agentId) children.set(open.child, agentId);
-        endTurn(open.child, state === 'ok' ? 'done' : 'failed');
-        emit({
-          type: 'run.state',
-          at,
-          run: open.child,
-          state: state === 'ok' ? 'done' : state === 'refused' ? 'stopped' : 'failed',
-        });
+        if (!(background.has(open.child) && state === 'ok')) {
+          endTurn(open.child, state === 'ok' ? 'done' : 'failed');
+          emit({
+            type: 'run.state',
+            at,
+            run: open.child,
+            state: state === 'ok' ? 'done' : state === 'refused' ? 'stopped' : 'failed',
+          });
+        }
       }
     }
   };
@@ -356,29 +372,37 @@ export function claudeCodeReader(options: ClaudeCodeOptions = {}): ClaudeCodeRea
   const readInto = (owner: string | null, raw: unknown, given?: string): RunEvent[] => {
     out = [];
     const line = record(raw);
-    if (!line || settled) return out;
+    if (!line) return out;
     if (typeof line.timestamp === 'string') at = line.timestamp;
     else if (given) at = given;
     const parentTool = text(line.parent_tool_use_id);
     const inline = parentTool ? pending.get(parentTool)?.child : undefined;
-    if (line.isMeta === true || (owner === null && !inline && line.isSidechain === true)) return out;
+    if (line.isMeta === true || line.isCompactSummary === true) return out;
+    if (owner === null && !inline && line.isSidechain === true) return out;
     const message = record(line.message);
+    if (idle && owner === null && !inline && (line.type === 'assistant' || line.type === 'user')) {
+      idle = false;
+      emit({ type: 'run.state', at, run, state: 'working' });
+    }
     if (line.type === 'system' && text(line.subtype) === 'init') start(line, text(line.model) || undefined);
     if (line.type === 'assistant' && message) {
       start(line, text(message.model) || undefined);
       assistant(owner ?? inline ?? run, line, message);
     } else if (line.type === 'user' && message) {
       const content = blocks(message.content);
-      if (content.some((block) => block.type === 'tool_result')) results(line, content);
-      else {
+      if (content.some((block) => block.type === 'tool_result')) {
+        results(line, content);
+        const said = personText(content.filter((block) => block.type === 'text')).said;
+        if (INTERRUPTED.test(said)) endTurn(owner ?? inline ?? run, 'stopped');
+      } else {
         start(line);
         person(owner ?? inline ?? run, line, message);
       }
-    } else if (line.type === 'result' && started && owner === null) {
+    } else if (line.type === 'result' && started && owner === null && !idle) {
       const failed = line.is_error === true;
       endTurn(run, failed ? 'failed' : 'done');
       emit({ type: 'run.state', at, run, state: failed ? 'failed' : 'done' });
-      settled = true;
+      idle = true;
     }
     return out;
   };
@@ -389,16 +413,23 @@ export function claudeCodeReader(options: ClaudeCodeOptions = {}): ClaudeCodeRea
     close(owner) {
       out = [];
       endTurn(owner, 'done');
+      if (childStates.get(owner) === 'working') emit({ type: 'run.state', at, run: owner, state: 'done' });
       return out;
     },
     end(given) {
       out = [];
       if (given) at = given;
-      if (!started || settled) return out;
-      for (const owner of places.keys()) if (owner !== run) endTurn(owner, 'done');
-      endTurn(run, 'done');
-      emit({ type: 'run.state', at, run, state: 'done' });
-      settled = true;
+      if (!started) return out;
+      for (const [child, state] of childStates) {
+        endTurn(child, 'stopped');
+        if (state === 'working') emit({ type: 'run.state', at, run: child, state: 'stopped' });
+      }
+      for (const ask of openAsks) emit({ type: 'ask.closed', at, ask, state: 'withdrawn' });
+      if (!idle) {
+        endTurn(run, 'done');
+        emit({ type: 'run.state', at, run, state: 'done' });
+        idle = true;
+      }
       return out;
     },
     children,
