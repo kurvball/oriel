@@ -1,0 +1,72 @@
+export interface Scrubbed {
+  paths: number;
+  emails: number;
+  secrets: number;
+}
+
+const SECRET = '[secret]';
+const SECRETS: RegExp[] = [
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
+  /\bsk-ant-[A-Za-z0-9_-]{16,}/g,
+  /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}/g,
+  /\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}/g,
+  /\bgh[pousr]_[A-Za-z0-9]{30,}/g,
+  /\bgithub_pat_[A-Za-z0-9_]{40,}/g,
+  /\bglpat-[A-Za-z0-9_-]{20,}/g,
+  /\bnpm_[A-Za-z0-9]{36}\b/g,
+  /\bxox[abprs]-[A-Za-z0-9-]{10,}/g,
+  /\bAKIA[0-9A-Z]{16}\b/g,
+  /\bAIza[0-9A-Za-z_-]{35}\b/g,
+  /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g,
+];
+const ASSIGNED =
+  /\b([A-Za-z0-9_]*(?:SECRET|TOKEN|PASSWORD|PASSWD|API_?KEY|PRIVATE_KEY|ACCESS_KEY|CREDENTIALS?)[A-Za-z0-9_]*\s*[=:]\s*)(["']?)([^\s"'`]{8,})\2/gi;
+const BEARER = /\b(Bearer\s+)[A-Za-z0-9._~+/-]{16,}=*/g;
+const EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g;
+const HOMES: [RegExp, string][] = [
+  [/\/home\/[^/\s"'`:]+/g, '~'],
+  [/\/Users\/[^/\s"'`:]+/g, '~'],
+  [/[A-Za-z]:\\Users\\[^\\\s"'`]+/g, '~'],
+];
+
+export const noneScrubbed = (): Scrubbed => ({ paths: 0, emails: 0, secrets: 0 });
+
+export function scrubText(text: string, counts: Scrubbed = noneScrubbed()): string {
+  let out = text;
+  for (const pattern of SECRETS) {
+    out = out.replace(pattern, () => {
+      counts.secrets += 1;
+      return SECRET;
+    });
+  }
+  out = out.replace(ASSIGNED, (_whole, name: string, quote: string) => {
+    counts.secrets += 1;
+    return `${name}${quote}${SECRET}${quote}`;
+  });
+  out = out.replace(BEARER, (_whole, prefix: string) => {
+    counts.secrets += 1;
+    return `${prefix}${SECRET}`;
+  });
+  out = out.replace(EMAIL, () => {
+    counts.emails += 1;
+    return '[email]';
+  });
+  for (const [pattern, home] of HOMES) {
+    out = out.replace(pattern, () => {
+      counts.paths += 1;
+      return home;
+    });
+  }
+  return out;
+}
+
+export function scrubJson<T>(value: T, counts: Scrubbed = noneScrubbed()): T {
+  if (typeof value === 'string') return scrubText(value, counts) as T;
+  if (Array.isArray(value)) return value.map((item: unknown) => scrubJson(item, counts)) as T;
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) out[key] = scrubJson(item, counts);
+    return out as T;
+  }
+  return value;
+}
