@@ -14,12 +14,26 @@ come from here too.
 
 <Since v="unreleased" />
 
-The run model, its reducer, the readers and scrubbing are Acta's (https://github.com/kurvball/acta), the family's
-one record of an agent's run, which Oriel carries inside its own package. `@kurvball/oriel/core` re-exports them under
-the names Oriel 1.0 gave them, with everything else Acta's root exports: `canonical`, a turn's calls and usage, ask
-kinds, todo lists and checkpoints. `ViewModel` is Acta's `RunModel`, and a `Recording` is Acta's record with its
-`source` optional, so a recording Oriel 1.0 wrote still replays. Acta's schemas, `@kurvball/acta/schema/v1/*`, describe
-every field; Oriel's own [JSON contract](/reference/json/) is 1.0's, frozen.
+The run model, its reducer, the readers and scrubbing are Acta's: the family's one record of an agent's run, private
+for now like Oriel, which Oriel carries inside its own package. `@kurvball/oriel/core` re-exports them under the names
+Oriel 1.0 gave them, with the parts of the record Acta added: a turn's calls and usage, ask kinds, todo lists,
+checkpoints, and the canonical form. `ViewModel` is Acta's `RunModel`, and a `Recording` is Acta's record with its
+`source` optional, so a recording Oriel 1.0 wrote still replays.
+
+Acta's schemas describe the record from 1.1: they sit in the Acta package inside Oriel's
+(`node_modules/@kurvball/acta/schema/v1/`) and at their ids, under `https://acta.kurvball.ca/schema/v1/`. Oriel's own
+[JSON contract](/reference/json/) is 1.0's, frozen: a recording 1.1 writes carries fields it doesn't know, so validate
+it with Acta's.
+
+What a 1.0 user may notice:
+
+- every reader scrubs what it returns by default, `fromClaudeCode`, `claudeCodeReader` and `fromSnapshots` alike, and
+  takes `scrub: false` for 1.0's output; while scrubbing, `fromSnapshots` holds back the word still being written
+  until a later frame finishes it;
+- recordings carry Acta's new optional fields, and `RunEvent` has five more types (`turn.usage`, `todo.set`,
+  `checkpoint`, `checkpoint.restored`, `context.compacted`), so an exhaustive `switch` over it needs their cases;
+- `step.started` and `ask.opened` events name their kind as a word, which the reducer reads into the closed
+  `StepKind` and `AskKind`; and a `ClaudeCodeReader` has a `source`.
 
 ## `reduce`
 
@@ -88,6 +102,7 @@ line, and `children` maps each sub-agent's run to its agent id, so you can find 
 | `model`   | string  | the first message's   | The model the run names                      |
 | `started` | string  | none                  | The time to use before any line gives one    |
 | `details` | boolean | `false`               | Keeps the first 40 lines of each tool result |
+| `scrub`   | boolean | `true`                | Scrubs every event it returns                |
 
 ```ts title="sdk.ts"
 const reader = claudeCodeReader({ run: 'session-1' });
@@ -110,7 +125,8 @@ const recording = fromClaudeCode(lines, { subagents: { a1card: cardLines } });
 
 <Since v="0.1.0" />
 
-`fromSnapshots(frames, { turn, run, speaker? })` turns whole-text snapshots into one turn's events. Each frame is
+`fromSnapshots(frames, { turn, run, speaker?, scrub? })` turns whole-text snapshots into one turn's events, scrubbed
+unless `scrub: false`. Each frame is
 `{ at, text, state?, activity? }`; `activity` becomes the turn's activity (0.x called it `stage`, which 1.0 ignores), and a `state` other than `streaming` ends the turn.
 
 ```ts title="snapshots.ts"
@@ -219,6 +235,18 @@ formatSize(15 * 1024);
 const over = isSettled(run.state);
 ```
 
+## `canonical`
+
+<Since v="unreleased" />
+
+`canonical(recording)` returns the form two runs of the same work share: structural ids, and no times, usage or source
+ids. `canonicalText(form)` writes it as one line of JSON with sorted keys, ready to compare, and `CANONICAL_VERSION`
+is the version of the rules it follows.
+
+```ts title="compare.ts"
+const same = canonicalText(canonical(base)) === canonicalText(canonical(head));
+```
+
 ## Constants
 
 <Since v="0.1.0" />
@@ -242,3 +270,5 @@ Each list holds the values a field may take, in the order the docs give them, fo
 | `CALLOUT_TONES`    | a callout block's `tone` |
 | `FILE_CHANGES`     | a file entry's `change`  |
 | `RUN_EVENT_TYPES`  | an event's `type`        |
+| `ASK_KINDS`        | `Ask.kind`               |
+| `TODO_STATES`      | `Todo.state`             |

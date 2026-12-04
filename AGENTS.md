@@ -59,7 +59,7 @@ what it finds with a neutral name: "the harness", an app, `@acme/ui`. To reserve
 lowercase form (`printf %s <word> | sha256sum`).
 
 Kurvball (https://www.kurvball.ca) is the project to point to; its repository is private, so never link it or name its
-files. Ashlar, Rehearse and Cast may be named.
+files. Ashlar, Rehearse, Cast and Acta may be named.
 
 ## Transcripts
 
