@@ -1,9 +1,11 @@
-import { useRef, type ReactNode } from 'react';
+import { memo, useRef, type ReactNode } from 'react';
 import type { Turn as TurnData } from '../../core/index.ts';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { useFollow } from '../../primitives/useFollow.ts';
 import type { MarkdownProfile } from '../markdown/index.ts';
 import { Turn } from '../turn/index.ts';
+
+const TurnOnce = memo(Turn);
 
 export interface ThreadWords {
   label: string;
@@ -45,7 +47,7 @@ export function Thread(props: ThreadProps) {
               {renderTurn(turn)}
             </div>
           ) : (
-            <Turn
+            <TurnOnce
               key={turn.id}
               turn={turn}
               depth={depth}
