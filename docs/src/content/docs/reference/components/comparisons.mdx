@@ -32,7 +32,7 @@ The verdict below marks a change nobody announced.
 
 ## `Comparison`
 
-<Since v="unreleased" />
+<Since v="1.4.0" />
 
 One figure for a base and a head, such as two screenshots of a page in one colour scheme. It shows them side by side, or on one stage with a slider or an overlay, chosen in a radio group, so the arrow keys move between modes. The slider is a range input across the whole stage: a pointer drags it from anywhere, and the arrow keys, Home and End move it. Sides of different sizes anchor at the top left, and the stage covers both. Slider and overlay need a screenshot on both sides; with a side missing or live, only side by side is offered, and a line says why. Side by side scales both screenshots to one width, so a line says when their sizes differ. A partial `modes` in `words` keeps the defaults it leaves out.
 
@@ -40,21 +40,21 @@ One figure for a base and a head, such as two screenshots of a page in one colou
 <Comparison caption="Light" base={piece.light.base} head={piece.light.head} />
 ```
 
-| Prop            | Type                                        | Default            | Added in                 | What it does                                                   |
-| --------------- | ------------------------------------------- | ------------------ | ------------------------ | -------------------------------------------------------------- |
-| `base`          | `ComparisonSide` or `null`                  | none: required     | <Since v="unreleased" /> | The base: a screenshot, a live node with its label, or nothing |
-| `head`          | `ComparisonSide` or `null`                  | none: required     | <Since v="unreleased" /> | The head, the same way                                         |
-| `caption`       | string                                      | none               | <Since v="unreleased" /> | What the pair is, such as its colour scheme or step            |
-| `mode`          | `'side-by-side'`, `'slider'` or `'overlay'` | the mode chosen    | <Since v="unreleased" /> | The mode, when the app keeps it                                |
-| `defaultMode`   | `'side-by-side'`, `'slider'` or `'overlay'` | `'side-by-side'`   | <Since v="unreleased" /> | The mode it starts in                                          |
-| `onModeChange`  | `(mode: ComparisonMode) => void`            | none               | <Since v="unreleased" /> | Called with the mode chosen                                    |
-| `split`         | number, 0 to 100                            | the split chosen   | <Since v="unreleased" /> | Where the slider divides base, on the left, from head          |
-| `defaultSplit`  | number, 0 to 100                            | `50`               | <Since v="unreleased" /> | Where the slider starts                                        |
-| `onSplitChange` | `(split: number) => void`                   | none               | <Since v="unreleased" /> | Called as the slider moves                                     |
-| `fade`          | number, 0 to 100                            | the opacity chosen | <Since v="unreleased" /> | The head's opacity over the base in overlay                    |
-| `defaultFade`   | number, 0 to 100                            | `50`               | <Since v="unreleased" /> | The opacity it starts at                                       |
-| `onFadeChange`  | `(fade: number) => void`                    | none               | <Since v="unreleased" /> | Called as the opacity changes                                  |
-| `words`         | `Partial<ComparisonWords>`                  | `COMPARISON_WORDS` | <Since v="unreleased" /> | The words it shows                                             |
+| Prop            | Type                                        | Default            | Added in            | What it does                                                   |
+| --------------- | ------------------------------------------- | ------------------ | ------------------- | -------------------------------------------------------------- |
+| `base`          | `ComparisonSide` or `null`                  | none: required     | <Since v="1.4.0" /> | The base: a screenshot, a live node with its label, or nothing |
+| `head`          | `ComparisonSide` or `null`                  | none: required     | <Since v="1.4.0" /> | The head, the same way                                         |
+| `caption`       | string                                      | none               | <Since v="1.4.0" /> | What the pair is, such as its colour scheme or step            |
+| `mode`          | `'side-by-side'`, `'slider'` or `'overlay'` | the mode chosen    | <Since v="1.4.0" /> | The mode, when the app keeps it                                |
+| `defaultMode`   | `'side-by-side'`, `'slider'` or `'overlay'` | `'side-by-side'`   | <Since v="1.4.0" /> | The mode it starts in                                          |
+| `onModeChange`  | `(mode: ComparisonMode) => void`            | none               | <Since v="1.4.0" /> | Called with the mode chosen                                    |
+| `split`         | number, 0 to 100                            | the split chosen   | <Since v="1.4.0" /> | Where the slider divides base, on the left, from head          |
+| `defaultSplit`  | number, 0 to 100                            | `50`               | <Since v="1.4.0" /> | Where the slider starts                                        |
+| `onSplitChange` | `(split: number) => void`                   | none               | <Since v="1.4.0" /> | Called as the slider moves                                     |
+| `fade`          | number, 0 to 100                            | the opacity chosen | <Since v="1.4.0" /> | The head's opacity over the base in overlay                    |
+| `defaultFade`   | number, 0 to 100                            | `50`               | <Since v="1.4.0" /> | The opacity it starts at                                       |
+| `onFadeChange`  | `(fade: number) => void`                    | none               | <Since v="1.4.0" /> | Called as the opacity changes                                  |
+| `words`         | `Partial<ComparisonWords>`                  | `COMPARISON_WORDS` | <Since v="1.4.0" /> | The words it shows                                             |
 
 A `ComparisonShot` is `{ src, alt, width, height, areas? }`: the image, its text alternative, its size in pixels and
 the areas that changed in it, in its own pixels. A `ComparisonLive` is `{ node, label }`: anything the app renders, such
@@ -76,7 +76,7 @@ as a live frame, and its name.
 
 ## `ChangedAreas`
 
-<Since v="unreleased" />
+<Since v="1.4.0" />
 
 The areas that changed in an image, drawn as boxes over it. The areas are in the image's own pixels, so nothing is measured, and the boxes scale with the image. A screen reader hears how many areas changed and their labels, once.
 
@@ -86,13 +86,13 @@ The areas that changed in an image, drawn as boxes over it. The areas are in the
 </ChangedAreas>
 ```
 
-| Prop       | Type                         | Default               | Added in                 | What it does                                   |
-| ---------- | ---------------------------- | --------------------- | ------------------------ | ---------------------------------------------- |
-| `width`    | number                       | none: required        | <Since v="unreleased" /> | The image's width in pixels                    |
-| `height`   | number                       | none: required        | <Since v="unreleased" /> | The image's height in pixels                   |
-| `areas`    | `ChangedArea[]`              | none: required        | <Since v="unreleased" /> | Each area as `{ x, y, width, height, label? }` |
-| `children` | `ReactNode`                  | none                  | <Since v="unreleased" /> | The image the boxes cover                      |
-| `words`    | `Partial<ChangedAreasWords>` | `CHANGED_AREAS_WORDS` | <Since v="unreleased" /> | The words it says                              |
+| Prop       | Type                         | Default               | Added in            | What it does                                   |
+| ---------- | ---------------------------- | --------------------- | ------------------- | ---------------------------------------------- |
+| `width`    | number                       | none: required        | <Since v="1.4.0" /> | The image's width in pixels                    |
+| `height`   | number                       | none: required        | <Since v="1.4.0" /> | The image's height in pixels                   |
+| `areas`    | `ChangedArea[]`              | none: required        | <Since v="1.4.0" /> | Each area as `{ x, y, width, height, label? }` |
+| `children` | `ReactNode`                  | none                  | <Since v="1.4.0" /> | The image the boxes cover                      |
+| `words`    | `Partial<ChangedAreasWords>` | `CHANGED_AREAS_WORDS` | <Since v="1.4.0" /> | The words it says                              |
 
 | Word      | Default                                                                  |
 | --------- | ------------------------------------------------------------------------ |
@@ -100,7 +100,7 @@ The areas that changed in an image, drawn as boxes over it. The areas are in the
 
 ## `Differences`
 
-<Since v="unreleased" />
+<Since v="1.4.0" />
 
 What differs between a base and a head that isn't a picture, as a table: where, the base's value and the head's. The words removed are marked in the base and the words added in the head, each with a word for screen readers. A row found in several places says how many.
 
@@ -108,11 +108,11 @@ What differs between a base and a head that isn't a picture, as a table: where, 
 <Differences rows={[{ path: '$.items[*].price', base: '12.50', head: '12.5', count: 3 }]} />
 ```
 
-| Prop       | Type                        | Default             | Added in                 | What it does                                                      |
-| ---------- | --------------------------- | ------------------- | ------------------------ | ----------------------------------------------------------------- |
-| `rows`     | `Difference[]`              | none: required      | <Since v="unreleased" /> | Each as `{ path, base, head, count? }`, `null` for a side missing |
-| `setAside` | string                      | none                | <Since v="unreleased" /> | A line under the table on what the comparison left out            |
-| `words`    | `Partial<DifferencesWords>` | `DIFFERENCES_WORDS` | <Since v="unreleased" /> | The words it shows                                                |
+| Prop       | Type                        | Default             | Added in            | What it does                                                      |
+| ---------- | --------------------------- | ------------------- | ------------------- | ----------------------------------------------------------------- |
+| `rows`     | `Difference[]`              | none: required      | <Since v="1.4.0" /> | Each as `{ path, base, head, count? }`, `null` for a side missing |
+| `setAside` | string                      | none                | <Since v="1.4.0" /> | A line under the table on what the comparison left out            |
+| `words`    | `Partial<DifferencesWords>` | `DIFFERENCES_WORDS` | <Since v="1.4.0" /> | The words it shows                                                |
 
 | Word      | Default                              |
 | --------- | ------------------------------------ |
@@ -128,7 +128,7 @@ What differs between a base and a head that isn't a picture, as a table: where, 
 
 ## `TextDiff`
 
-<Since v="unreleased" />
+<Since v="1.4.0" />
 
 Two texts compared line by line, such as two accessibility trees, with each line's number on each side and its indentation kept. A removed line beside an added one like it shows which words changed. Unchanged lines beyond `context` around each change fold into a disclosure, so nothing is lost.
 
@@ -136,12 +136,12 @@ Two texts compared line by line, such as two accessibility trees, with each line
 <TextDiff base={baseTree} head={headTree} context={3} />
 ```
 
-| Prop      | Type                     | Default           | Added in                 | What it does                                     |
-| --------- | ------------------------ | ----------------- | ------------------------ | ------------------------------------------------ |
-| `base`    | string or `null`         | none: required    | <Since v="unreleased" /> | The text on the base, `null` when there is none  |
-| `head`    | string or `null`         | none: required    | <Since v="unreleased" /> | The text on the head, `null` when there is none  |
-| `context` | number                   | `3`               | <Since v="unreleased" /> | How many unchanged lines stay around each change |
-| `words`   | `Partial<TextDiffWords>` | `TEXT_DIFF_WORDS` | <Since v="unreleased" /> | The words it shows                               |
+| Prop      | Type                     | Default           | Added in            | What it does                                     |
+| --------- | ------------------------ | ----------------- | ------------------- | ------------------------------------------------ |
+| `base`    | string or `null`         | none: required    | <Since v="1.4.0" /> | The text on the base, `null` when there is none  |
+| `head`    | string or `null`         | none: required    | <Since v="1.4.0" /> | The text on the head, `null` when there is none  |
+| `context` | number                   | `3`               | <Since v="1.4.0" /> | How many unchanged lines stay around each change |
+| `words`   | `Partial<TextDiffWords>` | `TEXT_DIFF_WORDS` | <Since v="1.4.0" /> | The words it shows                               |
 
 | Word        | Default                                     |
 | ----------- | ------------------------------------------- |
