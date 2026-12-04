@@ -11,17 +11,18 @@ for every component inside it. They take what a comparison already found: none o
 pixels.
 
 A comparison's verdict needs no component of its own. [`StatusWord`](/reference/components/status/#statusword) takes a
-status for its look and a `label` for its word:
+status for its look and a `label` for its word. Verdicts that share a look differ by their word:
 
-| Verdict                         | `status`      |
-| ------------------------------- | ------------- |
-| The same                        | `done`        |
-| Changed, and the change says so | `going-ahead` |
-| Changed without saying so       | `blocked`     |
-| New                             | `working`     |
-| Fails                           | `failed`      |
-| Gone                            | `stopped`     |
-| Didn't run                      | `your-call`   |
+| Verdict                                          | `status`      |
+| ------------------------------------------------ | ------------- |
+| The same                                         | `done`        |
+| Changed, and the change says so                  | `going-ahead` |
+| New, with nothing on the base to compare         | `going-ahead` |
+| Changed without saying so                        | `blocked`     |
+| Fails on the head                                | `failed`      |
+| Fails on the base too, so not the change's doing | `stopped`     |
+| Gone                                             | `stopped`     |
+| Didn't run                                       | `your-call`   |
 
 The verdict below marks a change nobody announced.
 
