@@ -214,8 +214,8 @@ importers:
         specifier: https://github.com/kurvball/ashlar/releases/download/v1.2.0/kurvball-ashlar-1.2.0.tgz
         version: https://github.com/kurvball/ashlar/releases/download/v1.2.0/kurvball-ashlar-1.2.0.tgz
       '@kurvball/rehearse':
-        specifier: 1.7.0
-        version: 1.7.0(supports-color@10.2.2)
+        specifier: 1.12.0
+        version: 1.12.0(supports-color@10.2.2)
       '@testing-library/dom':
         specifier: 10.4.1
         version: 10.4.1
@@ -891,8 +891,8 @@ packages:
     engines: {node: '>=22.18'}
     hasBin: true
 
-  '@kurvball/rehearse@1.7.0':
-    resolution: {integrity: sha512-lyvGv0Lo3Per5r73qyTDxlTsJ7vbCufsozRuwN1QROL9fUBjC4pzwGlI9gOVvRLXbwGm21sTYU8XMsa+HahU2g==}
+  '@kurvball/rehearse@1.12.0':
+    resolution: {integrity: sha512-5wByh/yEIA+8HY9SBNtgnNm/jwgi4W1aDJNyWrWPW0na+D8Zm41ijMo/Z8RfXH/6droyo65XDcv/3VcmcT71+Q==}
     engines: {node: '>=22.18'}
     hasBin: true
 
@@ -3877,7 +3877,7 @@ snapshots:
       - oxlint-tsgolint
       - vite-plus
 
-  '@kurvball/rehearse@1.7.0(supports-color@10.2.2)':
+  '@kurvball/rehearse@1.12.0(supports-color@10.2.2)':
     dependencies:
       '@modelcontextprotocol/sdk': 1.32.2(supports-color@10.2.2)(zod@4.6.7)
       ajv: 8.20.0
