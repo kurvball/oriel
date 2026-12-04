@@ -1,5 +1,5 @@
 base: main
-prepare: pnpm install --frozen-lockfile --offline
+prepare: pnpm install --frozen-lockfile --prefer-offline
 services:
   playground:
     describe: The playground, a page per component and the gate screens.
@@ -15,3 +15,4 @@ scenarios:
     config: playground/vite.config.ts
     schemes: [light, dark]
   flows: ['src/components/*/reach.ts', 'src/components/*/*.flow.yaml', 'playground/screens/*/reach.ts']
+  files: ['contracts/*.rehearse.yaml']

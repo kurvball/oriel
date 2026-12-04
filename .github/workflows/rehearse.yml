@@ -1,0 +1,40 @@
+name: Rehearse
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rehearse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: What the change reaches, against the base
+    if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm exec playwright-core install --with-deps chromium
+      - name: Stories, flows and contracts the change reaches, compared with the base
+        id: compare
+        run: pnpm exec rehearse compare --affected --base "origin/$BASE" --announce-from changesets --gate > rehearse-answer.json
+        env:
+          BASE: ${{ github.base_ref }}
+      - name: The gate answer, in the job's summary
+        if: always() && steps.compare.outcome != 'skipped'
+        run: node scripts/gate-summary.ts rehearse-answer.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Stop what the comparison started
+        if: always() && steps.compare.outcome != 'skipped'
+        run: pnpm exec rehearse down --all
