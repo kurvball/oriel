@@ -1,6 +1,7 @@
-import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { CloseMark } from '../../primitives/icons.tsx';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
+import { useWords } from '../../primitives/words.tsx';
 
 export interface ComposerWords {
   label: string;
@@ -10,6 +11,7 @@ export interface ComposerWords {
   stop: string;
   empty: string;
   keys: string;
+  keysNoQueue: string;
   queued: (count: number) => string;
   unqueue: (text: string) => string;
 }
@@ -24,6 +26,7 @@ export const COMPOSER_WORDS: ComposerWords = {
   stop: 'Stop',
   empty: 'Write a message first.',
   keys: 'Enter sends, Shift+Enter adds a line, Alt+Enter queues.',
+  keysNoQueue: 'Enter sends, Shift+Enter adds a line.',
   queued: (count) => `${count} queued`,
   unqueue: (text) => `Remove “${short(text)}” from the queue`,
 };
@@ -57,10 +60,11 @@ export function Composer(props: ComposerProps) {
     unavailable,
     editor,
   } = props;
-  const said = { ...COMPOSER_WORDS, ...props.words };
+  const said = useWords('Composer', COMPOSER_WORDS, props.words);
   const [draft, setDraft] = useState(props.defaultValue ?? '');
   const text = props.value ?? draft;
   const inputId = useId();
+  const input = useRef<HTMLTextAreaElement>(null);
   const keysId = useId();
   const change = (next: string) => {
     setDraft(next);
@@ -76,7 +80,8 @@ export function Composer(props: ComposerProps) {
     change('');
   };
   const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229)
+      return;
     event.preventDefault();
     if (event.altKey) submit('queue');
     else if (event.metaKey || event.ctrlKey) submit('send');
@@ -94,7 +99,10 @@ export function Composer(props: ComposerProps) {
                   slot="composer-unqueue"
                   look="quiet"
                   aria-label={said.unqueue(item)}
-                  onClick={() => onUnqueue(index)}
+                  onClick={() => {
+                    onUnqueue(index);
+                    input.current?.focus();
+                  }}
                 >
                   <CloseMark />
                 </OrielButton>
@@ -105,12 +113,15 @@ export function Composer(props: ComposerProps) {
       )}
       {attachments && <div data-slot="composer-attachments">{attachments}</div>}
       <div data-slot="composer-field">
-        <label data-slot="composer-label" htmlFor={inputId}>
-          {said.label}
-        </label>
+        {editor ?? (
+          <label data-slot="composer-label" htmlFor={inputId}>
+            {said.label}
+          </label>
+        )}
         {editor ?? (
           <textarea
             data-slot="composer-input"
+            ref={input}
             id={inputId}
             rows={2}
             value={text}
@@ -123,7 +134,7 @@ export function Composer(props: ComposerProps) {
       </div>
       <div data-slot="composer-bar">
         <span data-slot="composer-keys" id={keysId}>
-          {said.keys}
+          {onQueue ? said.keys : said.keysNoQueue}
         </span>
         {working && onStop && (
           <OrielButton slot="composer-stop" look="danger" onClick={onStop}>

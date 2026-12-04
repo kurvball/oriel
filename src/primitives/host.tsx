@@ -51,7 +51,12 @@ export function safeHref(href: string): string | null {
   if (cleaned === '') return null;
   const url = parsed(cleaned);
   if (!url) return null;
-  return url.origin === new URL(BASE).origin || SAFE_SCHEMES.has(url.protocol) ? cleaned : null;
+  if (url.origin === new URL(BASE).origin && !/^[\\/]{2}/.test(cleaned)) return cleaned;
+  return SAFE_SCHEMES.has(url.protocol) ? url.href : null;
+}
+
+export function isAway(href: string): boolean {
+  return /^(https?|mailto):/i.test(href);
 }
 
 export function sameOrigin(src: string): boolean {
@@ -66,7 +71,9 @@ export const webHost: Host = {
   openFile: null,
   revealPath: null,
   copy: async (text) => {
-    await globalThis.navigator?.clipboard?.writeText(text);
+    const clipboard = globalThis.navigator?.clipboard;
+    if (!clipboard) throw new Error('No clipboard here: give the host a copy function.');
+    await clipboard.writeText(text);
   },
   allowImage: sameOrigin,
   portal: null,

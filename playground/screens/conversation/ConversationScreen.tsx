@@ -10,7 +10,7 @@ import {
 import { useState } from 'react';
 import forked from '../../recordings/forked.json' with { type: 'json' };
 import { Choice } from '../../Choice.tsx';
-import { positionOf, restarted, sped, stopped, toggled, type Player } from './player.ts';
+import { isPlaying, positionOf, restarted, sped, stopped, toggled, type Player } from './player.ts';
 
 const RECORDING = forked as Recording;
 const RANGE = span(RECORDING)!;
@@ -38,8 +38,10 @@ const SNAPSHOTS = fromSnapshots(
 
 export function ConversationScreen() {
   const [player, setPlayer] = useState<Player>(() => stopped(LENGTH));
-  const now = useNow(250, player.playing ? undefined : 0);
+  const ticking = useNow(250, player.playing ? undefined : 0);
+  const now = Math.max(ticking, player.since);
   const position = positionOf(player, now, LENGTH);
+  const playing = isPlaying(player, now, LENGTH);
   const model = replay(RECORDING, RANGE.from + position);
   const [queued, setQueued] = useState<string[]>([]);
   const [sent, setSent] = useState<TurnData[]>([]);
@@ -75,7 +77,7 @@ export function ConversationScreen() {
           data-oriel-button="primary"
           onClick={() => setPlayer(toggled(player, Date.now(), LENGTH))}
         >
-          {player.playing ? 'Pause' : 'Play'}
+          {playing ? 'Pause' : 'Play'}
         </button>
         <button
           type="button"
@@ -95,7 +97,7 @@ export function ConversationScreen() {
             { value: '16', label: '16×' },
           ]}
         />
-        <output aria-label="Moment">
+        <output aria-label="Moment" aria-live="off">
           {formatElapsed(position)} of {formatElapsed(LENGTH)}
         </output>
       </fieldset>
@@ -120,7 +122,12 @@ export function ConversationScreen() {
         <section className="gate-side" aria-labelledby="snapshot-heading">
           <h2 id="snapshot-heading">A snapshot stream, at the quiet depth</h2>
           {snapshot ? (
-            <Turn turn={snapshot} depth="quiet" now={clock} onStop={() => {}} />
+            <Turn
+              turn={snapshot}
+              depth="quiet"
+              now={clock}
+              onStop={() => setPlayer(toggled(player, Date.now(), LENGTH))}
+            />
           ) : (
             <p>Not started yet.</p>
           )}

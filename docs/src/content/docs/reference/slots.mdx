@@ -42,13 +42,14 @@ button that can't be used yet has `aria-disabled="true"`, stays focusable, and i
 
 <Since v="unreleased" />
 
-| Slot           | Element   | What it holds                                                |
-| -------------- | --------- | ------------------------------------------------------------ |
-| `thread`       | `section` | The thread. `data-following`: whether it follows the latest. |
-| `thread-log`   | `div`     | The log of turns, with the role `log`; it scrolls            |
-| `thread-item`  | `div`     | A turn drawn by `renderTurn`                                 |
-| `thread-empty` | `p`       | The words when there are no turns                            |
-| `thread-jump`  | `button`  | Jump to latest                                               |
+| Slot              | Element   | What it holds                                                   |
+| ----------------- | --------- | --------------------------------------------------------------- |
+| `thread`          | `section` | The thread. `data-following`: whether it follows the latest.    |
+| `thread-log`      | `div`     | The log of turns, with the role `log`; it scrolls               |
+| `thread-item`     | `div`     | A turn drawn by `renderTurn`                                    |
+| `thread-empty`    | `p`       | The words when there are no turns                               |
+| `thread-jump`     | `button`  | Jump to latest                                                  |
+| `thread-announce` | `div`     | The status that says each turn once it settles, visually hidden |
 
 ## `Turn`
 
@@ -98,6 +99,7 @@ button that can't be used yet has `aria-disabled="true"`, stays focusable, and i
 | `code-block-bar`      | `figcaption` | The language and Copy                                               |
 | `code-block-language` | `span`       | The language                                                        |
 | `code-block-copy`     | `button`     | Copy. `data-state`: `idle` or `copied`.                             |
+| `code-block-status`   | `span`       | Says Copied to a screen reader, visually hidden                     |
 | `code-block-pre`      | `pre`        | The code, a focusable region                                        |
 | `code-block-line`     | `span`       | One highlighted line; each token has the class `oriel-code-<token>` |
 
@@ -162,25 +164,26 @@ button that can't be used yet has `aria-disabled="true"`, stays focusable, and i
 
 <Since v="unreleased" />
 
-| Slot                | Element   | What it holds                                  |
-| ------------------- | --------- | ---------------------------------------------- |
-| `state-view`        | `section` | The view. `data-kind`: its kind.               |
-| `state-view-mark`   | `span`    | The mark, hidden from screen readers           |
-| `state-view-words`  | `div`     | The title and the sentence; a status when busy |
-| `state-view-title`  | `p`       | The title, which names the view                |
-| `state-view-says`   | `p`       | The sentence                                   |
-| `state-view-action` | `button`  | The action                                     |
+| Slot                | Element   | What it holds                                                       |
+| ------------------- | --------- | ------------------------------------------------------------------- |
+| `state-view`        | `section` | The view. `data-kind`: its kind.                                    |
+| `state-view-mark`   | `span`    | The mark, hidden from screen readers                                |
+| `state-view-status` | `p`       | A busy state's status, visually hidden; it mounts empty, then fills |
+| `state-view-title`  | `p`       | The title, which names the view                                     |
+| `state-view-says`   | `p`       | The sentence                                                        |
+| `state-view-action` | `button`  | The action                                                          |
 
 ## `Failure`
 
 <Since v="unreleased" />
 
-| Slot                 | Element   | What it holds                             |
-| -------------------- | --------- | ----------------------------------------- |
-| `failure`            | `section` | The failure. `data-kind`: its kind.       |
-| `failure-mark`       | `span`    | The mark, hidden from screen readers      |
-| `failure-title`      | `p`       | The title, which names it                 |
-| `failure-reason`     | `p`       | What happened                             |
-| `failure-retry-note` | `p`       | Whether trying again helps. `data-helps`. |
-| `failure-actions`    | `div`     | The actions                               |
-| `failure-retry`      | `button`  | Try again                                 |
+| Slot                 | Element   | What it holds                                                      |
+| -------------------- | --------- | ------------------------------------------------------------------ |
+| `failure`            | `section` | The failure. `data-kind`: its kind.                                |
+| `failure-mark`       | `span`    | The mark, hidden from screen readers                               |
+| `failure-title`      | `p`       | The title, which names it                                          |
+| `failure-reason`     | `p`       | What happened                                                      |
+| `failure-retry-note` | `p`       | Whether trying again helps. `data-helps`.                          |
+| `failure-status`     | `p`       | The failure's status, visually hidden; it mounts empty, then fills |
+| `failure-actions`    | `div`     | The actions                                                        |
+| `failure-retry`      | `button`  | Try again                                                          |

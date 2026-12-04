@@ -9,9 +9,10 @@ describe('StateView', () => {
     await checkStories(stories as unknown as StoryModule);
   });
 
-  it('announces a busy state as a status, and a settled one not at all', () => {
+  it('announces a busy state as a status that mounts empty, and a settled one not at all', async () => {
     const { rerender } = render(<StateView kind="generating" />);
-    expect(screen.getByRole('status').textContent).toContain('Writing…');
+    expect(screen.getByRole('status').textContent).toBe('');
+    await screen.findByText(/^Writing…/, { selector: '[role="status"]' }, { timeout: 5000 });
     rerender(<StateView kind="offline" words={{ titles: { offline: 'No network' } as never }} />);
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.getByRole('region', { name: 'No network' })).toBeTruthy();

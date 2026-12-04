@@ -1,5 +1,6 @@
 import { usePacedText } from '../../primitives/usePacedText.ts';
 import { Markdown, type MarkdownProfile } from '../markdown/index.ts';
+import { useWords } from '../../primitives/words.tsx';
 
 export interface StreamingTextWords {
   waiting: string;
@@ -22,7 +23,7 @@ export function StreamingText({
   markdown = 'safe',
   words,
 }: StreamingTextProps) {
-  const said = { ...STREAMING_TEXT_WORDS, ...words };
+  const said = useWords('StreamingText', STREAMING_TEXT_WORDS, words);
   const shown = usePacedText(text, { paced: paced && streaming });
   const waiting = streaming && shown === '';
   return (

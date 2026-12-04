@@ -52,4 +52,19 @@
   [data-motion='reduced'] [data-slot='state-view-mark'] {
     animation: none !important;
   }
+
+  [data-slot='state-view-status'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='state-view-mark'] {
+      border: 1px solid CanvasText;
+    }
+  }
 }

@@ -2,6 +2,7 @@ import { formatSize, type AttachmentKind } from '../../core/index.ts';
 import { useHost } from '../../primitives/host.tsx';
 import { CloseMark } from '../../primitives/icons.tsx';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
+import { useWords } from '../../primitives/words.tsx';
 
 export interface AttachmentChipWords {
   kinds: Record<AttachmentKind, string>;
@@ -33,7 +34,7 @@ export interface AttachmentChipProps {
 
 export function AttachmentChip(props: AttachmentChipProps) {
   const { name, kind = 'file', size, state = 'ready', progress = 0, src, onRemove, onRetry, words } = props;
-  const said = { ...ATTACHMENT_CHIP_WORDS, ...words };
+  const said = useWords('AttachmentChip', ATTACHMENT_CHIP_WORDS, words);
   const host = useHost();
   const percent = Math.round(Math.min(1, Math.max(0, progress)) * 100);
   const thumb = kind === 'image' && src && host.allowImage(src);

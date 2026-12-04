@@ -16,6 +16,9 @@ const HOSTILE = [
   '![data](data:image/png;base64,iVBORw0KGgo=)',
   '<a href="https://evil.example.com">raw</a>',
   '&lt;b&gt; &#x3C;script&#x3E;',
+  '[unc](\\\\evil.example.com\\share)',
+  '[proto](//evil.example.com/x)',
+  '[slash](/\\evil.example.com/x)',
 ].join('\n\n');
 
 describe('Markdown', () => {
@@ -29,8 +32,12 @@ describe('Markdown', () => {
       const { container } = render(<Markdown text={HOSTILE} profile={profile} />);
       expect(container.querySelector('script, iframe, [onerror], [onclick]')).toBeNull();
       expect(container.querySelector('img')).toBeNull();
-      const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-      expect(hrefs.filter((href) => !href || !/^https?:/.test(href))).toEqual([]);
+      for (const link of container.querySelectorAll('a')) {
+        const href = link.getAttribute('href') ?? '';
+        expect(href, href).toMatch(/^(https:\/\/|\/[^/\\]|[^/\\:]+$)/);
+        if (href.startsWith('https:'))
+          expect([link.target, link.rel]).toEqual(['_blank', 'noopener noreferrer']);
+      }
       expect(container.textContent).toContain('<script>alert(1)</script>');
       expect(container.querySelectorAll('[data-slot="markdown-image-blocked"]')).toHaveLength(2);
     },
@@ -85,5 +92,45 @@ describe('Markdown', () => {
       'Three',
     ]);
     expect(splitBlocks('Open:\n\n```ts\nconst a =')).toEqual(['Open:', '```ts\nconst a =']);
+  });
+});
+
+describe('blocks that keep their meaning', () => {
+  it('keeps a loose list, an indented continuation and a fence with blank lines whole', () => {
+    expect(splitBlocks('1. One\n\n2. Two\n\n   More of two.\n\nAfter.')).toEqual([
+      '1. One\n\n2. Two\n\n   More of two.',
+      'After.',
+    ]);
+    expect(splitBlocks('- a\n\n  ```\n  x\n\n  y\n  ```\n\nEnd.')).toEqual([
+      '- a\n\n  ```\n  x\n\n  y\n  ```',
+      'End.',
+    ]);
+    expect(splitBlocks('```\n```js\n\nstill code\n```\n\nText.')).toEqual([
+      '```\n```js\n\nstill code\n```',
+      'Text.',
+    ]);
+  });
+
+  it('resolves a reference link defined in another block, and draws footnotes as quoted text', () => {
+    const { container } = render(
+      <Markdown
+        profile="full"
+        text={'See [the rules][r] and a note[^1].\n\n[r]: https://example.com/rules\n\n[^1]: The note.'}
+      />,
+    );
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/rules');
+    expect(container.textContent).toContain('[^1]');
+    expect(container.querySelector('[id^="user-content"], section')).toBeNull();
+  });
+
+  it('takes an alert marker only alone on its line', () => {
+    const { container } = render(
+      <Markdown profile="full" text={'> [!NOTE] inline text\n\n> [!TIP]\n> Alone.'} />,
+    );
+    expect(
+      [...container.querySelectorAll('[data-slot="markdown-alert"]')].map((alert) =>
+        alert.getAttribute('data-tone'),
+      ),
+    ).toEqual(['tip']);
   });
 });

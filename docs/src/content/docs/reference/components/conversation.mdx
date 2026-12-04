@@ -7,6 +7,9 @@ type: reference
 import Since from '../../../../components/Since.astro';
 
 Import every component from `@kurvball/oriel`. Each takes `words`, a partial of its word set, and exports its defaults.
+To set words for every component inside a part of your app, composed ones included, wrap it in
+[`WordsProvider`](/reference/hooks/#wordsprovider). Keep `words` and the host's value stable from one render to the
+next: a new object makes each Markdown block parse again.
 Each part of a component's markup carries `data-slot`; see [Slots and data attributes](/reference/slots/).
 
 ## `LiveLine`
@@ -40,7 +43,8 @@ sit in a status, announced politely when they change; its elapsed time is a time
 
 <Since v="unreleased" />
 
-A conversation: a log of turns that follows the latest as it arrives, until the person scrolls away. Then a button leads back to the latest. Its children come after the turns, for a live line or a failure.
+A conversation: a log of turns that follows the latest as it arrives, until the person scrolls away. The log itself
+announces nothing; a hidden status says each turn once, when it settles. Then a button leads back to the latest. Its children come after the turns, for a live line or a failure.
 
 ```tsx title="Thread.tsx"
 <Thread turns={model.turns} markdown="full" onStop={stop} />
@@ -59,11 +63,12 @@ A conversation: a log of turns that follows the latest as it arrives, until the 
 | `children`   | `ReactNode`                   | none               | <Since v="unreleased" /> | Drawn after the turns                          |
 | `words`      | `Partial<ThreadWords>`        | `THREAD_WORDS`     | <Since v="unreleased" /> | The words it shows                             |
 
-| Word    | Default            |
-| ------- | ------------------ |
-| `label` | `Conversation`     |
-| `empty` | `No messages yet.` |
-| `jump`  | `Jump to latest`   |
+| Word    | Default                                                               |
+| ------- | --------------------------------------------------------------------- |
+| `label` | `Conversation`                                                        |
+| `empty` | `No messages yet.`                                                    |
+| `jump`  | `Jump to latest`                                                      |
+| `said`  | `` (speaker, text) => `${speaker}: ${text}` ``, cut at 600 characters |
 
 ## `Turn`
 
@@ -147,15 +152,16 @@ Code with its language and a Copy button that copies through the host. With a hi
 <CodeBlock code={source} language="ts" />
 ```
 
-| Prop          | Type                      | Default              | Added in                 | What it does                                 |
-| ------------- | ------------------------- | -------------------- | ------------------------ | -------------------------------------------- |
-| `code`        | string                    | none: required       | <Since v="unreleased" /> | The code                                     |
-| `language`    | string                    | none                 | <Since v="unreleased" /> | Its language, shown and used to highlight it |
-| `highlighted` | `Highlighted`             | from the host        | <Since v="unreleased" /> | Lines already highlighted                    |
-| `copied`      | boolean                   | after a copy, for 2s | <Since v="unreleased" /> | Shows the copied state, as stories do        |
-| `wrap`        | boolean                   | `false`              | <Since v="unreleased" /> | Wraps long lines                             |
-| `onCopy`      | `(code: string) => void`  | none                 | <Since v="unreleased" /> | Called after Copy                            |
-| `words`       | `Partial<CodeBlockWords>` | `CODE_BLOCK_WORDS`   | <Since v="unreleased" /> | The words it shows                           |
+| Prop          | Type                      | Default              | Added in                 | What it does                                                                |
+| ------------- | ------------------------- | -------------------- | ------------------------ | --------------------------------------------------------------------------- |
+| `code`        | string                    | none: required       | <Since v="unreleased" /> | The code                                                                    |
+| `language`    | string                    | none                 | <Since v="unreleased" /> | Its language, shown and used to highlight it                                |
+| `highlighted` | `Highlighted`             | from the host        | <Since v="unreleased" /> | Lines already highlighted                                                   |
+| `copied`      | boolean                   | after a copy, for 2s | <Since v="unreleased" /> | Shows the copied state, as stories do                                       |
+| `wrap`        | boolean                   | `false`              | <Since v="unreleased" /> | Wraps long lines                                                            |
+| `plain`       | boolean                   | `false`              | <Since v="unreleased" /> | Draws the code without highlighting, as Markdown does while a block streams |
+| `onCopy`      | `(code: string) => void`  | none                 | <Since v="unreleased" /> | Called after Copy                                                           |
+| `words`       | `Partial<CodeBlockWords>` | `CODE_BLOCK_WORDS`   | <Since v="unreleased" /> | The words it shows                                                          |
 
 | Word     | Default                                           |
 | -------- | ------------------------------------------------- |
@@ -173,24 +179,27 @@ The steps an agent took. At the full depth, a settled turn folds into one line, 
 <Steps steps={turn.steps} working={turn.state === 'streaming'} started={turn.started} ended={turn.ended} />
 ```
 
-| Prop       | Type                  | Default                  | Added in                 | What it does                            |
-| ---------- | --------------------- | ------------------------ | ------------------------ | --------------------------------------- |
-| `steps`    | `Step[]`              | none: required           | <Since v="unreleased" /> | The steps, in order                     |
-| `depth`    | `'full'` or `'quiet'` | `'full'`                 | <Since v="unreleased" /> | A list, or one line                     |
-| `working`  | boolean               | `false`                  | <Since v="unreleased" /> | Whether the agent still works           |
-| `activity` | string                | the running step's label | <Since v="unreleased" /> | The quiet line's words                  |
-| `started`  | ISO time              | the first step's         | <Since v="unreleased" /> | When the work started                   |
-| `ended`    | ISO time              | the last step's          | <Since v="unreleased" /> | When it ended                           |
-| `now`      | epoch ms              | the clock                | <Since v="unreleased" /> | Freezes the time                        |
-| `folded`   | boolean               | folded when settled      | <Since v="unreleased" /> | Holds the list folded or open           |
-| `open`     | `string[]`            | none open                | <Since v="unreleased" /> | The ids of the steps whose output shows |
-| `onStop`   | `() => void`          | none                     | <Since v="unreleased" /> | Shows Stop while it works               |
-| `words`    | `Partial<StepsWords>` | `STEPS_WORDS`            | <Since v="unreleased" /> | The words it shows                      |
+| Prop             | Type                        | Default                  | Added in                 | What it does                                   |
+| ---------------- | --------------------------- | ------------------------ | ------------------------ | ---------------------------------------------- |
+| `steps`          | `Step[]`                    | none: required           | <Since v="unreleased" /> | The steps, in order                            |
+| `depth`          | `'full'` or `'quiet'`       | `'full'`                 | <Since v="unreleased" /> | A list, or one line                            |
+| `working`        | boolean                     | `false`                  | <Since v="unreleased" /> | Whether the agent still works                  |
+| `activity`       | string                      | the running step's label | <Since v="unreleased" /> | The quiet line's words                         |
+| `started`        | ISO time                    | the first step's         | <Since v="unreleased" /> | When the work started                          |
+| `ended`          | ISO time                    | the last step's          | <Since v="unreleased" /> | When it ended                                  |
+| `now`            | epoch ms                    | the clock                | <Since v="unreleased" /> | Freezes the time                               |
+| `folded`         | boolean                     | folded when settled      | <Since v="unreleased" /> | Holds the list folded or open                  |
+| `open`           | `string[]`                  | none open                | <Since v="unreleased" /> | The ids of the steps whose output shows        |
+| `onFoldedChange` | `(folded: boolean) => void` | none                     | <Since v="unreleased" /> | Called when the person folds or opens the list |
+| `onOpenChange`   | `(open: string[]) => void`  | none                     | <Since v="unreleased" /> | Called with the ids whose output shows         |
+| `onStop`         | `() => void`                | none                     | <Since v="unreleased" /> | Shows Stop while it works                      |
+| `words`          | `Partial<StepsWords>`       | `STEPS_WORDS`            | <Since v="unreleased" /> | The words it shows                             |
 
 | Word      | Default                                                      |
 | --------- | ------------------------------------------------------------ |
 | `worked`  | `` (time, count) => `Worked for ${time} · ${count} steps` `` |
 | `working` | `` (count) => `Working · ${count} steps` ``                  |
+| `count`   | `` (count) => `${count} steps` ``                            |
 | `states`  | `Running`, `Done`, `Failed`, `Refused`                       |
 | `output`  | `` (label) => `Output: ${label}` ``                          |
 | `stop`    | `Stop`                                                       |
@@ -199,7 +208,8 @@ The steps an agent took. At the full depth, a settled turn folds into one line, 
 
 <Since v="unreleased" />
 
-The box a person writes in, with Send, Stop while the agent works, and a queue of follow-ups. Enter sends, Shift+Enter adds a line, Alt+Enter queues, and Ctrl or Cmd with Enter sends at once, even while the agent works. Send stays focusable while there is nothing to send, with its reason beside it. Pass your own editor in `editor`.
+The box a person writes in, with Send, Stop while the agent works, and a queue of follow-ups. Enter sends, Shift+Enter adds a line, Alt+Enter queues, and Ctrl or Cmd with Enter sends at once, even while the agent works. Send stays focusable while there is nothing to send, with its reason beside it. Pass your own editor in `editor`;
+then label it, and handle its keys, yourself.
 
 ```tsx title="Composer.tsx"
 <Composer working={busy} queued={queue} onSend={send} onQueue={queue.add} onStop={stop} />
@@ -230,6 +240,7 @@ The box a person writes in, with Send, Stop while the agent works, and a queue o
 | `stop`        | `Stop`                                                    |
 | `empty`       | `Write a message first.`                                  |
 | `keys`        | `Enter sends, Shift+Enter adds a line, Alt+Enter queues.` |
+| `keysNoQueue` | `Enter sends, Shift+Enter adds a line.`                   |
 | `queued`      | `` (count) => `${count} queued` ``                        |
 | `unqueue`     | `` (text) => `Remove “${text}” from the queue` ``         |
 

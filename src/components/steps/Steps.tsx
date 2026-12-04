@@ -3,10 +3,12 @@ import { formatElapsed, type Step, type StepState } from '../../core/index.ts';
 import { ChevronMark } from '../../primitives/icons.tsx';
 import { useElapsed } from '../../primitives/useElapsed.ts';
 import { LiveLine } from '../live-line/index.ts';
+import { useWords } from '../../primitives/words.tsx';
 
 export interface StepsWords {
   worked: (time: string, count: number) => string;
   working: (count: number) => string;
+  count: (count: number) => string;
   states: Record<StepState, string>;
   output: (label: string) => string;
   stop: string;
@@ -17,6 +19,7 @@ const steps = (count: number) => `${count} ${count === 1 ? 'step' : 'steps'}`;
 export const STEPS_WORDS: StepsWords = {
   worked: (time, count) => `Worked for ${time} · ${steps(count)}`,
   working: (count) => `Working · ${steps(count)}`,
+  count: (count) => steps(count),
   states: { running: 'Running', ok: 'Done', failed: 'Failed', refused: 'Refused' },
   output: (label) => `Output: ${label}`,
   stop: 'Stop',
@@ -32,6 +35,8 @@ export interface StepsProps {
   now?: number;
   folded?: boolean;
   open?: string[];
+  onFoldedChange?: (folded: boolean) => void;
+  onOpenChange?: (open: string[]) => void;
   onStop?: () => void;
   words?: Partial<StepsWords>;
 }
@@ -122,7 +127,7 @@ export function Steps(props: StepsProps) {
     onStop,
     words,
   } = props;
-  const said = { ...STEPS_WORDS, ...words };
+  const said = useWords('Steps', STEPS_WORDS, words);
   const listId = useId();
   const [foldedHere, setFolded] = useState(true);
   const [openHere, setOpen] = useState<string[]>([]);
@@ -156,7 +161,7 @@ export function Steps(props: StepsProps) {
               count={list.length}
             />
           ) : (
-            said.working(list.length)
+            said.count(list.length)
           )}
         </p>
       </div>
@@ -165,6 +170,11 @@ export function Steps(props: StepsProps) {
   const toggle = (id: string) => {
     const next = open.includes(id) ? open.filter((each) => each !== id) : [...open, id];
     setOpen(next);
+    props.onOpenChange?.(next);
+  };
+  const fold = () => {
+    setFolded(!folded);
+    props.onFoldedChange?.(!folded);
   };
   return (
     <div data-slot="steps" data-depth="full" data-state={working ? 'working' : 'settled'}>
@@ -176,7 +186,7 @@ export function Steps(props: StepsProps) {
           data-slot="steps-fold"
           aria-expanded={!folded}
           aria-controls={listId}
-          onClick={() => setFolded(!folded)}
+          onClick={fold}
         >
           <ChevronMark />
           {from ? (
@@ -188,7 +198,7 @@ export function Steps(props: StepsProps) {
               count={list.length}
             />
           ) : (
-            said.working(list.length)
+            said.count(list.length)
           )}
         </button>
       )}

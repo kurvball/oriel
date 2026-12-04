@@ -2,6 +2,7 @@ import { formatElapsed } from '../../core/index.ts';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { useElapsed } from '../../primitives/useElapsed.ts';
 import { useMountedText } from '../../primitives/useMountedText.ts';
+import { useWords } from '../../primitives/words.tsx';
 
 export interface LiveLineWords {
   working: string;
@@ -41,7 +42,7 @@ function Elapsed({ started, now, words }: { started: string | number; now?: numb
 }
 
 export function LiveLine({ activity, state = 'working', started, now, onStop, words }: LiveLineProps) {
-  const said = { ...LIVE_LINE_WORDS, ...words };
+  const said = useWords('LiveLine', LIVE_LINE_WORDS, words);
   const line = useMountedText(activity ?? (state === 'waiting' ? said.waiting : said.working));
   return (
     <div data-slot="live-line" data-state={state}>

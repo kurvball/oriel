@@ -2,9 +2,10 @@ import type { Element } from 'hast';
 import { toJsxRuntime, type Components } from 'hast-util-to-jsx-runtime';
 import { memo, useMemo, type ReactNode } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
-import { safeHref, useHost } from '../../primitives/host.tsx';
+import { isAway, safeHref, useHost } from '../../primitives/host.tsx';
 import { CodeBlock } from '../code-block/index.ts';
-import { codeOf, splitBlocks, treeOf, type AlertTone, type Profile } from './parse.ts';
+import { blocksOf, codeOf, treeOf, type AlertTone, type Profile } from './parse.ts';
+import { useWords } from '../../primitives/words.tsx';
 
 export interface MarkdownWords {
   imageBlocked: (alt: string) => string;
@@ -31,19 +32,25 @@ type Anchor = { href?: string; children?: ReactNode };
 type Image = { src?: string; alt?: string };
 type Box = { checked?: boolean; type?: string };
 
-function useParts(profile: Profile, said: MarkdownWords): Partial<Components> {
+function useParts(
+  profile: Profile,
+  said: MarkdownWords,
+): { settled: Partial<Components>; open: Partial<Components> } {
   const host = useHost();
   return useMemo(() => {
     const blocked = ({ alt }: Image) => (
       <span data-slot="markdown-image-blocked">{said.imageBlocked(alt ?? '')}</span>
     );
     const text = ({ children }: Anchor) => <span data-slot="markdown-link-text">{children}</span>;
-    if (profile === 'safe') return { a: text, img: blocked };
-    return {
+    if (profile === 'safe') {
+      const safe = { a: text, img: blocked };
+      return { settled: safe, open: safe };
+    }
+    const settled: Partial<Components> = {
       a: ({ href, children }: Anchor) => {
         const safe = safeHref(href ?? '');
         if (!safe) return text({ children });
-        const away = /^https?:/i.test(safe);
+        const away = isAway(safe);
         const open = host.openLink;
         return (
           <a
@@ -83,6 +90,14 @@ function useParts(profile: Profile, said: MarkdownWords): Partial<Components> {
         return <CodeBlock code={code} language={language} />;
       },
     };
+    const open: Partial<Components> = {
+      ...settled,
+      pre: ({ node }: { node?: Element }) => {
+        const { code, language } = node ? codeOf(node) : { code: '', language: undefined };
+        return <CodeBlock code={code} language={language} plain />;
+      },
+    };
+    return { settled, open };
   }, [profile, said, host]);
 }
 
@@ -111,16 +126,19 @@ const Block = memo(
 );
 
 export function Markdown({ text, profile = 'safe', streaming = false, words }: MarkdownProps) {
-  const said = useMemo(
-    () => ({ ...MARKDOWN_WORDS, ...words, alerts: { ...MARKDOWN_WORDS.alerts, ...words?.alerts } }),
-    [words],
-  );
+  const said = useWords('Markdown', MARKDOWN_WORDS, words);
   const parts = useParts(profile, said);
-  const blocks = useMemo(() => splitBlocks(text), [text]);
+  const { blocks, definitions } = useMemo(() => blocksOf(text), [text]);
   return (
     <div data-slot="markdown" data-profile={profile} data-streaming={streaming || undefined}>
       {blocks.map((source, at) => (
-        <Block key={at} source={source} profile={profile} alerts={said.alerts} parts={parts} />
+        <Block
+          key={at}
+          source={definitions ? `${source}\n\n${definitions}` : source}
+          profile={profile}
+          alerts={said.alerts}
+          parts={streaming && at === blocks.length - 1 ? parts.open : parts.settled}
+        />
       ))}
     </div>
   );

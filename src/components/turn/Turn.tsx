@@ -4,6 +4,7 @@ import { AttachmentChip } from '../attachment-chip/index.ts';
 import type { MarkdownProfile } from '../markdown/index.ts';
 import { Steps } from '../steps/index.ts';
 import { StreamingText } from '../streaming-text/index.ts';
+import { useWords } from '../../primitives/words.tsx';
 
 export interface TurnWords {
   stopped: string;
@@ -36,7 +37,7 @@ export function Turn({
   onStop,
   words,
 }: TurnProps) {
-  const said = { ...TURN_WORDS, ...words };
+  const said = useWords('Turn', TURN_WORDS, words);
   const nameId = useId();
   const streaming = turn.state === 'streaming';
   const working = streaming && (turn.steps.some((step) => step.state === 'running') || turn.text === '');

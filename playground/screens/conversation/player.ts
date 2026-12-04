@@ -8,11 +8,17 @@ export interface Player {
 export const stopped = (length: number): Player => ({ playing: false, at: length, since: 0, speed: 4 });
 
 export const positionOf = (player: Player, now: number, length: number): number =>
-  Math.min(length, player.playing ? player.at + (now - player.since) * player.speed : player.at);
+  Math.max(
+    0,
+    Math.min(length, player.playing ? player.at + Math.max(0, now - player.since) * player.speed : player.at),
+  );
+
+export const isPlaying = (player: Player, now: number, length: number): boolean =>
+  player.playing && positionOf(player, now, length) < length;
 
 export function toggled(player: Player, now: number, length: number): Player {
   const at = positionOf(player, now, length);
-  if (player.playing) return { ...player, playing: false, at };
+  if (isPlaying(player, now, length)) return { ...player, playing: false, at };
   return { ...player, playing: true, at: at >= length ? 0 : at, since: now };
 }
 

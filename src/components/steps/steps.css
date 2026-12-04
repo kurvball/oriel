@@ -118,4 +118,19 @@
       transition: none;
     }
   }
+
+  [data-motion='reduced'] [data-slot='chevron'] {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='steps-mark'] {
+      border: 1px solid CanvasText;
+    }
+
+    [data-slot='steps-item'][data-state='ok'] [data-slot='steps-mark'],
+    [data-slot='steps-item'][data-state='running'] [data-slot='steps-mark'] {
+      background: CanvasText;
+    }
+  }
 }

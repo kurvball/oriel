@@ -1,5 +1,7 @@
 import { useId } from 'react';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
+import { useWords } from '../../primitives/words.tsx';
+import { useMountedText } from '../../primitives/useMountedText.ts';
 
 export const STATE_KINDS = [
   'loading',
@@ -52,19 +54,26 @@ export interface StateViewProps {
 }
 
 export function StateView({ kind, title, says, action, words }: StateViewProps) {
-  const titles = { ...STATE_VIEW_WORDS.titles, ...words?.titles };
-  const sayings = { ...STATE_VIEW_WORDS.says, ...words?.says };
+  const said = useWords('StateView', STATE_VIEW_WORDS, words);
+  const titles = said.titles;
+  const sayings = said.says;
   const titleId = useId();
   const busy = BUSY.has(kind);
+  const heading = title ?? titles[kind];
+  const sentence = says ?? sayings[kind];
+  const announced = useMountedText(`${heading} ${sentence}`);
   return (
-    <section data-slot="state-view" data-kind={kind} aria-labelledby={titleId} aria-busy={busy || undefined}>
+    <section data-slot="state-view" data-kind={kind} aria-labelledby={titleId}>
       <span data-slot="state-view-mark" aria-hidden="true" />
-      <div data-slot="state-view-words" role={busy ? 'status' : undefined}>
-        <p data-slot="state-view-title" id={titleId}>
-          {title ?? titles[kind]}
+      <p data-slot="state-view-title" id={titleId}>
+        {heading}
+      </p>
+      <p data-slot="state-view-says">{sentence}</p>
+      {busy && (
+        <p data-slot="state-view-status" role="status">
+          {announced}
         </p>
-        <p data-slot="state-view-says">{says ?? sayings[kind]}</p>
-      </div>
+      )}
       {action && (
         <OrielButton slot="state-view-action" look="primary" onClick={action.onClick}>
           {action.label}

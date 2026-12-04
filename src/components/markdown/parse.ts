@@ -10,27 +10,65 @@ export type Profile = 'safe' | 'full';
 export const ALERT_TONES = ['note', 'tip', 'important', 'warning', 'caution'] as const;
 export type AlertTone = (typeof ALERT_TONES)[number];
 
-const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
+const LIST_ITEM = /^\s{0,3}([-*+]|\d{1,9}[.)])\s/;
+const DEFINITION = /^ {0,3}\[[^\]]+\]:\s*\S/;
 
-export function splitBlocks(text: string): string[] {
-  const blocks: string[] = [];
-  let current: string[] = [];
-  let fence: string | null = null;
-  for (const line of text.replace(/\r\n?/g, '\n').split('\n')) {
-    const opening = FENCE.exec(line)?.[1];
-    if (opening && fence === null) fence = opening;
-    else if (opening && fence !== null && opening[0] === fence[0] && opening.length >= fence.length)
-      fence = null;
-    if (fence === null && line.trim() === '' && current.length > 0) {
-      blocks.push(current.join('\n'));
-      current = [];
-    } else if (fence !== null || line.trim() !== '') current.push(line);
-  }
-  if (current.length > 0) blocks.push(current.join('\n'));
-  return blocks;
+function closes(line: string, fence: string): boolean {
+  const match = FENCE.exec(line);
+  return (
+    match !== null && match[1]![0] === fence[0] && match[1]!.length >= fence.length && match[2]!.trim() === ''
+  );
 }
 
-const ALERT = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i;
+export interface Blocks {
+  blocks: string[];
+  definitions: string;
+}
+
+export function splitBlocks(text: string): string[] {
+  return blocksOf(text).blocks;
+}
+
+export function blocksOf(text: string): Blocks {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const blocks: string[] = [];
+  const definitions: string[] = [];
+  let current: string[] = [];
+  let fence: string | null = null;
+  let listed = false;
+  lines.forEach((line, at) => {
+    if (fence !== null) {
+      current.push(line);
+      if (closes(line, fence)) fence = null;
+      return;
+    }
+    const opening = FENCE.exec(line);
+    if (opening) {
+      fence = opening[1]!;
+      current.push(line);
+      return;
+    }
+    if (line.trim() !== '') {
+      if (DEFINITION.test(line)) definitions.push(line);
+      if (current.length === 0) listed = LIST_ITEM.test(line);
+      current.push(line);
+      return;
+    }
+    const next = lines.slice(at + 1).find((later) => later.trim() !== '');
+    const continues = next !== undefined && (/^\s/.test(next) || (listed && LIST_ITEM.test(next)));
+    if (continues) {
+      if (current.length > 0) current.push(line);
+      return;
+    }
+    if (current.length > 0) blocks.push(current.join('\n'));
+    current = [];
+  });
+  if (current.length > 0) blocks.push(current.join('\n'));
+  return { blocks, definitions: definitions.join('\n') };
+}
+
+const ALERT = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(\n|$)/i;
 
 function alertOf(node: Blockquote, titles: Record<AlertTone, string>): void {
   const first = node.children[0];
@@ -40,7 +78,7 @@ function alertOf(node: Blockquote, titles: Record<AlertTone, string>): void {
   const match = ALERT.exec(text.value);
   if (!match) return;
   const tone = match[1]!.toLowerCase() as AlertTone;
-  text.value = text.value.slice(match[0].length).replace(/^\n/, '');
+  text.value = text.value.slice(match[0].length);
   if (text.value === '' && first.children.length === 1) node.children.shift();
   const title: Paragraph = {
     type: 'paragraph',
@@ -57,6 +95,20 @@ function alertOf(node: Blockquote, titles: Record<AlertTone, string>): void {
 function visit(nodes: RootContent[], profile: Profile, titles: Record<AlertTone, string>): RootContent[] {
   return nodes.map((node) => {
     if (node.type === 'html') return { type: 'text', value: node.value } satisfies Text;
+    if (node.type === 'footnoteReference')
+      return { type: 'text', value: `[^${node.label ?? node.identifier}]` } satisfies Text;
+    if (node.type === 'footnoteDefinition') {
+      const label: Text = { type: 'text', value: `[^${node.label ?? node.identifier}]: ` };
+      const [first, ...rest] = node.children;
+      const paragraph: Paragraph =
+        first?.type === 'paragraph'
+          ? { ...first, children: [label, ...first.children] }
+          : { type: 'paragraph', children: [label] };
+      return {
+        type: 'blockquote',
+        children: visit([paragraph, ...rest], profile, titles) as Blockquote['children'],
+      } satisfies Blockquote;
+    }
     if (node.type === 'blockquote' && profile === 'full') alertOf(node, titles);
     if ('children' in node)
       (node as { children: RootContent[] }).children = visit(node.children as RootContent[], profile, titles);

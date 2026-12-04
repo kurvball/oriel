@@ -123,4 +123,25 @@
     border-color: var(--oriel-done);
     background: var(--oriel-done);
   }
+
+  [data-slot='markdown-task'][data-done]::after {
+    content: '';
+    display: block;
+    width: 0.25em;
+    height: 0.45em;
+    margin: 0.05em auto 0;
+    border: solid var(--background);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='markdown-task'] {
+      border-color: CanvasText;
+    }
+
+    [data-slot='markdown-task'][data-done]::after {
+      border-color: CanvasText;
+    }
+  }
 }

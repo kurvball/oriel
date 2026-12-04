@@ -3,6 +3,7 @@ import { useHost } from '../../primitives/host.tsx';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { useCopied } from '../../primitives/useCopied.ts';
 import { useHighlighted } from '../../primitives/useHighlighted.ts';
+import { useWords } from '../../primitives/words.tsx';
 
 export interface CodeBlockWords {
   copy: string;
@@ -22,6 +23,7 @@ export interface CodeBlockProps {
   highlighted?: Highlighted;
   copied?: boolean;
   wrap?: boolean;
+  plain?: boolean;
   onCopy?: (code: string) => void;
   words?: Partial<CodeBlockWords>;
 }
@@ -54,13 +56,14 @@ export function CodeBlock({
   highlighted,
   copied,
   wrap = false,
+  plain = false,
   onCopy,
   words,
 }: CodeBlockProps) {
-  const said = { ...CODE_BLOCK_WORDS, ...words };
+  const said = useWords('CodeBlock', CODE_BLOCK_WORDS, words);
   const host = useHost();
   const copying = useCopied(host.copy);
-  const shown = useHighlighted(code, language, highlighted);
+  const shown = useHighlighted(code, plain ? undefined : language, highlighted);
   const isCopied = copied ?? copying.copied;
   return (
     <figure data-slot="code-block" data-language={language} data-wrap={wrap || undefined}>
@@ -78,6 +81,9 @@ export function CodeBlock({
           {isCopied ? said.copied : said.copy}
         </OrielButton>
       </figcaption>
+      <span data-slot="code-block-status" role="status">
+        {isCopied ? said.copied : ''}
+      </span>
       <pre data-slot="code-block-pre" tabIndex={0} role="region" aria-label={said.label(language)}>
         <code>
           <Lines code={code} highlighted={shown} />

@@ -5,9 +5,17 @@ export { usePacedText, type PacedOptions } from './usePacedText.ts';
 export { useStream, type Subscribe } from './useStream.ts';
 export { useSelection, type Selected, type Selection } from './useSelection.ts';
 export {
+  WordsProvider,
+  useWords,
+  mergeWords,
+  type WordsByComponent,
+  type WordsProviderProps,
+} from './words.tsx';
+export {
   HostProvider,
   useHost,
   safeHref,
+  isAway,
   sameOrigin,
   webHost,
   type ButtonProps,

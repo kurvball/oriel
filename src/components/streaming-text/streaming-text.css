@@ -30,4 +30,10 @@
   [data-motion='reduced'] [data-slot='streaming-text-caret'] {
     animation: none;
   }
+
+  @media (forced-colors: active) {
+    [data-slot='streaming-text-caret'] {
+      background: CanvasText;
+    }
+  }
 }

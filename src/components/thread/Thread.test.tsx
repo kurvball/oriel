@@ -16,4 +16,24 @@ describe('Thread', () => {
     rerender(<Thread turns={[]} following={false} words={{ jump: 'Back to now' }} />);
     expect(screen.getByRole('button', { name: 'Back to now' })).toBeTruthy();
   });
+
+  it('says a turn once, when it settles, and never word by word', () => {
+    const streaming = {
+      id: 't',
+      run: 'r',
+      speaker: { kind: 'agent' as const, name: 'Claude' },
+      text: 'Half',
+      state: 'streaming' as const,
+      steps: [],
+      attachments: [],
+      started: '2026-01-15T12:00:00Z',
+    };
+    const { rerender } = render(<Thread turns={[streaming]} following paced={false} />);
+    expect(screen.getByRole('log').getAttribute('aria-live')).toBe('off');
+    expect(screen.getByRole('status').textContent).toBe('');
+    rerender(
+      <Thread turns={[{ ...streaming, text: 'Half done.', state: 'done' }]} following paced={false} />,
+    );
+    expect(screen.getByRole('status').textContent).toBe('Claude: Half done.');
+  });
 });

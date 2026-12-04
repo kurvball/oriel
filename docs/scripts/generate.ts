@@ -9,7 +9,7 @@ const CONTENT = join(ROOT, 'docs/src/content/docs');
 interface Since {
   cli: Record<string, string>;
   json: Record<string, string>;
-  tokens: string;
+  tokens: Record<string, string>;
 }
 
 export const SINCE = JSON.parse(readFileSync(join(ROOT, 'docs/since.json'), 'utf8')) as Since;
@@ -239,7 +239,7 @@ export function tokensPage(): string[] {
     '',
     '| Custom property | Added in |',
     '| --- | --- |',
-    ...names.map((name) => `| \`${name}\` | <Since v="${SINCE.tokens}" /> |`),
+    ...names.map((name) => `| \`${name}\` | <Since v="${SINCE.tokens[name] ?? SINCE.tokens['*']}" /> |`),
   ];
 }
 
