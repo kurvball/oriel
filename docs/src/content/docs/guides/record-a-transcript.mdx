@@ -1,0 +1,48 @@
+---
+title: Record a transcript
+description: Turn a Claude Code session into a recording with oriel record, check what it scrubbed, and draw it.
+type: guides
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Turn a Claude Code session into a recording you can replay in a story, a test or a prototype.
+
+**Before you start:** Oriel installed in your project, as [Get started](/get-started/) says, and a transcript.
+Claude Code keeps each session's transcript as `~/.claude/projects/<project>/<session>.jsonl`.
+
+<Steps>
+
+1. **Copy the transcript and its sub-agents.** Copy the session's `.jsonl` file, and the folder of the same name
+   beside it if there is one: it holds the sub-agents' transcripts.
+
+2. **Record it.** Run `oriel record` on the file, and keep its output:
+
+   ```sh title="Terminal"
+   pnpm exec oriel record session.jsonl --title "Fix the basket total" > session.json
+   ```
+
+   It says what it recorded, and what it scrubbed:
+
+   ```console title="Terminal"
+   Recorded 4 turns, 6 steps and 0 sub-agents from session.jsonl.
+   Scrubbed 0 home paths, 0 email addresses and 0 secrets.
+   ```
+
+3. **Read what it kept.** A step keeps its label, its kind and its state, not its result. Add `--details` to keep the
+   first 40 lines of each result. Thinking keeps only how long it took.
+
+4. **Replay it.** Load the JSON and replay it at any moment with `replay`, from `@kurvball/oriel/core`.
+
+</Steps>
+
+:::caution
+Scrubbing is best effort. It replaces home paths, email addresses and tokens of known shapes, but a project's name, a
+host name or a secret of an unknown shape stays. Read a recording before you share it, and never commit one made from
+a real session to a public repository.
+:::
+
+## Related
+
+- [Recordings and adapters](/concepts/recordings/)
+- [CLI](/reference/cli/)

@@ -1,0 +1,64 @@
+---
+title: The run model
+description: The plain data every Oriel component draws, runs, turns, steps, asks and documents, and how events fold into it.
+type: concepts
+---
+
+import { Code } from '@astrojs/starlight/components';
+import replaySample from '../../../../samples/concepts/replay.ts?raw';
+
+A recording is a list of events in time order. Replaying it at a moment gives the run model as it stood then:
+
+<Code code={replaySample} lang="ts" title="replay.ts" />
+
+```console title="Terminal"
+streaming running ""
+```
+
+At 12:00:02 the read has started and not ended, and the agent hasn't written a word yet. Replay the same recording at
+12:00:04, and the step is `ok` and the text is `Found it.`.
+
+## The five records
+
+Oriel's components draw five kinds of record, and nothing else.
+
+| Record | What it is                                                                                     |
+| ------ | ---------------------------------------------------------------------------------------------- |
+| Run    | One agent's piece of work, start to end. A run can fork into child runs, which join back.      |
+| Turn   | One speaker's contribution to a run: a person's message, an agent's reply, a system line.      |
+| Step   | One thing an agent did inside a turn: thought, read a file, ran a command. A tool call is one. |
+| Ask    | A moment an agent needs a person: an approval, a question, a permission.                       |
+| Doc    | A document an agent writes, in sections of blocks.                                             |
+
+The view model holds them in four lists: `runs`, `turns`, `asks` and `docs`. A turn holds its own steps.
+
+## Events, not snapshots
+
+A product rarely has the whole model at hand. It has events: a run started, a step ended, some text arrived. Oriel
+takes those as a recording, and a pure reducer folds each one into the model. The reducer ignores an event for an id it
+doesn't know, so a partial recording still draws.
+
+Components never take events. They take the model's records, or plain props, so a product that already holds its own
+state can skip recordings entirely.
+
+## Forks and joins
+
+A run that starts another names it as a child. The child's `fork` says why it started, which step started it, and
+which siblings started with it. Its `join` says which run its result goes back to, and how that run waits:
+
+| Quorum | The parent run                                 |
+| ------ | ---------------------------------------------- |
+| `all`  | waits for every child in the group             |
+| `each` | takes each result as it comes, without waiting |
+| `none` | doesn't wait: nobody needs this child's result |
+
+## What it leaves out
+
+The run model holds no money, no tokens and no provider. It holds what a person sees. A product keeps the rest, and
+builds the model from its own events with an adapter.
+
+## Related
+
+- [Recordings and adapters](/concepts/recordings/)
+- [JSON contract](/reference/json/)
+- [Core](/reference/core/)

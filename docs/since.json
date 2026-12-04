@@ -1,0 +1,15 @@
+{
+  "cli": {
+    "record": "unreleased",
+    "record --title": "unreleased",
+    "record --details": "unreleased",
+    "record --compact": "unreleased",
+    "help": "unreleased",
+    "--version": "unreleased"
+  },
+  "json": {
+    "recording": "unreleased",
+    "view-model": "unreleased"
+  },
+  "tokens": "unreleased"
+}

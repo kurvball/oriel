@@ -1,0 +1,35 @@
+---
+title: Get started
+description: Install Oriel from its release tarball, import its stylesheet, and draw a component.
+type: get-started
+---
+
+import { Code, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import PackageManagerTabs from '../../components/PackageManagerTabs.astro';
+import app from '../../../samples/get-started/App.tsx?raw';
+
+Oriel isn't on npm yet. Each version is a [GitHub Release](https://github.com/kurvball/oriel/releases) with the
+package's tarball attached. Install it beside React 19:
+
+<PackageManagerTabs add="https://github.com/kurvball/oriel/releases/download/v0.1.0/kurvball-oriel-0.1.0.tgz" />
+
+Import a component, and the stylesheet once, at your app's root:
+
+<Code code={app} lang="tsx" title="src/App.tsx" />
+
+The stylesheet is optional. Without it, every component renders plain markup whose parts carry `data-slot`, for your
+own CSS.
+
+<CardGrid>
+  <LinkCard title="The run model" href="/concepts/run-model/" description="What every component draws." />
+  <LinkCard
+    title="Record a transcript"
+    href="/guides/record-a-transcript/"
+    description="Make a recording from a Claude Code session."
+  />
+  <LinkCard
+    title="Components"
+    href="/reference/components/conversation/"
+    description="Every component, its props and its words."
+  />
+</CardGrid>

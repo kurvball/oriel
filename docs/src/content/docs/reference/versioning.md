@@ -1,0 +1,33 @@
+---
+title: Versions and releases
+description: What Oriel promises between versions, what counts as breaking, and where each release lives.
+type: reference
+---
+
+Oriel follows [semantic versioning](https://semver.org/spec/v2.0.0.html). Each version is a tag `vX.Y.Z` and a GitHub
+Release with the package's tarball attached, and its changes are in the [changelog](/changelog/).
+
+## What is public API
+
+- The exports from `@kurvball/oriel` and its subpaths: components, their props and their words, hooks, and the core's
+  functions and types.
+- Every `data-slot` name and state attribute a component renders.
+- Every custom property in `tokens.css` and `theme.css`, and the theme attributes.
+- The accessibility tree each story renders: its roles and accessible names.
+- The `oriel` command, its options and its exit codes.
+- The JSON in `schema/v1/`.
+
+## What counts as breaking
+
+| Change                                                                                     | Release |
+| ------------------------------------------------------------------------------------------ | ------- |
+| A public name removed or renamed; a role or accessible name changed for the same props     | major   |
+| A new component, export, prop, word, slot, token, option or optional JSON field            | minor   |
+| A fix that keeps every name, shape and meaning; a look that changes in the stylesheet only | patch   |
+
+Before 1.0.0, a minor release may change a shape, and its changelog entry says so. From 1.0.0, a JSON shape that
+changes is a major release and a new `schema/v2/`.
+
+## Which versions get fixes
+
+The latest minor version of the latest major version.

@@ -1,0 +1,54 @@
+---
+title: Recordings and adapters
+description: How a product's own events become a recording, through the Claude Code reader or the snapshot adapter, and why recordings make good fixtures.
+type: concepts
+---
+
+A recording is JSON, so it crosses any boundary: a file, a socket, a test fixture. Its first lines show its shape:
+
+```json title="session.json"
+{
+  "version": 1,
+  "title": "Fix the basket total",
+  "events": [
+    {
+      "type": "run.started",
+      "at": "2026-01-15T11:50:02.000Z",
+      "run": { "id": "5e55a0a1-plain", "title": "Fix the basket total", "model": "claude-opus-5-5" }
+    }
+  ]
+}
+```
+
+An adapter is a pure function from a product's events to recording events. Oriel ships two.
+
+## Claude Code and the Agent SDK
+
+`claudeCodeReader()` reads Claude Code transcript lines and Claude Agent SDK messages, which share one message shape,
+one at a time. Each call returns that line's events, so a live stream draws as it arrives.
+
+- A person's message starts a person's turn, and the assistant's messages after it are one agent turn.
+- Each tool call is a step. Its kind comes from the tool, and its result ends it as `ok`, `failed` or `refused`.
+- A sub-agent forks a child run and joins it back.
+- A question with options opens an ask, and so does a refused permission.
+- A Markdown file the agent writes or edits becomes a document.
+
+`fromClaudeCode(lines, { subagents })` runs the reader over a whole transcript and its sub-agents' transcripts.
+[`oriel record`](/reference/cli/) does the same from the command line, and scrubs what it writes.
+
+## Whole-text snapshots
+
+Some apps stream a reply as the whole text so far, with a status word, every few hundred milliseconds. `fromSnapshots`
+turns those frames into one turn: replaced text when the reply is rewritten, appended text when it grows, and an
+activity when the status word changes.
+
+## Recordings as fixtures
+
+A recording replays the same at every run, with no agent and no network. The playground's screens draw recordings, and
+so can a product's tests and stories. A story can show any moment of a run by replaying to that moment.
+
+## Related
+
+- [The run model](/concepts/run-model/)
+- [Record a transcript](/guides/record-a-transcript/)
+- [Core](/reference/core/)

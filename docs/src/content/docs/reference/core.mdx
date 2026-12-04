@@ -1,0 +1,191 @@
+---
+title: Core
+description: The functions in @kurvball/oriel/core, the run model's reducer, the adapters and the formatting, none of which needs React.
+type: reference
+---
+
+import Since from '../../../components/Since.astro';
+
+Import from `@kurvball/oriel/core`. Nothing here imports React, touches the DOM or reads a file, so it runs in a
+browser, a desktop app's main process, a server or a test. The model's types, such as `Run`, `Turn` and `ViewModel`,
+come from here too. See [JSON contract](/reference/json/) for every field.
+
+## `reduce`
+
+<Since v="unreleased" />
+
+`reduce(model, event)` returns the model with one event folded in. It returns the same model when the event changes
+nothing, such as one for an id it doesn't know.
+
+```ts title="live.ts"
+let model = emptyModel();
+model = reduce(model, event);
+```
+
+## `replay`
+
+<Since v="unreleased" />
+
+`replay(recording, until?)` returns the model with every event at or before `until`, an ISO time or epoch
+milliseconds. Without `until`, every event counts.
+
+```ts title="moment.ts"
+const model = replay(recording, '2026-01-15T12:00:02Z');
+```
+
+## `combine`
+
+<Since v="unreleased" />
+
+`combine(...recordings)` merges recordings into one, in time order. On a tie, the earlier recording's event comes
+first.
+
+```ts title="inbox.ts"
+const all = replay(combine(first, second, third));
+```
+
+## `span`
+
+<Since v="unreleased" />
+
+`span(recording)` returns `{ from, to }`, the first and last event's times in epoch milliseconds, or `null` for no
+events.
+
+```ts title="slider.ts"
+const range = span(recording);
+```
+
+## `claudeCodeReader`
+
+<Since v="unreleased" />
+
+`claudeCodeReader(options?)` returns a reader of Claude Code transcript lines and Claude Agent SDK messages. Its
+`read(line, at?)` returns that line's events; `at` is the time to use when the line has none, as SDK messages don't.
+`end()` ends what is still open. A sub-agent's SDK messages come inline, marked by `parent_tool_use_id`.
+
+| Option    | Type    | Default               | What it does                                 |
+| --------- | ------- | --------------------- | -------------------------------------------- |
+| `run`     | string  | the session's id      | The run's id                                 |
+| `title`   | string  | `Claude Code session` | The run's title                              |
+| `person`  | string  | `You`                 | The person's name                            |
+| `agent`   | string  | `Claude`              | The agent's name                             |
+| `model`   | string  | the first message's   | The model the run names                      |
+| `started` | string  | none                  | The time to use before any line gives one    |
+| `details` | boolean | `false`               | Keeps the first 40 lines of each tool result |
+
+```ts title="sdk.ts"
+const reader = claudeCodeReader({ run: 'session-1' });
+for await (const message of query({ prompt })) send(reader.read(message, new Date().toISOString()));
+```
+
+## `fromClaudeCode`
+
+<Since v="unreleased" />
+
+`fromClaudeCode(lines, options?)` reads a whole transcript into a recording, in time order. It takes the reader's
+options, and `subagents`: each sub-agent's lines, by its agent id.
+
+```ts title="record.ts"
+const recording = fromClaudeCode(lines, { subagents: { a1card: cardLines } });
+```
+
+## `fromSnapshots`
+
+<Since v="unreleased" />
+
+`fromSnapshots(frames, { turn, run, speaker? })` turns whole-text snapshots into one turn's events. Each frame is
+`{ at, text, state?, stage? }`; `stage` becomes the turn's activity, and a `state` other than `streaming` ends the turn.
+
+```ts title="snapshots.ts"
+const events = fromSnapshots(frames, { turn: 'reply-1', run: 'idea-1' });
+```
+
+## `docFromMarkdown`
+
+<Since v="unreleased" />
+
+`docFromMarkdown(id, markdown, fallbackTitle, previous?)` returns a document: the first `#` heading is its title, and
+each `##` heading starts a section. Against a `previous` version, each section whose text changed is `changed`, with
+its text `before`.
+
+```ts title="notes.ts"
+const doc = docFromMarkdown('notes.md', text, 'notes.md');
+```
+
+## `formatElapsed`
+
+<Since v="unreleased" />
+
+`formatElapsed(ms)` says a length of time the way Oriel's components do: `12s`, `1m 3s`, `1h 2m`.
+
+```ts title="took.ts"
+formatElapsed(63_000);
+```
+
+## `scrubText`
+
+<Since v="unreleased" />
+
+`scrubText(text, counts?)` replaces home paths with `~`, email addresses with `[email]` and tokens of known shapes with
+`[secret]`, and adds what it replaced to `counts`, which `noneScrubbed()` starts at zero. `scrubJson(value, counts?)` does the same to every string in a JSON
+value. Scrubbing is best effort.
+
+```ts title="share.ts"
+const counts = noneScrubbed();
+const safe = scrubJson(recording, counts);
+```
+
+## `emptyModel`
+
+<Since v="unreleased" />
+
+`emptyModel()` returns a view model with four empty lists, the start of every replay.
+
+```ts title="start.ts"
+const model = emptyModel();
+```
+
+## `elapsedMs` and `formatSize`
+
+<Since v="unreleased" />
+
+`elapsedMs(from, to, now)` returns the milliseconds from `from` to `to`, or to `now` when `to` is missing, and 0 for a
+time it can't read. `formatSize(bytes)` says a size as `512 B`, `15 KB` or `3.4 MB`.
+
+```ts title="size.ts"
+formatSize(15 * 1024);
+```
+
+## `isSettled`
+
+<Since v="unreleased" />
+
+`isSettled(state)` says whether a run's state is final: `done`, `failed` or `stopped`.
+
+```ts title="final.ts"
+const over = isSettled(run.state);
+```
+
+## Constants
+
+<Since v="unreleased" />
+
+Each list holds the values a field may take, in the order the docs give them, for a product that checks its own data.
+
+| Constant           | Values of                |
+| ------------------ | ------------------------ |
+| `RUN_STATES`       | `Run.state`              |
+| `QUORUMS`          | `Run.join.quorum`        |
+| `SPEAKER_KINDS`    | `Turn.speaker.kind`      |
+| `TURN_STATES`      | `Turn.state`             |
+| `STEP_KINDS`       | `Step.kind`              |
+| `STEP_STATES`      | `Step.state`             |
+| `ASK_WAITING`      | `Ask.waiting`            |
+| `ASK_STATES`       | `Ask.state`              |
+| `ATTACHMENT_KINDS` | `Attachment.kind`        |
+| `SECTION_STATES`   | `Section.state`          |
+| `DOC_STATES`       | `Doc.state`              |
+| `CHOICE_INTENTS`   | `Choice.intent`          |
+| `CALLOUT_TONES`    | a callout block's `tone` |
+| `FILE_CHANGES`     | a file entry's `change`  |
+| `RUN_EVENT_TYPES`  | an event's `type`        |

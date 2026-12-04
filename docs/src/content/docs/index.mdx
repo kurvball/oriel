@@ -1,0 +1,40 @@
+---
+title: Oriel
+description: React components and hooks for AI products, drawn from a neutral run model of runs, turns, steps, asks and documents.
+type: overview
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Oriel is a React UI library for the moments a person watches agents work, steps in and decides: a thread of turns,
+streamed text, the steps an agent takes, asks for approval, runs that fork and join, and documents an agent writes.
+Every component draws a neutral run model, so the same components serve a Claude Code session, the Agent SDK, or an
+app that streams whole-text snapshots. Oriel runs nothing itself: no agent loop, no model call and no fetch.
+
+A Claude Code transcript becomes a recording with one command:
+
+```console title="Terminal"
+$ pnpm exec oriel record session.jsonl > session.json
+Recorded 4 turns, 6 steps and 0 sub-agents from session.jsonl.
+Scrubbed 0 home paths, 0 email addresses and 0 secrets.
+```
+
+Replay the recording at any moment, and the components draw what was true then.
+
+<CardGrid>
+  <LinkCard
+    title="Get started"
+    href="/get-started/"
+    description="Install Oriel and draw your first component."
+  />
+  <LinkCard
+    title="The run model"
+    href="/concepts/run-model/"
+    description="Runs, turns, steps, asks and documents."
+  />
+  <LinkCard
+    title="Record a transcript"
+    href="/guides/record-a-transcript/"
+    description="Turn a Claude Code session into a recording."
+  />
+</CardGrid>
