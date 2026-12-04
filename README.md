@@ -34,9 +34,10 @@ the slots with your own CSS.
 
 ## Status
 
-Oriel is being built in phases toward 1.0.0, as [docs/plans/v1.md](docs/plans/v1.md) says. 0.1.0 holds the run model
+Oriel is being built in phases toward 1.0.0, as [docs/plans/v1.md](docs/plans/v1.md) says. 0.2.0 holds the run model
 and its schemas, the Claude Code and snapshot adapters, the `oriel record` command, the six hooks, the tokens, and the
-first component, `LiveLine`. Try them in the playground:
+eleven components of a conversation: `Thread`, `Turn`, `StreamingText`, `Markdown`, `CodeBlock`, `Steps`, `LiveLine`,
+`Composer`, `AttachmentChip`, `StateView` and `Failure`. Try them in the playground:
 
 ```sh
 pnpm install
