@@ -41,7 +41,7 @@ sit in a status, announced politely when they change; its elapsed time is a time
 
 ## `Thread`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 A conversation: a log of turns that follows the latest as it arrives, until the person scrolls away. The log itself
 announces nothing; a hidden status says each turn once, when it settles. Then a button leads back to the latest. Its children come after the turns, for a live line or a failure.
@@ -50,18 +50,18 @@ announces nothing; a hidden status says each turn once, when it settles. Then a 
 <Thread turns={model.turns} markdown="full" onStop={stop} />
 ```
 
-| Prop         | Type                          | Default            | Added in                 | What it does                                   |
-| ------------ | ----------------------------- | ------------------ | ------------------------ | ---------------------------------------------- |
-| `turns`      | `Turn[]`                      | none: required     | <Since v="unreleased" /> | The turns, oldest first                        |
-| `following`  | boolean                       | follows the person | <Since v="unreleased" /> | Holds the scroll pinned, or not, as stories do |
-| `depth`      | `'full'` or `'quiet'`         | `'full'`           | <Since v="unreleased" /> | How each turn shows its steps                  |
-| `markdown`   | `'safe'`, `'full'` or `false` | `'safe'`           | <Since v="unreleased" /> | The Markdown profile of each turn              |
-| `paced`      | boolean                       | `true`             | <Since v="unreleased" /> | Reveals streamed text at a steady pace         |
-| `now`        | epoch ms                      | the clock          | <Since v="unreleased" /> | Freezes the time                               |
-| `onStop`     | `() => void`                  | none               | <Since v="unreleased" /> | Stops the streaming turn                       |
-| `renderTurn` | `(turn: Turn) => ReactNode`   | none               | <Since v="unreleased" /> | Draws each turn your own way                   |
-| `children`   | `ReactNode`                   | none               | <Since v="unreleased" /> | Drawn after the turns                          |
-| `words`      | `Partial<ThreadWords>`        | `THREAD_WORDS`     | <Since v="unreleased" /> | The words it shows                             |
+| Prop         | Type                          | Default            | Added in            | What it does                                   |
+| ------------ | ----------------------------- | ------------------ | ------------------- | ---------------------------------------------- |
+| `turns`      | `Turn[]`                      | none: required     | <Since v="0.2.0" /> | The turns, oldest first                        |
+| `following`  | boolean                       | follows the person | <Since v="0.2.0" /> | Holds the scroll pinned, or not, as stories do |
+| `depth`      | `'full'` or `'quiet'`         | `'full'`           | <Since v="0.2.0" /> | How each turn shows its steps                  |
+| `markdown`   | `'safe'`, `'full'` or `false` | `'safe'`           | <Since v="0.2.0" /> | The Markdown profile of each turn              |
+| `paced`      | boolean                       | `true`             | <Since v="0.2.0" /> | Reveals streamed text at a steady pace         |
+| `now`        | epoch ms                      | the clock          | <Since v="0.2.0" /> | Freezes the time                               |
+| `onStop`     | `() => void`                  | none               | <Since v="0.2.0" /> | Stops the streaming turn                       |
+| `renderTurn` | `(turn: Turn) => ReactNode`   | none               | <Since v="0.2.0" /> | Draws each turn your own way                   |
+| `children`   | `ReactNode`                   | none               | <Since v="0.2.0" /> | Drawn after the turns                          |
+| `words`      | `Partial<ThreadWords>`        | `THREAD_WORDS`     | <Since v="0.2.0" /> | The words it shows                             |
 
 | Word    | Default                                                               |
 | ------- | --------------------------------------------------------------------- |
@@ -72,7 +72,7 @@ announces nothing; a hidden status says each turn once, when it settles. Then a 
 
 ## `Turn`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 One speaker's turn: their name, any attachments, the steps an agent took, and the text, streamed or settled. A stopped or failed turn says so in words. It is busy while it streams, so a screen reader announces it once it settles.
 
@@ -80,15 +80,15 @@ One speaker's turn: their name, any attachments, the steps an agent took, and th
 <Turn turn={turn} markdown="full" onStop={stop} />
 ```
 
-| Prop       | Type                          | Default        | Added in                 | What it does                           |
-| ---------- | ----------------------------- | -------------- | ------------------------ | -------------------------------------- |
-| `turn`     | `Turn`                        | none: required | <Since v="unreleased" /> | The turn, from the run model           |
-| `depth`    | `'full'` or `'quiet'`         | `'full'`       | <Since v="unreleased" /> | Steps as a list, or as one busy line   |
-| `markdown` | `'safe'`, `'full'` or `false` | `'safe'`       | <Since v="unreleased" /> | The Markdown profile, or plain text    |
-| `paced`    | boolean                       | `true`         | <Since v="unreleased" /> | Reveals streamed text at a steady pace |
-| `now`      | epoch ms                      | the clock      | <Since v="unreleased" /> | Freezes the time                       |
-| `onStop`   | `() => void`                  | none           | <Since v="unreleased" /> | Shows Stop while it streams            |
-| `words`    | `Partial<TurnWords>`          | `TURN_WORDS`   | <Since v="unreleased" /> | The words it shows                     |
+| Prop       | Type                          | Default        | Added in            | What it does                           |
+| ---------- | ----------------------------- | -------------- | ------------------- | -------------------------------------- |
+| `turn`     | `Turn`                        | none: required | <Since v="0.2.0" /> | The turn, from the run model           |
+| `depth`    | `'full'` or `'quiet'`         | `'full'`       | <Since v="0.2.0" /> | Steps as a list, or as one busy line   |
+| `markdown` | `'safe'`, `'full'` or `false` | `'safe'`       | <Since v="0.2.0" /> | The Markdown profile, or plain text    |
+| `paced`    | boolean                       | `true`         | <Since v="0.2.0" /> | Reveals streamed text at a steady pace |
+| `now`      | epoch ms                      | the clock      | <Since v="0.2.0" /> | Freezes the time                       |
+| `onStop`   | `() => void`                  | none           | <Since v="0.2.0" /> | Shows Stop while it streams            |
+| `words`    | `Partial<TurnWords>`          | `TURN_WORDS`   | <Since v="0.2.0" /> | The words it shows                     |
 
 | Word          | Default                       |
 | ------------- | ----------------------------- |
@@ -98,7 +98,7 @@ One speaker's turn: their name, any attachments, the steps an agent took, and th
 
 ## `StreamingText`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 The text of a turn so far, with a caret while it streams, and a waiting line before the first word. It reveals snapshots and appended chunks a few words at a time, and all at once under reduced motion.
 
@@ -106,13 +106,13 @@ The text of a turn so far, with a caret while it streams, and a waiting line bef
 <StreamingText text={turn.text} streaming={turn.state === 'streaming'} markdown="full" />
 ```
 
-| Prop        | Type                          | Default                | Added in                 | What it does                        |
-| ----------- | ----------------------------- | ---------------------- | ------------------------ | ----------------------------------- |
-| `text`      | string                        | none: required         | <Since v="unreleased" /> | The text so far                     |
-| `streaming` | boolean                       | `false`                | <Since v="unreleased" /> | Whether more is coming              |
-| `paced`     | boolean                       | `true`                 | <Since v="unreleased" /> | Reveals the text at a steady pace   |
-| `markdown`  | `'safe'`, `'full'` or `false` | `'safe'`               | <Since v="unreleased" /> | The Markdown profile, or plain text |
-| `words`     | `Partial<StreamingTextWords>` | `STREAMING_TEXT_WORDS` | <Since v="unreleased" /> | The words it shows                  |
+| Prop        | Type                          | Default                | Added in            | What it does                        |
+| ----------- | ----------------------------- | ---------------------- | ------------------- | ----------------------------------- |
+| `text`      | string                        | none: required         | <Since v="0.2.0" /> | The text so far                     |
+| `streaming` | boolean                       | `false`                | <Since v="0.2.0" /> | Whether more is coming              |
+| `paced`     | boolean                       | `true`                 | <Since v="0.2.0" /> | Reveals the text at a steady pace   |
+| `markdown`  | `'safe'`, `'full'` or `false` | `'safe'`               | <Since v="0.2.0" /> | The Markdown profile, or plain text |
+| `words`     | `Partial<StreamingTextWords>` | `STREAMING_TEXT_WORDS` | <Since v="0.2.0" /> | The words it shows                  |
 
 | Word      | Default     |
 | --------- | ----------- |
@@ -120,7 +120,7 @@ The text of a turn so far, with a caret while it streams, and a waiting line bef
 
 ## `Markdown`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 Markdown a model wrote, drawn as React elements, never as an HTML string. The `safe` profile draws text, emphasis, lists, quotes and code, with links as text. The `full` profile adds tables, task lists, GitHub alerts, links through the host and code blocks. Raw HTML shows as text, and an image loads only when the host allows its address.
 
@@ -128,12 +128,12 @@ Markdown a model wrote, drawn as React elements, never as an HTML string. The `s
 <Markdown text={reply} profile="full" />
 ```
 
-| Prop        | Type                     | Default          | Added in                 | What it does                     |
-| ----------- | ------------------------ | ---------------- | ------------------------ | -------------------------------- |
-| `text`      | string                   | none: required   | <Since v="unreleased" /> | The Markdown                     |
-| `profile`   | `'safe'` or `'full'`     | `'safe'`         | <Since v="unreleased" /> | What it draws                    |
-| `streaming` | boolean                  | `false`          | <Since v="unreleased" /> | Marks the text as still arriving |
-| `words`     | `Partial<MarkdownWords>` | `MARKDOWN_WORDS` | <Since v="unreleased" /> | The words it shows               |
+| Prop        | Type                     | Default          | Added in            | What it does                     |
+| ----------- | ------------------------ | ---------------- | ------------------- | -------------------------------- |
+| `text`      | string                   | none: required   | <Since v="0.2.0" /> | The Markdown                     |
+| `profile`   | `'safe'` or `'full'`     | `'safe'`         | <Since v="0.2.0" /> | What it draws                    |
+| `streaming` | boolean                  | `false`          | <Since v="0.2.0" /> | Marks the text as still arriving |
+| `words`     | `Partial<MarkdownWords>` | `MARKDOWN_WORDS` | <Since v="0.2.0" /> | The words it shows               |
 
 | Word           | Default                                          |
 | -------------- | ------------------------------------------------ |
@@ -144,7 +144,7 @@ Markdown a model wrote, drawn as React elements, never as an HTML string. The `s
 
 ## `CodeBlock`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 Code with its language and a Copy button that copies through the host. With a highlighter in the host, or `highlighted` lines, it colours tokens by class, never by inline style. The code is a focusable region, so a keyboard can scroll it.
 
@@ -152,16 +152,16 @@ Code with its language and a Copy button that copies through the host. With a hi
 <CodeBlock code={source} language="ts" />
 ```
 
-| Prop          | Type                      | Default              | Added in                 | What it does                                                                |
-| ------------- | ------------------------- | -------------------- | ------------------------ | --------------------------------------------------------------------------- |
-| `code`        | string                    | none: required       | <Since v="unreleased" /> | The code                                                                    |
-| `language`    | string                    | none                 | <Since v="unreleased" /> | Its language, shown and used to highlight it                                |
-| `highlighted` | `Highlighted`             | from the host        | <Since v="unreleased" /> | Lines already highlighted                                                   |
-| `copied`      | boolean                   | after a copy, for 2s | <Since v="unreleased" /> | Shows the copied state, as stories do                                       |
-| `wrap`        | boolean                   | `false`              | <Since v="unreleased" /> | Wraps long lines                                                            |
-| `plain`       | boolean                   | `false`              | <Since v="unreleased" /> | Draws the code without highlighting, as Markdown does while a block streams |
-| `onCopy`      | `(code: string) => void`  | none                 | <Since v="unreleased" /> | Called after Copy                                                           |
-| `words`       | `Partial<CodeBlockWords>` | `CODE_BLOCK_WORDS`   | <Since v="unreleased" /> | The words it shows                                                          |
+| Prop          | Type                      | Default              | Added in            | What it does                                                                |
+| ------------- | ------------------------- | -------------------- | ------------------- | --------------------------------------------------------------------------- |
+| `code`        | string                    | none: required       | <Since v="0.2.0" /> | The code                                                                    |
+| `language`    | string                    | none                 | <Since v="0.2.0" /> | Its language, shown and used to highlight it                                |
+| `highlighted` | `Highlighted`             | from the host        | <Since v="0.2.0" /> | Lines already highlighted                                                   |
+| `copied`      | boolean                   | after a copy, for 2s | <Since v="0.2.0" /> | Shows the copied state, as stories do                                       |
+| `wrap`        | boolean                   | `false`              | <Since v="0.2.0" /> | Wraps long lines                                                            |
+| `plain`       | boolean                   | `false`              | <Since v="0.2.0" /> | Draws the code without highlighting, as Markdown does while a block streams |
+| `onCopy`      | `(code: string) => void`  | none                 | <Since v="0.2.0" /> | Called after Copy                                                           |
+| `words`       | `Partial<CodeBlockWords>` | `CODE_BLOCK_WORDS`   | <Since v="0.2.0" /> | The words it shows                                                          |
 
 | Word     | Default                                           |
 | -------- | ------------------------------------------------- |
@@ -171,7 +171,7 @@ Code with its language and a Copy button that copies through the host. With a hi
 
 ## `Steps`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 The steps an agent took. At the full depth, a settled turn folds into one line, "Worked for 1m 3s · 14 steps", that opens into a list, and each step with output opens to show it. While it works, the running step is a live line with Stop. At the quiet depth, it is one busy line while it works and one settled line after.
 Its fold and its steps are native disclosure buttons, never the host's `Button`: each holds a chevron and several
@@ -181,21 +181,21 @@ parts, not one label.
 <Steps steps={turn.steps} working={turn.state === 'streaming'} started={turn.started} ended={turn.ended} />
 ```
 
-| Prop             | Type                        | Default                  | Added in                 | What it does                                   |
-| ---------------- | --------------------------- | ------------------------ | ------------------------ | ---------------------------------------------- |
-| `steps`          | `Step[]`                    | none: required           | <Since v="unreleased" /> | The steps, in order                            |
-| `depth`          | `'full'` or `'quiet'`       | `'full'`                 | <Since v="unreleased" /> | A list, or one line                            |
-| `working`        | boolean                     | `false`                  | <Since v="unreleased" /> | Whether the agent still works                  |
-| `activity`       | string                      | the running step's label | <Since v="unreleased" /> | The quiet line's words                         |
-| `started`        | ISO time                    | the first step's         | <Since v="unreleased" /> | When the work started                          |
-| `ended`          | ISO time                    | the last step's          | <Since v="unreleased" /> | When it ended                                  |
-| `now`            | epoch ms                    | the clock                | <Since v="unreleased" /> | Freezes the time                               |
-| `folded`         | boolean                     | folded when settled      | <Since v="unreleased" /> | Holds the list folded or open                  |
-| `open`           | `string[]`                  | none open                | <Since v="unreleased" /> | The ids of the steps whose output shows        |
-| `onFoldedChange` | `(folded: boolean) => void` | none                     | <Since v="unreleased" /> | Called when the person folds or opens the list |
-| `onOpenChange`   | `(open: string[]) => void`  | none                     | <Since v="unreleased" /> | Called with the ids whose output shows         |
-| `onStop`         | `() => void`                | none                     | <Since v="unreleased" /> | Shows Stop while it works                      |
-| `words`          | `Partial<StepsWords>`       | `STEPS_WORDS`            | <Since v="unreleased" /> | The words it shows                             |
+| Prop             | Type                        | Default                  | Added in            | What it does                                   |
+| ---------------- | --------------------------- | ------------------------ | ------------------- | ---------------------------------------------- |
+| `steps`          | `Step[]`                    | none: required           | <Since v="0.2.0" /> | The steps, in order                            |
+| `depth`          | `'full'` or `'quiet'`       | `'full'`                 | <Since v="0.2.0" /> | A list, or one line                            |
+| `working`        | boolean                     | `false`                  | <Since v="0.2.0" /> | Whether the agent still works                  |
+| `activity`       | string                      | the running step's label | <Since v="0.2.0" /> | The quiet line's words                         |
+| `started`        | ISO time                    | the first step's         | <Since v="0.2.0" /> | When the work started                          |
+| `ended`          | ISO time                    | the last step's          | <Since v="0.2.0" /> | When it ended                                  |
+| `now`            | epoch ms                    | the clock                | <Since v="0.2.0" /> | Freezes the time                               |
+| `folded`         | boolean                     | folded when settled      | <Since v="0.2.0" /> | Holds the list folded or open                  |
+| `open`           | `string[]`                  | none open                | <Since v="0.2.0" /> | The ids of the steps whose output shows        |
+| `onFoldedChange` | `(folded: boolean) => void` | none                     | <Since v="0.2.0" /> | Called when the person folds or opens the list |
+| `onOpenChange`   | `(open: string[]) => void`  | none                     | <Since v="0.2.0" /> | Called with the ids whose output shows         |
+| `onStop`         | `() => void`                | none                     | <Since v="0.2.0" /> | Shows Stop while it works                      |
+| `words`          | `Partial<StepsWords>`       | `STEPS_WORDS`            | <Since v="0.2.0" /> | The words it shows                             |
 
 | Word      | Default                                                      |
 | --------- | ------------------------------------------------------------ |
@@ -208,7 +208,7 @@ parts, not one label.
 
 ## `Composer`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 The box a person writes in, with Send, Stop while the agent works, and a queue of follow-ups. Enter sends, Shift+Enter adds a line, Alt+Enter queues, and Ctrl or Cmd with Enter sends at once, even while the agent works. Send stays focusable while there is nothing to send, with its reason beside it. Pass your own editor in `editor`;
 then label it, and handle its keys, yourself.
@@ -217,21 +217,21 @@ then label it, and handle its keys, yourself.
 <Composer working={busy} queued={queue} onSend={send} onQueue={queue.add} onStop={stop} />
 ```
 
-| Prop           | Type                      | Default          | Added in                 | What it does                                           |
-| -------------- | ------------------------- | ---------------- | ------------------------ | ------------------------------------------------------ |
-| `value`        | string                    | none             | <Since v="unreleased" /> | The text, when you hold it                             |
-| `defaultValue` | string                    | `''`             | <Since v="unreleased" /> | The text it starts with                                |
-| `onChange`     | `(value: string) => void` | none             | <Since v="unreleased" /> | Called as the text changes                             |
-| `onSend`       | `(text: string) => void`  | none             | <Since v="unreleased" /> | Called with the text to send                           |
-| `onQueue`      | `(text: string) => void`  | none             | <Since v="unreleased" /> | Called with a follow-up to queue while the agent works |
-| `onStop`       | `() => void`              | none             | <Since v="unreleased" /> | Shows Stop while the agent works                       |
-| `working`      | boolean                   | `false`          | <Since v="unreleased" /> | Whether the agent works                                |
-| `queued`       | `string[]`                | `[]`             | <Since v="unreleased" /> | The follow-ups waiting                                 |
-| `onUnqueue`    | `(index: number) => void` | none             | <Since v="unreleased" /> | Removes a follow-up                                    |
-| `attachments`  | `ReactNode`               | none             | <Since v="unreleased" /> | Drawn above the text, such as attachment chips         |
-| `unavailable`  | string                    | none             | <Since v="unreleased" /> | Why sending is unavailable, in words                   |
-| `editor`       | `ReactNode`               | a text area      | <Since v="unreleased" /> | Your own editor in place of the text area              |
-| `words`        | `Partial<ComposerWords>`  | `COMPOSER_WORDS` | <Since v="unreleased" /> | The words it shows                                     |
+| Prop           | Type                      | Default          | Added in            | What it does                                           |
+| -------------- | ------------------------- | ---------------- | ------------------- | ------------------------------------------------------ |
+| `value`        | string                    | none             | <Since v="0.2.0" /> | The text, when you hold it                             |
+| `defaultValue` | string                    | `''`             | <Since v="0.2.0" /> | The text it starts with                                |
+| `onChange`     | `(value: string) => void` | none             | <Since v="0.2.0" /> | Called as the text changes                             |
+| `onSend`       | `(text: string) => void`  | none             | <Since v="0.2.0" /> | Called with the text to send                           |
+| `onQueue`      | `(text: string) => void`  | none             | <Since v="0.2.0" /> | Called with a follow-up to queue while the agent works |
+| `onStop`       | `() => void`              | none             | <Since v="0.2.0" /> | Shows Stop while the agent works                       |
+| `working`      | boolean                   | `false`          | <Since v="0.2.0" /> | Whether the agent works                                |
+| `queued`       | `string[]`                | `[]`             | <Since v="0.2.0" /> | The follow-ups waiting                                 |
+| `onUnqueue`    | `(index: number) => void` | none             | <Since v="0.2.0" /> | Removes a follow-up                                    |
+| `attachments`  | `ReactNode`               | none             | <Since v="0.2.0" /> | Drawn above the text, such as attachment chips         |
+| `unavailable`  | string                    | none             | <Since v="0.2.0" /> | Why sending is unavailable, in words                   |
+| `editor`       | `ReactNode`               | a text area      | <Since v="0.2.0" /> | Your own editor in place of the text area              |
+| `words`        | `Partial<ComposerWords>`  | `COMPOSER_WORDS` | <Since v="0.2.0" /> | The words it shows                                     |
 
 | Word          | Default                                                   |
 | ------------- | --------------------------------------------------------- |
@@ -248,7 +248,7 @@ then label it, and handle its keys, yourself.
 
 ## `AttachmentChip`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 A file or image attached to a message: its kind, its name and size, its upload progress, and buttons to remove it or try the upload again. An image's thumbnail shows only when the host allows its address.
 
@@ -256,17 +256,17 @@ A file or image attached to a message: its kind, its name and size, its upload p
 <AttachmentChip name="coupons.csv" size={2048} state="uploading" progress={0.4} onRemove={remove} />
 ```
 
-| Prop       | Type                                   | Default                 | Added in                 | What it does                           |
-| ---------- | -------------------------------------- | ----------------------- | ------------------------ | -------------------------------------- |
-| `name`     | string                                 | none: required          | <Since v="unreleased" /> | The file's name                        |
-| `kind`     | `'file'`, `'image'` or `'text'`        | `'file'`                | <Since v="unreleased" /> | What it is                             |
-| `size`     | bytes                                  | none                    | <Since v="unreleased" /> | Its size                               |
-| `state`    | `'ready'`, `'uploading'` or `'failed'` | `'ready'`               | <Since v="unreleased" /> | Where its upload stands                |
-| `progress` | 0 to 1                                 | `0`                     | <Since v="unreleased" /> | How much has uploaded                  |
-| `src`      | string                                 | none                    | <Since v="unreleased" /> | An image's address, for its thumbnail  |
-| `onRemove` | `() => void`                           | none                    | <Since v="unreleased" /> | Shows a button that removes it         |
-| `onRetry`  | `() => void`                           | none                    | <Since v="unreleased" /> | Shows Try again when the upload failed |
-| `words`    | `Partial<AttachmentChipWords>`         | `ATTACHMENT_CHIP_WORDS` | <Since v="unreleased" /> | The words it shows                     |
+| Prop       | Type                                   | Default                 | Added in            | What it does                           |
+| ---------- | -------------------------------------- | ----------------------- | ------------------- | -------------------------------------- |
+| `name`     | string                                 | none: required          | <Since v="0.2.0" /> | The file's name                        |
+| `kind`     | `'file'`, `'image'` or `'text'`        | `'file'`                | <Since v="0.2.0" /> | What it is                             |
+| `size`     | bytes                                  | none                    | <Since v="0.2.0" /> | Its size                               |
+| `state`    | `'ready'`, `'uploading'` or `'failed'` | `'ready'`               | <Since v="0.2.0" /> | Where its upload stands                |
+| `progress` | 0 to 1                                 | `0`                     | <Since v="0.2.0" /> | How much has uploaded                  |
+| `src`      | string                                 | none                    | <Since v="0.2.0" /> | An image's address, for its thumbnail  |
+| `onRemove` | `() => void`                           | none                    | <Since v="0.2.0" /> | Shows a button that removes it         |
+| `onRetry`  | `() => void`                           | none                    | <Since v="0.2.0" /> | Shows Try again when the upload failed |
+| `words`    | `Partial<AttachmentChipWords>`         | `ATTACHMENT_CHIP_WORDS` | <Since v="0.2.0" /> | The words it shows                     |
 
 | Word        | Default                                     |
 | ----------- | ------------------------------------------- |
@@ -278,7 +278,7 @@ A file or image attached to a message: its kind, its name and size, its upload p
 
 ## `StateView`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 A whole area's state when it has nothing else to show: loading, empty, offline, blocked, generating, permission, failure or recovery, each with a title and a sentence. A busy state is a status, announced politely.
 
@@ -286,13 +286,13 @@ A whole area's state when it has nothing else to show: loading, empty, offline, 
 <StateView kind="offline" />
 ```
 
-| Prop     | Type                      | Default             | Added in                 | What it does                           |
-| -------- | ------------------------- | ------------------- | ------------------------ | -------------------------------------- |
-| `kind`   | one of `STATE_KINDS`      | none: required      | <Since v="unreleased" /> | Which state                            |
-| `title`  | string                    | the kind's title    | <Since v="unreleased" /> | Its title                              |
-| `says`   | string                    | the kind's sentence | <Since v="unreleased" /> | Its sentence                           |
-| `action` | `{ label, onClick }`      | none                | <Since v="unreleased" /> | One button                             |
-| `words`  | `Partial<StateViewWords>` | `STATE_VIEW_WORDS`  | <Since v="unreleased" /> | The titles and sentences of every kind |
+| Prop     | Type                      | Default             | Added in            | What it does                           |
+| -------- | ------------------------- | ------------------- | ------------------- | -------------------------------------- |
+| `kind`   | one of `STATE_KINDS`      | none: required      | <Since v="0.2.0" /> | Which state                            |
+| `title`  | string                    | the kind's title    | <Since v="0.2.0" /> | Its title                              |
+| `says`   | string                    | the kind's sentence | <Since v="0.2.0" /> | Its sentence                           |
+| `action` | `{ label, onClick }`      | none                | <Since v="0.2.0" /> | One button                             |
+| `words`  | `Partial<StateViewWords>` | `STATE_VIEW_WORDS`  | <Since v="0.2.0" /> | The titles and sentences of every kind |
 
 | Word     | Default                                           |
 | -------- | ------------------------------------------------- |
@@ -301,7 +301,7 @@ A whole area's state when it has nothing else to show: loading, empty, offline, 
 
 ## `Failure`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 Why something didn't finish, and whether trying again helps: a transient failure may pass, a deterministic one won't until something changes. It offers Try again only when trying again can help.
 
@@ -309,14 +309,14 @@ Why something didn't finish, and whether trying again helps: a transient failure
 <Failure kind="transient" reason="The connection dropped." onRetry={retry} />
 ```
 
-| Prop      | Type                                                       | Default          | Added in                 | What it does                             |
-| --------- | ---------------------------------------------------------- | ---------------- | ------------------------ | ---------------------------------------- |
-| `kind`    | `'transient'`, `'deterministic'`, `'stopped'` or `'limit'` | none: required   | <Since v="unreleased" /> | What kind of failure                     |
-| `reason`  | string                                                     | none: required   | <Since v="unreleased" /> | What happened, in words                  |
-| `title`   | string                                                     | the kind's title | <Since v="unreleased" /> | Its title                                |
-| `onRetry` | `() => void`                                               | none             | <Since v="unreleased" /> | Shows Try again, when trying again helps |
-| `actions` | `ReactNode`                                                | none             | <Since v="unreleased" /> | More actions                             |
-| `words`   | `Partial<FailureWords>`                                    | `FAILURE_WORDS`  | <Since v="unreleased" /> | The words it shows                       |
+| Prop      | Type                                                       | Default          | Added in            | What it does                             |
+| --------- | ---------------------------------------------------------- | ---------------- | ------------------- | ---------------------------------------- |
+| `kind`    | `'transient'`, `'deterministic'`, `'stopped'` or `'limit'` | none: required   | <Since v="0.2.0" /> | What kind of failure                     |
+| `reason`  | string                                                     | none: required   | <Since v="0.2.0" /> | What happened, in words                  |
+| `title`   | string                                                     | the kind's title | <Since v="0.2.0" /> | Its title                                |
+| `onRetry` | `() => void`                                               | none             | <Since v="0.2.0" /> | Shows Try again, when trying again helps |
+| `actions` | `ReactNode`                                                | none             | <Since v="0.2.0" /> | More actions                             |
+| `words`   | `Partial<FailureWords>`                                    | `FAILURE_WORDS`  | <Since v="0.2.0" /> | The words it shows                       |
 
 | Word            | Default                                            |
 | --------------- | -------------------------------------------------- |
