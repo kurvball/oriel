@@ -179,9 +179,7 @@ describe('oriel init', () => {
     const told = JSON.parse(main(['init', '--dir', join(root, 'apps/web'), '--json']).out) as {
       files: { path: string }[];
     };
-    expect(told.files.map((file) => file.path)).toContain(
-      'src/components/oriel/FirstThread.tsx',
-    );
+    expect(told.files.map((file) => file.path)).toContain('src/components/oriel/FirstThread.tsx');
     expect(existsSync(join(root, 'packages'))).toBe(false);
   });
 
