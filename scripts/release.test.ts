@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { changelogSection, tidyChangelog } from './changelog.ts';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { distTagOf, recordRelease } from './release.ts';
@@ -124,14 +124,18 @@ describe('the changelog after changeset version', () => {
 describe('what the release tells the Changesets action', () => {
   it('writes a git-tag event for a release, and an empty file when there was none', () => {
     const folder = mkdtempSync(join(tmpdir(), 'oriel-release-test-'));
-    recordRelease(join(folder, 'none.jsonl'), '@kurvball/oriel', null);
-    expect(readFileSync(join(folder, 'none.jsonl'), 'utf8')).toBe('');
-    recordRelease(join(folder, 'one.jsonl'), '@kurvball/oriel', 'v1.0.2');
-    expect(JSON.parse(readFileSync(join(folder, 'one.jsonl'), 'utf8'))).toEqual({
-      type: 'git-tag',
-      tag: 'v1.0.2',
-      packageName: '@kurvball/oriel',
-    });
+    try {
+      recordRelease(join(folder, 'none.jsonl'), '@kurvball/oriel', null);
+      expect(readFileSync(join(folder, 'none.jsonl'), 'utf8')).toBe('');
+      recordRelease(join(folder, 'one.jsonl'), '@kurvball/oriel', 'v1.0.2');
+      expect(JSON.parse(readFileSync(join(folder, 'one.jsonl'), 'utf8'))).toEqual({
+        type: 'git-tag',
+        tag: 'v1.0.2',
+        packageName: '@kurvball/oriel',
+      });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });
 
