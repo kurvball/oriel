@@ -12,7 +12,7 @@ come from here too. See [JSON contract](/reference/json/) for every field.
 
 ## `reduce`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `reduce(model, event)` returns the model with one event folded in. It returns the same model when the event changes
 nothing, such as one for an id it doesn't know.
@@ -24,7 +24,7 @@ model = reduce(model, event);
 
 ## `replay`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `replay(recording, until?)` returns the model with every event at or before `until`, an ISO time or epoch
 milliseconds. Without `until`, every event counts.
@@ -35,7 +35,7 @@ const model = replay(recording, '2026-01-15T12:00:02Z');
 
 ## `combine`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `combine(...recordings)` merges recordings into one, in time order. On a tie, the earlier recording's event comes
 first.
@@ -46,7 +46,7 @@ const all = replay(combine(first, second, third));
 
 ## `span`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `span(recording)` returns `{ from, to }`, the first and last event's times in epoch milliseconds, or `null` for no
 events.
@@ -57,7 +57,7 @@ const range = span(recording);
 
 ## `claudeCodeReader`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `claudeCodeReader(options?)` returns a reader of Claude Code transcript lines and Claude Agent SDK messages. Its
 `read(line, at?)` returns that line's events; `at` is the time to use when the line has none, as SDK messages don't.
@@ -85,7 +85,7 @@ for await (const message of query({ prompt })) send(reader.read(message, new Dat
 
 ## `fromClaudeCode`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `fromClaudeCode(lines, options?)` reads a whole transcript into a recording, in time order. It takes the reader's
 options, and `subagents`: each sub-agent's lines, by its agent id.
@@ -96,7 +96,7 @@ const recording = fromClaudeCode(lines, { subagents: { a1card: cardLines } });
 
 ## `fromSnapshots`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `fromSnapshots(frames, { turn, run, speaker? })` turns whole-text snapshots into one turn's events. Each frame is
 `{ at, text, state?, stage? }`; `stage` becomes the turn's activity, and a `state` other than `streaming` ends the turn.
@@ -107,7 +107,7 @@ const events = fromSnapshots(frames, { turn: 'reply-1', run: 'idea-1' });
 
 ## `docFromMarkdown`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `docFromMarkdown(id, markdown, fallbackTitle, previous?)` returns a document: the first `#` heading is its title, and
 each `##` heading starts a section. Against a `previous` version, each section whose text changed is `changed`, with
@@ -119,7 +119,7 @@ const doc = docFromMarkdown('notes.md', text, 'notes.md');
 
 ## `formatElapsed`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `formatElapsed(ms)` says a length of time the way Oriel's components do: `12s`, `1m 3s`, `1h 2m`.
 
@@ -129,7 +129,7 @@ formatElapsed(63_000);
 
 ## `scrubText`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `scrubText(text, counts?)` replaces home paths with `~`, email addresses with `[email]` and tokens of known shapes with
 `[secret]`, and adds what it replaced to `counts`, which `noneScrubbed()` starts at zero. `scrubJson(value, counts?)` does the same to every string in a JSON
@@ -142,7 +142,7 @@ const safe = scrubJson(recording, counts);
 
 ## `emptyModel`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `emptyModel()` returns a view model with four empty lists, the start of every replay.
 
@@ -152,7 +152,7 @@ const model = emptyModel();
 
 ## `elapsedMs` and `formatSize`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `elapsedMs(from, to, now)` returns the milliseconds from `from` to `to`, or to `now` when `to` is missing, and 0 for a
 time it can't read. `formatSize(bytes)` says a size as `512 B`, `15 KB` or `3.4 MB`.
@@ -163,7 +163,7 @@ formatSize(15 * 1024);
 
 ## `isSettled`
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 `isSettled(state)` says whether a run's state is final: `done`, `failed` or `stopped`.
 
@@ -173,7 +173,7 @@ const over = isSettled(run.state);
 
 ## Constants
 
-<Since v="unreleased" />
+<Since v="0.1.0" />
 
 Each list holds the values a field may take, in the order the docs give them, for a product that checks its own data.
 
