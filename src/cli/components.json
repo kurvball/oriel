@@ -1,0 +1,3215 @@
+[
+  {
+    "name": "LiveLine",
+    "group": "Conversation",
+    "summary": "One line that says what an agent is doing now, for how long, with a Stop button when you give it `onStop`.",
+    "description": "One line that says what an agent is doing now, for how long, with a Stop button when you give it `onStop`. Its words sit in a status, announced politely when they change; its elapsed time is a timer, never announced.",
+    "import": "@kurvball/oriel",
+    "since": "0.1.0",
+    "example": "<LiveLine activity=\"Reading the sources\" started={turn.started} onStop={stop} />",
+    "props": [
+      {
+        "name": "activity",
+        "type": "string",
+        "default": "the state's word",
+        "required": false,
+        "since": "0.1.0",
+        "does": "What the agent is doing now"
+      },
+      {
+        "name": "state",
+        "type": "'working'` or `'waiting'",
+        "default": "'working'",
+        "required": false,
+        "since": "0.1.0",
+        "does": "Whether it works or waits on a person"
+      },
+      {
+        "name": "started",
+        "type": "ISO time or epoch ms",
+        "default": null,
+        "required": false,
+        "since": "0.1.0",
+        "does": "When it started; shows the elapsed time when given"
+      },
+      {
+        "name": "now",
+        "type": "epoch ms",
+        "default": "the clock",
+        "required": false,
+        "since": "0.1.0",
+        "does": "Freezes the time, as stories do"
+      },
+      {
+        "name": "onStop",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "0.1.0",
+        "does": "Called by the Stop button, which shows only when this is given"
+      },
+      {
+        "name": "words",
+        "type": "Partial<LiveLineWords>",
+        "default": "LIVE_LINE_WORDS",
+        "required": false,
+        "since": "0.1.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "working",
+        "default": "Working…"
+      },
+      {
+        "name": "waiting",
+        "default": "Waiting on you"
+      },
+      {
+        "name": "stop",
+        "default": "Stop"
+      },
+      {
+        "name": "elapsed",
+        "default": "(time) => `${time} so far`"
+      }
+    ],
+    "slots": [
+      "live-line-elapsed",
+      "live-line",
+      "live-line-mark",
+      "live-line-activity"
+    ],
+    "attributes": [
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Working",
+        "page": "#/c/live-line/working"
+      },
+      {
+        "name": "Waiting",
+        "page": "#/c/live-line/waiting"
+      },
+      {
+        "name": "WithStop",
+        "page": "#/c/live-line/with-stop"
+      }
+    ],
+    "page": "#/c/live-line",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#liveline"
+  },
+  {
+    "name": "Thread",
+    "group": "Conversation",
+    "summary": "A conversation: a log of turns that follows the latest as it arrives, until the person scrolls away.",
+    "description": "A conversation: a log of turns that follows the latest as it arrives, until the person scrolls away. The log itself announces nothing; a hidden status says each turn once, when it settles. Then a button leads back to the latest. Its children come after the turns, for a live line or a failure.",
+    "import": "@kurvball/oriel",
+    "since": "0.2.0",
+    "example": "<Thread turns={model.turns} markdown=\"full\" onStop={stop} />",
+    "props": [
+      {
+        "name": "turns",
+        "type": "Turn[]",
+        "default": null,
+        "required": true,
+        "since": "0.2.0",
+        "does": "The turns, oldest first"
+      },
+      {
+        "name": "following",
+        "type": "boolean",
+        "default": "follows the person",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Holds the scroll pinned, or not, as stories do"
+      },
+      {
+        "name": "depth",
+        "type": "'full'` or `'quiet'",
+        "default": "'full'",
+        "required": false,
+        "since": "0.2.0",
+        "does": "How each turn shows its steps"
+      },
+      {
+        "name": "markdown",
+        "type": "'safe'`, `'full'` or `false",
+        "default": "'safe'",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The Markdown profile of each turn"
+      },
+      {
+        "name": "paced",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Reveals streamed text at a steady pace"
+      },
+      {
+        "name": "now",
+        "type": "epoch ms",
+        "default": "the clock",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Freezes the time"
+      },
+      {
+        "name": "onStop",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Stops the streaming turn"
+      },
+      {
+        "name": "renderTurn",
+        "type": "(turn: Turn) => ReactNode",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Draws each turn your own way"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Drawn after the turns"
+      },
+      {
+        "name": "words",
+        "type": "Partial<ThreadWords>",
+        "default": "THREAD_WORDS",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Conversation"
+      },
+      {
+        "name": "empty",
+        "default": "No messages yet."
+      },
+      {
+        "name": "jump",
+        "default": "Jump to latest"
+      },
+      {
+        "name": "said",
+        "default": "`` (speaker, text) => `${speaker}: ${text}` ``, cut at 600 characters"
+      }
+    ],
+    "slots": [
+      "thread",
+      "thread-log",
+      "thread-empty",
+      "thread-item",
+      "thread-announce"
+    ],
+    "attributes": [
+      "data-following"
+    ],
+    "states": [
+      {
+        "name": "Empty",
+        "page": "#/c/thread/empty"
+      },
+      {
+        "name": "Conversation",
+        "page": "#/c/thread/conversation"
+      },
+      {
+        "name": "Streaming",
+        "page": "#/c/thread/streaming"
+      },
+      {
+        "name": "AwayFromLatest",
+        "page": "#/c/thread/away-from-latest"
+      }
+    ],
+    "page": "#/c/thread",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#thread"
+  },
+  {
+    "name": "Turn",
+    "group": "Conversation",
+    "summary": "One speaker's turn: their name, any attachments, the steps an agent took, and the text, streamed or settled.",
+    "description": "One speaker's turn: their name, any attachments, the steps an agent took, and the text, streamed or settled. A stopped or failed turn says so in words. It is busy while it streams, so a screen reader announces it once it settles.",
+    "import": "@kurvball/oriel",
+    "since": "0.2.0",
+    "example": "<Turn turn={turn} markdown=\"full\" onStop={stop} />",
+    "props": [
+      {
+        "name": "turn",
+        "type": "Turn",
+        "default": null,
+        "required": true,
+        "since": "0.2.0",
+        "does": "The turn, from the run model"
+      },
+      {
+        "name": "depth",
+        "type": "'full'` or `'quiet'",
+        "default": "'full'",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Steps as a list, or as one busy line"
+      },
+      {
+        "name": "markdown",
+        "type": "'safe'`, `'full'` or `false",
+        "default": "'safe'",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The Markdown profile, or plain text"
+      },
+      {
+        "name": "paced",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Reveals streamed text at a steady pace"
+      },
+      {
+        "name": "now",
+        "type": "epoch ms",
+        "default": "the clock",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Freezes the time"
+      },
+      {
+        "name": "onStop",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Shows Stop while it streams"
+      },
+      {
+        "name": "words",
+        "type": "Partial<TurnWords>",
+        "default": "TURN_WORDS",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "stopped",
+        "default": "Stopped before it finished."
+      },
+      {
+        "name": "failed",
+        "default": "This reply didn't finish."
+      },
+      {
+        "name": "attachments",
+        "default": "Attachments"
+      }
+    ],
+    "slots": [
+      "turn",
+      "turn-header",
+      "turn-speaker",
+      "turn-attachments",
+      "turn-note"
+    ],
+    "attributes": [
+      "data-speaker",
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Person",
+        "page": "#/c/turn/person"
+      },
+      {
+        "name": "Agent",
+        "page": "#/c/turn/agent"
+      },
+      {
+        "name": "Streaming",
+        "page": "#/c/turn/streaming"
+      },
+      {
+        "name": "Stopped",
+        "page": "#/c/turn/stopped"
+      },
+      {
+        "name": "Failed",
+        "page": "#/c/turn/failed"
+      },
+      {
+        "name": "Teammate",
+        "page": "#/c/turn/teammate"
+      },
+      {
+        "name": "System",
+        "page": "#/c/turn/system"
+      },
+      {
+        "name": "WithSteps",
+        "page": "#/c/turn/with-steps"
+      },
+      {
+        "name": "WithAttachments",
+        "page": "#/c/turn/with-attachments"
+      }
+    ],
+    "page": "#/c/turn",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#turn"
+  },
+  {
+    "name": "StreamingText",
+    "group": "Conversation",
+    "summary": "The text of a turn so far, with a caret while it streams, and a waiting line before the first word.",
+    "description": "The text of a turn so far, with a caret while it streams, and a waiting line before the first word. It reveals snapshots and appended chunks a few words at a time, and all at once under reduced motion.",
+    "import": "@kurvball/oriel",
+    "since": "0.2.0",
+    "example": "<StreamingText text={turn.text} streaming={turn.state === 'streaming'} markdown=\"full\" />",
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "0.2.0",
+        "does": "The text so far"
+      },
+      {
+        "name": "streaming",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Whether more is coming"
+      },
+      {
+        "name": "paced",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Reveals the text at a steady pace"
+      },
+      {
+        "name": "markdown",
+        "type": "'safe'`, `'full'` or `false",
+        "default": "'safe'",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The Markdown profile, or plain text"
+      },
+      {
+        "name": "words",
+        "type": "Partial<StreamingTextWords>",
+        "default": "STREAMING_TEXT_WORDS",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "waiting",
+        "default": "Thinking…"
+      }
+    ],
+    "slots": [
+      "streaming-text",
+      "streaming-text-waiting",
+      "streaming-text-plain",
+      "streaming-text-caret"
+    ],
+    "attributes": [
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Waiting",
+        "page": "#/c/streaming-text/waiting"
+      },
+      {
+        "name": "Streaming",
+        "page": "#/c/streaming-text/streaming"
+      },
+      {
+        "name": "Settled",
+        "page": "#/c/streaming-text/settled"
+      }
+    ],
+    "page": "#/c/streaming-text",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#streamingtext"
+  },
+  {
+    "name": "Markdown",
+    "group": "Conversation",
+    "summary": "Markdown a model wrote, drawn as React elements, never as an HTML string.",
+    "description": "Markdown a model wrote, drawn as React elements, never as an HTML string. The `safe` profile draws text, emphasis, lists, quotes and code, with links as text. The `full` profile adds tables, task lists, GitHub alerts, links through the host and code blocks. Raw HTML shows as text, and an image loads only when the host allows its address.",
+    "import": "@kurvball/oriel",
+    "since": "0.2.0",
+    "example": "<Markdown text={reply} profile=\"full\" />",
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "0.2.0",
+        "does": "The Markdown"
+      },
+      {
+        "name": "profile",
+        "type": "'safe'` or `'full'",
+        "default": "'safe'",
+        "required": false,
+        "since": "0.2.0",
+        "does": "What it draws"
+      },
+      {
+        "name": "streaming",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Marks the text as still arriving"
+      },
+      {
+        "name": "words",
+        "type": "Partial<MarkdownWords>",
+        "default": "MARKDOWN_WORDS",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "imageBlocked",
+        "default": "(alt) => `Image not loaded: ${alt}`"
+      },
+      {
+        "name": "alerts",
+        "default": "Note`, `Tip`, `Important`, `Warning`, `Caution"
+      },
+      {
+        "name": "taskDone",
+        "default": "Done"
+      },
+      {
+        "name": "taskOpen",
+        "default": "Not done"
+      }
+    ],
+    "slots": [
+      "markdown-image-blocked",
+      "markdown-link-text",
+      "markdown-link",
+      "markdown-image",
+      "markdown-task",
+      "markdown"
+    ],
+    "attributes": [
+      "data-done",
+      "data-profile",
+      "data-streaming"
+    ],
+    "states": [
+      {
+        "name": "Safe",
+        "page": "#/c/markdown/safe"
+      },
+      {
+        "name": "Full",
+        "page": "#/c/markdown/full"
+      },
+      {
+        "name": "Alerts",
+        "page": "#/c/markdown/alerts"
+      },
+      {
+        "name": "OpenCodeFence",
+        "page": "#/c/markdown/open-code-fence"
+      },
+      {
+        "name": "BlockedImage",
+        "page": "#/c/markdown/blocked-image"
+      }
+    ],
+    "page": "#/c/markdown",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#markdown"
+  },
+  {
+    "name": "CodeBlock",
+    "group": "Conversation",
+    "summary": "Code with its language and a Copy button that copies through the host.",
+    "description": "Code with its language and a Copy button that copies through the host. With a highlighter in the host, or `highlighted` lines, it colours tokens by class, never by inline style. The code is a focusable region, so a keyboard can scroll it.",
+    "import": "@kurvball/oriel",
+    "since": "0.2.0",
+    "example": "<CodeBlock code={source} language=\"ts\" />",
+    "props": [
+      {
+        "name": "code",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "0.2.0",
+        "does": "The code"
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Its language, shown and used to highlight it"
+      },
+      {
+        "name": "highlighted",
+        "type": "Highlighted",
+        "default": "from the host",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Lines already highlighted"
+      },
+      {
+        "name": "copied",
+        "type": "boolean",
+        "default": "after a copy, for 2s",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Shows the copied state, as stories do"
+      },
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Wraps long lines"
+      },
+      {
+        "name": "plain",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Draws the code without highlighting, as Markdown does while a block streams"
+      },
+      {
+        "name": "onCopy",
+        "type": "(code: string) => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Called after Copy"
+      },
+      {
+        "name": "words",
+        "type": "Partial<CodeBlockWords>",
+        "default": "CODE_BLOCK_WORDS",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "copy",
+        "default": "Copy"
+      },
+      {
+        "name": "copied",
+        "default": "Copied"
+      },
+      {
+        "name": "label",
+        "default": "(language) => `${language} code` ``, or `Code"
+      }
+    ],
+    "slots": [
+      "code-block-line",
+      "code-block",
+      "code-block-bar",
+      "code-block-language",
+      "code-block-status",
+      "code-block-pre"
+    ],
+    "attributes": [
+      "data-language",
+      "data-state",
+      "data-wrap"
+    ],
+    "states": [
+      {
+        "name": "Plain",
+        "page": "#/c/code-block/plain"
+      },
+      {
+        "name": "Highlighted",
+        "page": "#/c/code-block/highlighted"
+      },
+      {
+        "name": "Copied",
+        "page": "#/c/code-block/copied"
+      },
+      {
+        "name": "LongLines",
+        "page": "#/c/code-block/long-lines"
+      }
+    ],
+    "page": "#/c/code-block",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#codeblock"
+  },
+  {
+    "name": "Steps",
+    "group": "Conversation",
+    "summary": "The steps an agent took.",
+    "description": "The steps an agent took. At the full depth, a settled turn folds into one line, \"Worked for 1m 3s · 14 steps\", that opens into a list, and each step with output opens to show it. While it works, the running step is a live line with Stop. At the quiet depth, it is one busy line while it works and one settled line after. Its fold and its steps are native disclosure buttons, never the host's `Button`: each holds a chevron and several parts, not one label.",
+    "import": "@kurvball/oriel",
+    "since": "0.2.0",
+    "example": "<Steps steps={turn.steps} working={turn.state === 'streaming'} started={turn.started} ended={turn.ended} />",
+    "props": [
+      {
+        "name": "steps",
+        "type": "Step[]",
+        "default": null,
+        "required": true,
+        "since": "0.2.0",
+        "does": "The steps, in order"
+      },
+      {
+        "name": "depth",
+        "type": "'full'` or `'quiet'",
+        "default": "'full'",
+        "required": false,
+        "since": "0.2.0",
+        "does": "A list, or one line"
+      },
+      {
+        "name": "working",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Whether the agent still works"
+      },
+      {
+        "name": "activity",
+        "type": "string",
+        "default": "the running step's label",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The quiet line's words"
+      },
+      {
+        "name": "started",
+        "type": "ISO time",
+        "default": "the first step's",
+        "required": false,
+        "since": "0.2.0",
+        "does": "When the work started"
+      },
+      {
+        "name": "ended",
+        "type": "ISO time",
+        "default": "the last step's",
+        "required": false,
+        "since": "0.2.0",
+        "does": "When it ended"
+      },
+      {
+        "name": "now",
+        "type": "epoch ms",
+        "default": "the clock",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Freezes the time"
+      },
+      {
+        "name": "folded",
+        "type": "boolean",
+        "default": "folded when settled",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Holds the list folded or open"
+      },
+      {
+        "name": "open",
+        "type": "string[]",
+        "default": "none open",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The ids of the steps whose output shows"
+      },
+      {
+        "name": "onFoldedChange",
+        "type": "(folded: boolean) => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Called when the person folds or opens the list"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: string[]) => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Called with the ids whose output shows"
+      },
+      {
+        "name": "onStop",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Shows Stop while it works"
+      },
+      {
+        "name": "words",
+        "type": "Partial<StepsWords>",
+        "default": "STEPS_WORDS",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "worked",
+        "default": "(time, count) => `Worked for ${time} · ${count} steps`"
+      },
+      {
+        "name": "working",
+        "default": "(count) => `Working · ${count} steps`"
+      },
+      {
+        "name": "count",
+        "default": "(count) => `${count} steps`"
+      },
+      {
+        "name": "states",
+        "default": "Running`, `Done`, `Failed`, `Refused"
+      },
+      {
+        "name": "output",
+        "default": "(label) => `Output: ${label}`"
+      },
+      {
+        "name": "stop",
+        "default": "Stop"
+      }
+    ],
+    "slots": [
+      "steps-time",
+      "steps-mark",
+      "steps-label",
+      "steps-state",
+      "steps-item",
+      "steps-toggle",
+      "steps-detail",
+      "steps-row",
+      "steps",
+      "steps-summary",
+      "steps-fold",
+      "steps-list"
+    ],
+    "attributes": [
+      "data-kind",
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Running",
+        "page": "#/c/steps/running"
+      },
+      {
+        "name": "Folded",
+        "page": "#/c/steps/folded"
+      },
+      {
+        "name": "Expanded",
+        "page": "#/c/steps/expanded"
+      },
+      {
+        "name": "FailedStep",
+        "page": "#/c/steps/failed-step"
+      },
+      {
+        "name": "RefusedStep",
+        "page": "#/c/steps/refused-step"
+      },
+      {
+        "name": "QuietRunning",
+        "page": "#/c/steps/quiet-running"
+      },
+      {
+        "name": "QuietDone",
+        "page": "#/c/steps/quiet-done"
+      }
+    ],
+    "page": "#/c/steps",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#steps"
+  },
+  {
+    "name": "Composer",
+    "group": "Conversation",
+    "summary": "The box a person writes in, with Send, Stop while the agent works, and a queue of follow-ups.",
+    "description": "The box a person writes in, with Send, Stop while the agent works, and a queue of follow-ups. Enter sends, Shift+Enter adds a line, Alt+Enter queues, and Ctrl or Cmd with Enter sends at once, even while the agent works. Send stays focusable while there is nothing to send, with its reason beside it. Pass your own editor in `editor`; then label it, and handle its keys, yourself.",
+    "import": "@kurvball/oriel",
+    "since": "0.2.0",
+    "example": "<Composer working={busy} queued={queue} onSend={send} onQueue={queue.add} onStop={stop} />",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "The text, when you hold it"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "default": "''",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The text it starts with"
+      },
+      {
+        "name": "onChange",
+        "type": "(value: string) => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Called as the text changes"
+      },
+      {
+        "name": "onSend",
+        "type": "(text: string) => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Called with the text to send"
+      },
+      {
+        "name": "onQueue",
+        "type": "(text: string) => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Called with a follow-up to queue while the agent works"
+      },
+      {
+        "name": "onStop",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Shows Stop while the agent works"
+      },
+      {
+        "name": "working",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Whether the agent works"
+      },
+      {
+        "name": "queued",
+        "type": "string[]",
+        "default": "[]",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The follow-ups waiting"
+      },
+      {
+        "name": "onUnqueue",
+        "type": "(index: number) => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Removes a follow-up"
+      },
+      {
+        "name": "attachments",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Drawn above the text, such as attachment chips"
+      },
+      {
+        "name": "unavailable",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Why sending is unavailable, in words"
+      },
+      {
+        "name": "editor",
+        "type": "ReactNode",
+        "default": "a text area",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Your own editor in place of the text area"
+      },
+      {
+        "name": "words",
+        "type": "Partial<ComposerWords>",
+        "default": "COMPOSER_WORDS",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Message"
+      },
+      {
+        "name": "placeholder",
+        "default": "Ask, or say what to do next"
+      },
+      {
+        "name": "send",
+        "default": "Send"
+      },
+      {
+        "name": "queue",
+        "default": "Queue"
+      },
+      {
+        "name": "stop",
+        "default": "Stop"
+      },
+      {
+        "name": "empty",
+        "default": "Write a message first."
+      },
+      {
+        "name": "keys",
+        "default": "Enter sends, Shift+Enter adds a line, Alt+Enter queues."
+      },
+      {
+        "name": "keysNoQueue",
+        "default": "Enter sends, Shift+Enter adds a line."
+      },
+      {
+        "name": "queued",
+        "default": "(count) => `${count} queued`"
+      },
+      {
+        "name": "unqueue",
+        "default": "(text) => `Remove “${text}” from the queue`"
+      }
+    ],
+    "slots": [
+      "composer",
+      "composer-queue",
+      "composer-queued",
+      "composer-queued-text",
+      "composer-attachments",
+      "composer-field",
+      "composer-label",
+      "composer-input",
+      "composer-bar",
+      "composer-keys"
+    ],
+    "attributes": [
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Empty",
+        "page": "#/c/composer/empty"
+      },
+      {
+        "name": "Draft",
+        "page": "#/c/composer/draft"
+      },
+      {
+        "name": "Working",
+        "page": "#/c/composer/working"
+      },
+      {
+        "name": "Queued",
+        "page": "#/c/composer/queued"
+      },
+      {
+        "name": "WithAttachments",
+        "page": "#/c/composer/with-attachments"
+      },
+      {
+        "name": "Unavailable",
+        "page": "#/c/composer/unavailable"
+      }
+    ],
+    "page": "#/c/composer",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#composer"
+  },
+  {
+    "name": "AttachmentChip",
+    "group": "Conversation",
+    "summary": "A file or image attached to a message: its kind, its name and size, its upload progress, and buttons to remove it or try the upload again.",
+    "description": "A file or image attached to a message: its kind, its name and size, its upload progress, and buttons to remove it or try the upload again. An image's thumbnail shows only when the host allows its address.",
+    "import": "@kurvball/oriel",
+    "since": "0.2.0",
+    "example": "<AttachmentChip name=\"coupons.csv\" size={2048} state=\"uploading\" progress={0.4} onRemove={remove} />",
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "0.2.0",
+        "does": "The file's name"
+      },
+      {
+        "name": "kind",
+        "type": "'file'`, `'image'` or `'text'",
+        "default": "'file'",
+        "required": false,
+        "since": "0.2.0",
+        "does": "What it is"
+      },
+      {
+        "name": "size",
+        "type": "bytes",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Its size"
+      },
+      {
+        "name": "state",
+        "type": "'ready'`, `'uploading'` or `'failed'",
+        "default": "'ready'",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Where its upload stands"
+      },
+      {
+        "name": "progress",
+        "type": "0 to 1",
+        "default": "0",
+        "required": false,
+        "since": "0.2.0",
+        "does": "How much has uploaded"
+      },
+      {
+        "name": "src",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "An image's address, for its thumbnail"
+      },
+      {
+        "name": "onRemove",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Shows a button that removes it"
+      },
+      {
+        "name": "onRetry",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Shows Try again when the upload failed"
+      },
+      {
+        "name": "words",
+        "type": "Partial<AttachmentChipWords>",
+        "default": "ATTACHMENT_CHIP_WORDS",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "kinds",
+        "default": "File`, `Image`, `Text"
+      },
+      {
+        "name": "uploading",
+        "default": "(percent) => `Uploading, ${percent}%`"
+      },
+      {
+        "name": "failed",
+        "default": "Upload failed"
+      },
+      {
+        "name": "retry",
+        "default": "Try again"
+      },
+      {
+        "name": "remove",
+        "default": "(name) => `Remove ${name}`"
+      }
+    ],
+    "slots": [
+      "attachment-chip",
+      "attachment-chip-thumb",
+      "attachment-chip-mark",
+      "attachment-chip-kind",
+      "attachment-chip-name",
+      "attachment-chip-size",
+      "attachment-chip-progress",
+      "attachment-chip-failed"
+    ],
+    "attributes": [
+      "data-kind",
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Ready",
+        "page": "#/c/attachment-chip/ready"
+      },
+      {
+        "name": "Uploading",
+        "page": "#/c/attachment-chip/uploading"
+      },
+      {
+        "name": "Failed",
+        "page": "#/c/attachment-chip/failed"
+      },
+      {
+        "name": "Image",
+        "page": "#/c/attachment-chip/image"
+      }
+    ],
+    "page": "#/c/attachment-chip",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#attachmentchip"
+  },
+  {
+    "name": "StateView",
+    "group": "Conversation",
+    "summary": "A whole area's state when it has nothing else to show: loading, empty, offline, blocked, generating, permission, failure or recovery, each with a title and a sentence.",
+    "description": "A whole area's state when it has nothing else to show: loading, empty, offline, blocked, generating, permission, failure or recovery, each with a title and a sentence. A busy state is a status, announced politely.",
+    "import": "@kurvball/oriel",
+    "since": "0.2.0",
+    "example": "<StateView kind=\"offline\" />",
+    "props": [
+      {
+        "name": "kind",
+        "type": "one of `STATE_KINDS`",
+        "default": null,
+        "required": true,
+        "since": "0.2.0",
+        "does": "Which state"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "default": "the kind's title",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Its title"
+      },
+      {
+        "name": "says",
+        "type": "string",
+        "default": "the kind's sentence",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Its sentence"
+      },
+      {
+        "name": "action",
+        "type": "{ label, onClick }",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "One button"
+      },
+      {
+        "name": "words",
+        "type": "Partial<StateViewWords>",
+        "default": "STATE_VIEW_WORDS",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The titles and sentences of every kind"
+      }
+    ],
+    "words": [
+      {
+        "name": "titles",
+        "default": "one title for each kind, such as `You're offline`"
+      },
+      {
+        "name": "says",
+        "default": "one sentence for each kind"
+      }
+    ],
+    "slots": [
+      "state-view",
+      "state-view-mark",
+      "state-view-title",
+      "state-view-says",
+      "state-view-status"
+    ],
+    "attributes": [
+      "data-kind"
+    ],
+    "states": [
+      {
+        "name": "Loading",
+        "page": "#/c/state-view/loading"
+      },
+      {
+        "name": "Empty",
+        "page": "#/c/state-view/empty"
+      },
+      {
+        "name": "Offline",
+        "page": "#/c/state-view/offline"
+      },
+      {
+        "name": "Blocked",
+        "page": "#/c/state-view/blocked"
+      },
+      {
+        "name": "Generating",
+        "page": "#/c/state-view/generating"
+      },
+      {
+        "name": "Permission",
+        "page": "#/c/state-view/permission"
+      },
+      {
+        "name": "Failure",
+        "page": "#/c/state-view/failure"
+      },
+      {
+        "name": "Recovery",
+        "page": "#/c/state-view/recovery"
+      }
+    ],
+    "page": "#/c/state-view",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#stateview"
+  },
+  {
+    "name": "Failure",
+    "group": "Conversation",
+    "summary": "Why something didn't finish, and whether trying again helps: a transient failure may pass, a deterministic one won't until something changes.",
+    "description": "Why something didn't finish, and whether trying again helps: a transient failure may pass, a deterministic one won't until something changes. It offers Try again only when trying again can help.",
+    "import": "@kurvball/oriel",
+    "since": "0.2.0",
+    "example": "<Failure kind=\"transient\" reason=\"The connection dropped.\" onRetry={retry} />",
+    "props": [
+      {
+        "name": "kind",
+        "type": "'transient'`, `'deterministic'`, `'stopped'` or `'limit'",
+        "default": null,
+        "required": true,
+        "since": "0.2.0",
+        "does": "What kind of failure"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "0.2.0",
+        "does": "What happened, in words"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "default": "the kind's title",
+        "required": false,
+        "since": "0.2.0",
+        "does": "Its title"
+      },
+      {
+        "name": "onRetry",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "Shows Try again, when trying again helps"
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "0.2.0",
+        "does": "More actions"
+      },
+      {
+        "name": "words",
+        "type": "Partial<FailureWords>",
+        "default": "FAILURE_WORDS",
+        "required": false,
+        "since": "0.2.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "titles",
+        "default": "one title for each kind"
+      },
+      {
+        "name": "retryHelps",
+        "default": "Trying again may work."
+      },
+      {
+        "name": "retryWontHelp",
+        "default": "Trying again won't help until something changes."
+      },
+      {
+        "name": "retry",
+        "default": "Try again"
+      }
+    ],
+    "slots": [
+      "failure",
+      "failure-mark",
+      "failure-title",
+      "failure-reason",
+      "failure-retry-note",
+      "failure-status",
+      "failure-actions"
+    ],
+    "attributes": [
+      "data-helps",
+      "data-kind"
+    ],
+    "states": [
+      {
+        "name": "Transient",
+        "page": "#/c/failure/transient"
+      },
+      {
+        "name": "Deterministic",
+        "page": "#/c/failure/deterministic"
+      },
+      {
+        "name": "StoppedByYou",
+        "page": "#/c/failure/stopped-by-you"
+      },
+      {
+        "name": "LimitReached",
+        "page": "#/c/failure/limit-reached"
+      }
+    ],
+    "page": "#/c/failure",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#failure"
+  },
+  {
+    "name": "Ask",
+    "group": "Decisions",
+    "summary": "An agent's ask as a card: who asks, what waiting costs, how long it has waited, what it says, a risk line, the exact command, and the answers as buttons, the agent's pick first.",
+    "description": "An agent's ask as a card: who asks, what waiting costs, how long it has waited, what it says, a risk line, the exact command, and the answers as buttons, the agent's pick first. \"Something else\" opens a field for an answer in words. An ask never takes focus on its own. Its article takes `ref` and `tabIndex=\"-1\"`, so an app can move focus to it when the person opens it, as the playground's Inbox does. \"Something else\" moves focus into its field.",
+    "import": "@kurvball/oriel",
+    "since": "0.3.0",
+    "example": "<Ask ask={ask} onAnswer={(answer) => send(ask.id, answer)} />",
+    "props": [
+      {
+        "name": "ask",
+        "type": "Ask",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "The ask, from the run model"
+      },
+      {
+        "name": "onAnswer",
+        "type": "(answer: AskAnswer) => void",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "Called with `{ choice }` or `{ text }`"
+      },
+      {
+        "name": "otherOpen",
+        "type": "boolean",
+        "default": "closed",
+        "required": false,
+        "since": "0.3.0",
+        "does": "Holds the field for an answer in words open, as stories do"
+      },
+      {
+        "name": "onOtherOpenChange",
+        "type": "(open: boolean) => void",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "Called when \"Something else\" opens or closes the field"
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLElement>",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "The article, to move focus to"
+      },
+      {
+        "name": "now",
+        "type": "epoch ms",
+        "default": "the clock",
+        "required": false,
+        "since": "0.3.0",
+        "does": "Freezes the time"
+      },
+      {
+        "name": "words",
+        "type": "Partial<AskWords>",
+        "default": "ASK_WORDS",
+        "required": false,
+        "since": "0.3.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "risk",
+        "default": "Risk"
+      },
+      {
+        "name": "command",
+        "default": "The exact command"
+      },
+      {
+        "name": "other",
+        "default": "Something else"
+      },
+      {
+        "name": "otherLabel",
+        "default": "Your answer, in your words"
+      },
+      {
+        "name": "send",
+        "default": "Send"
+      },
+      {
+        "name": "empty",
+        "default": "Write your answer first."
+      },
+      {
+        "name": "waited",
+        "default": "(time) => `waiting ${time}`"
+      },
+      {
+        "name": "answered",
+        "default": "(answer, by) => `${by} answered: ${answer}`"
+      },
+      {
+        "name": "withdrawn",
+        "default": "This was withdrawn: nothing waits on it now."
+      }
+    ],
+    "slots": [
+      "ask",
+      "ask-header",
+      "ask-from",
+      "ask-says",
+      "ask-risk",
+      "ask-risk-word",
+      "ask-command",
+      "ask-choices",
+      "ask-field",
+      "ask-field-label",
+      "ask-field-input",
+      "ask-outcome"
+    ],
+    "attributes": [
+      "data-intent",
+      "data-state",
+      "data-waiting"
+    ],
+    "states": [
+      {
+        "name": "Approval",
+        "page": "#/c/ask/approval"
+      },
+      {
+        "name": "Choices",
+        "page": "#/c/ask/choices"
+      },
+      {
+        "name": "WithCommand",
+        "page": "#/c/ask/with-command"
+      },
+      {
+        "name": "WithRisk",
+        "page": "#/c/ask/with-risk"
+      },
+      {
+        "name": "GoingAhead",
+        "page": "#/c/ask/going-ahead"
+      },
+      {
+        "name": "SomethingElse",
+        "page": "#/c/ask/something-else"
+      },
+      {
+        "name": "Answered",
+        "page": "#/c/ask/answered"
+      },
+      {
+        "name": "Withdrawn",
+        "page": "#/c/ask/withdrawn"
+      }
+    ],
+    "page": "#/c/ask",
+    "docs": "https://oriel.kurvball.ca/reference/components/decisions/#ask"
+  },
+  {
+    "name": "AskRow",
+    "group": "Decisions",
+    "summary": "An ask in one line: what waiting costs, who asks, which run, its first sentence, how long it has waited, and the pick as a button.",
+    "description": "An ask in one line: what waiting costs, who asks, which run, its first sentence, how long it has waited, and the pick as a button. An ask with a risk or a command shows no pick in its row: the person opens it and reads them first. The sentence opens the whole ask, as a native button, never the host's `Button`, since it reads as a line of text.",
+    "import": "@kurvball/oriel",
+    "since": "0.3.0",
+    "example": "<AskRow ask={ask} run={run.title} onOpen={open} onAnswer={answer} />",
+    "props": [
+      {
+        "name": "ask",
+        "type": "Ask",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "The ask"
+      },
+      {
+        "name": "run",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "The run's title"
+      },
+      {
+        "name": "now",
+        "type": "epoch ms",
+        "default": "the clock",
+        "required": false,
+        "since": "0.3.0",
+        "does": "Freezes the time"
+      },
+      {
+        "name": "onOpen",
+        "type": "(id: string) => void",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "Makes the sentence a button that opens the ask"
+      },
+      {
+        "name": "onAnswer",
+        "type": "(answer: AskAnswer) => void",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "Shows the pick as a button"
+      },
+      {
+        "name": "words",
+        "type": "Partial<AskRowWords>",
+        "default": "ASK_ROW_WORDS",
+        "required": false,
+        "since": "0.3.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "open",
+        "default": "(from) => `Open ${from}'s ask`"
+      },
+      {
+        "name": "answered",
+        "default": "(answer) => `Answered: ${answer}`"
+      },
+      {
+        "name": "withdrawn",
+        "default": "Withdrawn"
+      }
+    ],
+    "slots": [
+      "ask-row",
+      "ask-row-from",
+      "ask-row-run",
+      "ask-row-says",
+      "ask-row-answer"
+    ],
+    "attributes": [
+      "data-intent",
+      "data-state",
+      "data-waiting"
+    ],
+    "states": [
+      {
+        "name": "Blocked",
+        "page": "#/c/ask-row/blocked"
+      },
+      {
+        "name": "GoingAhead",
+        "page": "#/c/ask-row/going-ahead"
+      },
+      {
+        "name": "YourCall",
+        "page": "#/c/ask-row/your-call"
+      },
+      {
+        "name": "Answered",
+        "page": "#/c/ask-row/answered"
+      },
+      {
+        "name": "Withdrawn",
+        "page": "#/c/ask-row/withdrawn"
+      }
+    ],
+    "page": "#/c/ask-row",
+    "docs": "https://oriel.kurvball.ca/reference/components/decisions/#askrow"
+  },
+  {
+    "name": "AskList",
+    "group": "Decisions",
+    "summary": "Open asks gathered across runs, grouped by what waiting costs: blocked on you, going ahead, and your call, oldest first in each, with a count of each above.",
+    "description": "Open asks gathered across runs, grouped by what waiting costs: blocked on you, going ahead, and your call, oldest first in each, with a count of each above. Each group says what its waiting costs. The count is a polite status, so a new ask is announced; answering from a row moves focus to the list, not to the page.",
+    "import": "@kurvball/oriel",
+    "since": "0.3.0",
+    "example": "<AskList asks={model.asks} runs={model.runs} onOpen={open} onAnswer={answer} />",
+    "props": [
+      {
+        "name": "asks",
+        "type": "Ask[]",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "Every ask; only open ones show"
+      },
+      {
+        "name": "runs",
+        "type": "Run[]",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "The runs, for each row's run title"
+      },
+      {
+        "name": "now",
+        "type": "epoch ms",
+        "default": "the clock",
+        "required": false,
+        "since": "0.3.0",
+        "does": "Freezes the time"
+      },
+      {
+        "name": "onOpen",
+        "type": "(id: string) => void",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "Opens an ask from its row"
+      },
+      {
+        "name": "onAnswer",
+        "type": "(id: string, answer: AskAnswer) => void",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "Answers an ask from its row"
+      },
+      {
+        "name": "level",
+        "type": "2` to `6",
+        "default": "3",
+        "required": false,
+        "since": "0.3.0",
+        "does": "The level of each group's heading"
+      },
+      {
+        "name": "words",
+        "type": "Partial<AskListWords>",
+        "default": "ASK_LIST_WORDS",
+        "required": false,
+        "since": "0.3.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Asks"
+      },
+      {
+        "name": "groups",
+        "default": "Blocked on you`, `Going ahead`, `Your call"
+      },
+      {
+        "name": "explains",
+        "default": "one sentence per group, such as `Work stops until you answer.`"
+      },
+      {
+        "name": "count",
+        "default": "(counts) => `2 blocked · 1 going ahead`"
+      },
+      {
+        "name": "empty",
+        "default": "Nothing waits on you."
+      }
+    ],
+    "slots": [
+      "ask-list-group",
+      "ask-list-heading",
+      "ask-list-count",
+      "ask-list-explains",
+      "ask-list-items",
+      "ask-list",
+      "ask-list-summary"
+    ],
+    "attributes": [
+      "data-empty",
+      "data-waiting"
+    ],
+    "states": [
+      {
+        "name": "Grouped",
+        "page": "#/c/ask-list/grouped"
+      },
+      {
+        "name": "OneGroup",
+        "page": "#/c/ask-list/one-group"
+      },
+      {
+        "name": "Empty",
+        "page": "#/c/ask-list/empty"
+      }
+    ],
+    "page": "#/c/ask-list",
+    "docs": "https://oriel.kurvball.ca/reference/components/decisions/#asklist"
+  },
+  {
+    "name": "Decided",
+    "group": "Decisions",
+    "summary": "An answered or withdrawn ask, in one line: approved, declined or answered (from the choice's intent), what was asked, the answer, who gave it, and Change while it can be undone.",
+    "description": "An answered or withdrawn ask, in one line: approved, declined or answered (from the choice's intent), what was asked, the answer, who gave it, and Change while it can be undone. Change is described by what was asked. An ask still open says it isn't decided yet.",
+    "import": "@kurvball/oriel",
+    "since": "0.3.0",
+    "example": "<Decided ask={ask} onChange={reopen} />",
+    "props": [
+      {
+        "name": "ask",
+        "type": "Ask",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "The ask, answered or withdrawn"
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "Shows Change on an answered ask"
+      },
+      {
+        "name": "words",
+        "type": "Partial<DecidedWords>",
+        "default": "DECIDED_WORDS",
+        "required": false,
+        "since": "0.3.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "approved",
+        "default": "Approved"
+      },
+      {
+        "name": "declined",
+        "default": "Declined"
+      },
+      {
+        "name": "answered",
+        "default": "Answered"
+      },
+      {
+        "name": "withdrawn",
+        "default": "Withdrawn"
+      },
+      {
+        "name": "open",
+        "default": "Not decided yet"
+      },
+      {
+        "name": "by",
+        "default": "(who) => `by ${who}`"
+      },
+      {
+        "name": "change",
+        "default": "Change"
+      }
+    ],
+    "slots": [
+      "decided",
+      "decided-mark",
+      "decided-outcome",
+      "decided-says",
+      "decided-answer",
+      "decided-by"
+    ],
+    "attributes": [
+      "data-outcome"
+    ],
+    "states": [
+      {
+        "name": "Approved",
+        "page": "#/c/decided/approved"
+      },
+      {
+        "name": "Declined",
+        "page": "#/c/decided/declined"
+      },
+      {
+        "name": "AnsweredInWords",
+        "page": "#/c/decided/answered-in-words"
+      },
+      {
+        "name": "Withdrawn",
+        "page": "#/c/decided/withdrawn"
+      },
+      {
+        "name": "NotDecidedYet",
+        "page": "#/c/decided/not-decided-yet"
+      }
+    ],
+    "page": "#/c/decided",
+    "docs": "https://oriel.kurvball.ca/reference/components/decisions/#decided"
+  },
+  {
+    "name": "SelectionAsk",
+    "group": "Decisions",
+    "summary": "Wraps text so a person can select words in it and ask about them: a popover anchored to the selection quotes it and takes a question.",
+    "description": "Wraps text so a person can select words in it and ask about them: a popover anchored to the selection quotes it and takes a question. Import it from `@kurvball/oriel/selection-ask`: it needs `@base-ui/react` installed beside Oriel, and the main entry never loads it. It opens once the person lets go of the pointer, or as a keyboard selection changes, and follows the words as the page scrolls. It holds the selection while the person types in it. Its popover renders right after the text, so Tab reaches it, or into the host's `portal`, and a polite status says it opened. A wrapper with `overflow: hidden` or a transform clips it there: give the host a `portal` outside it.",
+    "import": "@kurvball/oriel/selection-ask",
+    "since": "0.3.0",
+    "example": "import { SelectionAsk } from '@kurvball/oriel/selection-ask';\n\n<SelectionAsk onAsk={(text, question) => ask(text, question)}>\n  <Markdown text={reply} />\n</SelectionAsk>;",
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "The text a person selects in"
+      },
+      {
+        "name": "selection",
+        "type": "{ text, rect }` or `null",
+        "default": "the person's selection",
+        "required": false,
+        "since": "0.3.0",
+        "does": "Holds a selection, as stories do"
+      },
+      {
+        "name": "onAsk",
+        "type": "(text: string, question: string) => void",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "Called with the selected words and the question"
+      },
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "Called when it closes: Escape, a click outside, or a question sent"
+      },
+      {
+        "name": "words",
+        "type": "Partial<SelectionAskWords>",
+        "default": "SELECTION_ASK_WORDS",
+        "required": false,
+        "since": "0.3.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "ask",
+        "default": "Ask about this"
+      },
+      {
+        "name": "label",
+        "default": "Your question about the selected words"
+      },
+      {
+        "name": "placeholder",
+        "default": "What do you want to know?"
+      },
+      {
+        "name": "send",
+        "default": "Ask"
+      },
+      {
+        "name": "empty",
+        "default": "Write your question first."
+      },
+      {
+        "name": "opened",
+        "default": "You can ask about the selected words: the question field follows the text."
+      },
+      {
+        "name": "quote",
+        "default": "`` (text) => `“${text}”` ``, cut at 120 characters"
+      }
+    ],
+    "slots": [
+      "selection-ask",
+      "selection-ask-status",
+      "selection-ask-popup",
+      "selection-ask-title",
+      "selection-ask-quote",
+      "selection-ask-form",
+      "selection-ask-label",
+      "selection-ask-input"
+    ],
+    "attributes": [],
+    "states": [
+      {
+        "name": "Closed",
+        "page": "#/c/selection-ask/closed"
+      },
+      {
+        "name": "Selecting",
+        "page": "#/c/selection-ask/selecting"
+      },
+      {
+        "name": "Open",
+        "page": "#/c/selection-ask/open"
+      }
+    ],
+    "page": "#/c/selection-ask",
+    "docs": "https://oriel.kurvball.ca/reference/components/decisions/#selectionask"
+  },
+  {
+    "name": "ProseDiff",
+    "group": "Documents",
+    "summary": "What changed between two versions of a text, word by word, in `ins` and `del`.",
+    "description": "What changed between two versions of a text, word by word, in `ins` and `del`. Paragraphs are paired by what they share first, so an added paragraph doesn't shift the rest. Each change carries a word for screen readers, which don't all announce `ins` and `del`.",
+    "import": "@kurvball/oriel",
+    "since": "0.3.0",
+    "example": "<ProseDiff before={section.before} after={text} />",
+    "props": [
+      {
+        "name": "before",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "The text before"
+      },
+      {
+        "name": "after",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "The text after"
+      },
+      {
+        "name": "words",
+        "type": "Partial<ProseDiffWords>",
+        "default": "PROSE_DIFF_WORDS",
+        "required": false,
+        "since": "0.3.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "What changed"
+      },
+      {
+        "name": "inserted",
+        "default": "Added:"
+      },
+      {
+        "name": "deleted",
+        "default": "Removed:"
+      },
+      {
+        "name": "unchanged",
+        "default": "Nothing changed."
+      }
+    ],
+    "slots": [
+      "prose-diff-inserted",
+      "prose-diff-word",
+      "prose-diff-deleted",
+      "prose-diff",
+      "prose-diff-unchanged",
+      "prose-diff-paragraph"
+    ],
+    "attributes": [
+      "data-changed"
+    ],
+    "states": [
+      {
+        "name": "Inserted",
+        "page": "#/c/prose-diff/inserted"
+      },
+      {
+        "name": "Deleted",
+        "page": "#/c/prose-diff/deleted"
+      },
+      {
+        "name": "Replaced",
+        "page": "#/c/prose-diff/replaced"
+      },
+      {
+        "name": "Unchanged",
+        "page": "#/c/prose-diff/unchanged"
+      },
+      {
+        "name": "Paragraphs",
+        "page": "#/c/prose-diff/paragraphs"
+      }
+    ],
+    "page": "#/c/prose-diff",
+    "docs": "https://oriel.kurvball.ca/reference/components/documents/#prosediff"
+  },
+  {
+    "name": "Document",
+    "group": "Documents",
+    "summary": "A document an agent writes: its kind and state, its title, a Copy button that copies it as Markdown (every block, through `markdownFromDoc`), your own actions, and its sections.",
+    "description": "A document an agent writes: its kind and state, its title, a Copy button that copies it as Markdown (every block, through `markdownFromDoc`), your own actions, and its sections. It is an article named by its title, busy while it is written, and it says Copied in a polite status.",
+    "import": "@kurvball/oriel",
+    "since": "1.0.0",
+    "example": "<Document doc={doc} actions={<Button onClick={ask}>Ask</Button>} />",
+    "props": [
+      {
+        "name": "doc",
+        "type": "Doc",
+        "default": null,
+        "required": true,
+        "since": "1.0.0",
+        "does": "The document, from the run model"
+      },
+      {
+        "name": "level",
+        "type": "1` or `2",
+        "default": "2",
+        "required": false,
+        "since": "1.0.0",
+        "does": "Its title's heading level; sections go one level down"
+      },
+      {
+        "name": "markdown",
+        "type": "'safe'` or `'full'",
+        "default": "'full'",
+        "required": false,
+        "since": "1.0.0",
+        "does": "The Markdown profile of its text"
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "More actions beside Copy"
+      },
+      {
+        "name": "onOpenRun",
+        "type": "(run: string) => void",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "Opens the run a quote came from, in any section"
+      },
+      {
+        "name": "words",
+        "type": "Partial<DocumentWords>",
+        "default": "DOCUMENT_WORDS",
+        "required": false,
+        "since": "1.0.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "states",
+        "default": "Draft`, `Writing`, `Ready"
+      },
+      {
+        "name": "empty",
+        "default": "Nothing written yet."
+      },
+      {
+        "name": "copy",
+        "default": "Copy"
+      },
+      {
+        "name": "copied",
+        "default": "Copied"
+      }
+    ],
+    "slots": [
+      "document",
+      "document-header",
+      "document-kind",
+      "document-kind-word",
+      "document-state",
+      "document-title",
+      "document-actions",
+      "document-status",
+      "document-empty"
+    ],
+    "attributes": [
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Draft",
+        "page": "#/c/document/draft"
+      },
+      {
+        "name": "Ready",
+        "page": "#/c/document/ready"
+      },
+      {
+        "name": "Writing",
+        "page": "#/c/document/writing"
+      },
+      {
+        "name": "Empty",
+        "page": "#/c/document/empty"
+      }
+    ],
+    "page": "#/c/document",
+    "docs": "https://oriel.kurvball.ca/reference/components/documents/#document"
+  },
+  {
+    "name": "DocSection",
+    "group": "Documents",
+    "summary": "One section of a document: its heading, whether it is being written or changed, and its blocks (text, a callout, a quote, a figure, files, code).",
+    "description": "One section of a document: its heading, whether it is being written or changed, and its blocks (text, a callout, a quote, a figure, files, code). A changed section shows what changed, word by word, on request: a native disclosure button, never the host's `Button`.",
+    "import": "@kurvball/oriel",
+    "since": "1.0.0",
+    "example": "<DocSection section={section} />",
+    "props": [
+      {
+        "name": "section",
+        "type": "Section",
+        "default": null,
+        "required": true,
+        "since": "1.0.0",
+        "does": "The section"
+      },
+      {
+        "name": "level",
+        "type": "2`, `3` or `4",
+        "default": "3",
+        "required": false,
+        "since": "1.0.0",
+        "does": "Its heading level"
+      },
+      {
+        "name": "markdown",
+        "type": "'safe'` or `'full'",
+        "default": "'full'",
+        "required": false,
+        "since": "1.0.0",
+        "does": "The Markdown profile of its text"
+      },
+      {
+        "name": "showChange",
+        "type": "boolean",
+        "default": "hidden",
+        "required": false,
+        "since": "1.0.0",
+        "does": "Holds what changed open, as stories do"
+      },
+      {
+        "name": "onShowChangeChange",
+        "type": "(shown: boolean) => void",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "Called when Show what changed opens or closes"
+      },
+      {
+        "name": "onOpenRun",
+        "type": "(run: string) => void",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "Opens the run a quote came from"
+      },
+      {
+        "name": "words",
+        "type": "Partial<DocSectionWords>",
+        "default": "DOC_SECTION_WORDS",
+        "required": false,
+        "since": "1.0.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "writing",
+        "default": "Writing…"
+      },
+      {
+        "name": "changed",
+        "default": "Changed"
+      },
+      {
+        "name": "showChange",
+        "default": "Show what changed"
+      }
+    ],
+    "slots": [
+      "doc-section",
+      "doc-section-heading",
+      "doc-section-state",
+      "doc-section-show-change",
+      "doc-section-change"
+    ],
+    "attributes": [
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Ready",
+        "page": "#/c/doc-section/ready"
+      },
+      {
+        "name": "Writing",
+        "page": "#/c/doc-section/writing"
+      },
+      {
+        "name": "Changed",
+        "page": "#/c/doc-section/changed"
+      },
+      {
+        "name": "ChangeShown",
+        "page": "#/c/doc-section/change-shown"
+      }
+    ],
+    "page": "#/c/doc-section",
+    "docs": "https://oriel.kurvball.ca/reference/components/documents/#docsection"
+  },
+  {
+    "name": "Callout",
+    "group": "Documents",
+    "summary": "A note that a reader must not miss, with its tone in a word: note, tip, important, warning or caution.",
+    "description": "A note that a reader must not miss, with its tone in a word: note, tip, important, warning or caution.",
+    "import": "@kurvball/oriel",
+    "since": "1.0.0",
+    "example": "<Callout tone=\"warning\">Saved baskets keep their old totals.</Callout>",
+    "props": [
+      {
+        "name": "tone",
+        "type": "'note'`, `'tip'`, `'important'`, `'warning'` or `'caution'",
+        "default": "'note'",
+        "required": false,
+        "since": "1.0.0",
+        "does": "Its tone"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "default": "the tone's word",
+        "required": false,
+        "since": "1.0.0",
+        "does": "Its title"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "default": null,
+        "required": true,
+        "since": "1.0.0",
+        "does": "What it says"
+      },
+      {
+        "name": "words",
+        "type": "Partial<CalloutWords>",
+        "default": "CALLOUT_WORDS",
+        "required": false,
+        "since": "1.0.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "tones",
+        "default": "Note`, `Tip`, `Important`, `Warning`, `Caution"
+      }
+    ],
+    "slots": [
+      "callout",
+      "callout-title",
+      "callout-body"
+    ],
+    "attributes": [
+      "data-tone"
+    ],
+    "states": [
+      {
+        "name": "Note",
+        "page": "#/c/callout/note"
+      },
+      {
+        "name": "Tip",
+        "page": "#/c/callout/tip"
+      },
+      {
+        "name": "Important",
+        "page": "#/c/callout/important"
+      },
+      {
+        "name": "Warning",
+        "page": "#/c/callout/warning"
+      },
+      {
+        "name": "Caution",
+        "page": "#/c/callout/caution"
+      }
+    ],
+    "page": "#/c/callout",
+    "docs": "https://oriel.kurvball.ca/reference/components/documents/#callout"
+  },
+  {
+    "name": "Quote",
+    "group": "Documents",
+    "summary": "Words quoted from a source, with the run they came from as a native button when you give `onOpenRun`.",
+    "description": "Words quoted from a source, with the run they came from as a native button when you give `onOpenRun`.",
+    "import": "@kurvball/oriel",
+    "since": "1.0.0",
+    "example": "<Quote source=\"Read the invoice checkout\" run=\"invoice\" onOpenRun={open}>\n  Never retries.\n</Quote>",
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "default": null,
+        "required": true,
+        "since": "1.0.0",
+        "does": "The quoted words"
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "Where they came from"
+      },
+      {
+        "name": "run",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "The run they came from"
+      },
+      {
+        "name": "onOpenRun",
+        "type": "(run: string) => void",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "Makes the source a button that opens the run"
+      },
+      {
+        "name": "words",
+        "type": "Partial<QuoteWords>",
+        "default": "QUOTE_WORDS",
+        "required": false,
+        "since": "1.0.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "from",
+        "default": "(source) => `— ${source}`"
+      }
+    ],
+    "slots": [
+      "quote",
+      "quote-text",
+      "quote-source",
+      "quote-run"
+    ],
+    "attributes": [],
+    "states": [
+      {
+        "name": "Plain",
+        "page": "#/c/quote/plain"
+      },
+      {
+        "name": "WithSource",
+        "page": "#/c/quote/with-source"
+      },
+      {
+        "name": "FromRun",
+        "page": "#/c/quote/from-run"
+      }
+    ],
+    "page": "#/c/quote",
+    "docs": "https://oriel.kurvball.ca/reference/components/documents/#quote"
+  },
+  {
+    "name": "Figure",
+    "group": "Documents",
+    "summary": "An image or a drawing with its caption.",
+    "description": "An image or a drawing with its caption. An image loads only when the host allows its address; otherwise its alt text shows in words.",
+    "import": "@kurvball/oriel",
+    "since": "1.0.0",
+    "example": "<Figure src=\"/figures/totals.svg\" alt=\"Basket totals\" caption=\"The three baskets the tests use.\" />",
+    "props": [
+      {
+        "name": "alt",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "1.0.0",
+        "does": "What it shows, in words"
+      },
+      {
+        "name": "src",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "An image's address"
+      },
+      {
+        "name": "caption",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "Its caption"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "Your own drawing in place of an image"
+      },
+      {
+        "name": "words",
+        "type": "Partial<FigureWords>",
+        "default": "FIGURE_WORDS",
+        "required": false,
+        "since": "1.0.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "blocked",
+        "default": "(alt) => `Not loaded: ${alt}`"
+      }
+    ],
+    "slots": [
+      "figure-image",
+      "figure",
+      "figure-blocked",
+      "figure-caption"
+    ],
+    "attributes": [
+      "data-blocked"
+    ],
+    "states": [
+      {
+        "name": "Image",
+        "page": "#/c/figure/image"
+      },
+      {
+        "name": "Blocked",
+        "page": "#/c/figure/blocked"
+      },
+      {
+        "name": "Diagram",
+        "page": "#/c/figure/diagram"
+      }
+    ],
+    "page": "#/c/figure",
+    "docs": "https://oriel.kurvball.ca/reference/components/documents/#figure"
+  },
+  {
+    "name": "FileList",
+    "group": "Documents",
+    "summary": "Files an agent read or changed, each with its change in a word, its folder and its name.",
+    "description": "Files an agent read or changed, each with its change in a word, its folder and its name. A file opens through the host's `openFile`, except one that was removed, from a native button that holds the whole row, never the host's `Button`.",
+    "import": "@kurvball/oriel",
+    "since": "1.0.0",
+    "example": "<FileList files={block.files} />",
+    "props": [
+      {
+        "name": "files",
+        "type": "FileEntry[]",
+        "default": null,
+        "required": true,
+        "since": "1.0.0",
+        "does": "The files, each `{ path, change }`"
+      },
+      {
+        "name": "words",
+        "type": "Partial<FileListWords>",
+        "default": "FILE_LIST_WORDS",
+        "required": false,
+        "since": "1.0.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Files"
+      },
+      {
+        "name": "changes",
+        "default": "Added`, `Changed`, `Removed`, `Read"
+      },
+      {
+        "name": "empty",
+        "default": "No files."
+      },
+      {
+        "name": "open",
+        "default": "`` (path, change) => `Open ${path}, ${change}` ``, the change in lowercase"
+      }
+    ],
+    "slots": [
+      "file-list-empty",
+      "file-list",
+      "file-list-change",
+      "file-list-folder",
+      "file-list-name",
+      "file-list-item",
+      "file-list-open"
+    ],
+    "attributes": [
+      "data-change"
+    ],
+    "states": [
+      {
+        "name": "Changed",
+        "page": "#/c/file-list/changed"
+      },
+      {
+        "name": "Empty",
+        "page": "#/c/file-list/empty"
+      },
+      {
+        "name": "Long",
+        "page": "#/c/file-list/long"
+      }
+    ],
+    "page": "#/c/file-list",
+    "docs": "https://oriel.kurvball.ca/reference/components/documents/#filelist"
+  },
+  {
+    "name": "RunRoster",
+    "group": "Runs",
+    "summary": "Who is working: each run as a row, nested under the run that started it, with what waiting on it costs and, while it works, what it is doing now.",
+    "description": "Who is working: each run as a row, nested under the run that started it, with what waiting on it costs and, while it works, what it is doing now.",
+    "import": "@kurvball/oriel",
+    "since": "1.0.0",
+    "example": "<RunRoster runs={model.runs} waiting={{ review: 'blocked' }} onSelect={open} />",
+    "props": [
+      {
+        "name": "runs",
+        "type": "Run[]",
+        "default": null,
+        "required": true,
+        "since": "1.0.0",
+        "does": "The runs"
+      },
+      {
+        "name": "waiting",
+        "type": "Record<string, AskWaiting>",
+        "default": "{}",
+        "required": false,
+        "since": "1.0.0",
+        "does": "What waiting costs, by run"
+      },
+      {
+        "name": "selected",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "The current run"
+      },
+      {
+        "name": "now",
+        "type": "epoch ms",
+        "default": "the clock",
+        "required": false,
+        "since": "1.0.0",
+        "does": "Freezes the time"
+      },
+      {
+        "name": "onSelect",
+        "type": "(id: string) => void",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "Makes each row a button"
+      },
+      {
+        "name": "words",
+        "type": "Partial<RunRosterWords>",
+        "default": "RUN_ROSTER_WORDS",
+        "required": false,
+        "since": "1.0.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Who is working"
+      },
+      {
+        "name": "empty",
+        "default": "No one is working yet."
+      }
+    ],
+    "slots": [
+      "run-roster-empty",
+      "run-roster-item",
+      "run-roster-activity",
+      "run-roster-group",
+      "run-roster"
+    ],
+    "attributes": [
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Working",
+        "page": "#/c/run-roster/working"
+      },
+      {
+        "name": "AllDone",
+        "page": "#/c/run-roster/all-done"
+      },
+      {
+        "name": "OneFailed",
+        "page": "#/c/run-roster/one-failed"
+      },
+      {
+        "name": "Empty",
+        "page": "#/c/run-roster/empty"
+      }
+    ],
+    "page": "#/c/run-roster",
+    "docs": "https://oriel.kurvball.ca/reference/components/runs/#runroster"
+  },
+  {
+    "name": "RunTree",
+    "group": "Runs",
+    "summary": "Who forked what, and how each result came back, drawn by topology, never by time.",
+    "description": "Who forked what, and how each result came back, drawn by topology, never by time. Runs forked together take lanes side by side, and a lane is reused once its group is done; forks are ordered by the parent's steps. Each join says its quorum, and runs forked together that all must finish join at one point. It is a keyboard tree (arrows, Home, End, Enter) of one item per run, each with its level, so a screen reader names it by its own row; the lanes follow each row's height, so a long title wraps. Below 480 pixels wide, or with `layout=\"list\"`, the same tree drops its lanes and indents by level.",
+    "import": "@kurvball/oriel",
+    "since": "1.0.0",
+    "example": "<RunTree runs={model.runs} turns={model.turns} selected={open} onSelect={setOpen} />",
+    "props": [
+      {
+        "name": "runs",
+        "type": "Run[]",
+        "default": null,
+        "required": true,
+        "since": "1.0.0",
+        "does": "The runs"
+      },
+      {
+        "name": "turns",
+        "type": "Turn[]",
+        "default": "[]",
+        "required": false,
+        "since": "1.0.0",
+        "does": "The turns, whose steps order the forks"
+      },
+      {
+        "name": "layout",
+        "type": "'tree'` or `'list'",
+        "default": "by width",
+        "required": false,
+        "since": "1.0.0",
+        "does": "With lanes, or indented by level"
+      },
+      {
+        "name": "selected",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "The current run"
+      },
+      {
+        "name": "onSelect",
+        "type": "(id: string) => void",
+        "default": null,
+        "required": false,
+        "since": "1.0.0",
+        "does": "Called on Enter, Space or a click"
+      },
+      {
+        "name": "words",
+        "type": "Partial<RunTreeWords>",
+        "default": "RUN_TREE_WORDS",
+        "required": false,
+        "since": "1.0.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Runs"
+      },
+      {
+        "name": "joins",
+        "default": "one line per quorum, such as `joins when every run beside it is done`"
+      }
+    ],
+    "slots": [
+      "run-tree-spine",
+      "run-tree-fork",
+      "run-tree-join",
+      "run-tree-dot",
+      "run-tree-lanes",
+      "run-tree-row",
+      "run-tree-item",
+      "run-tree-title",
+      "run-tree-joins",
+      "run-tree",
+      "run-tree-list"
+    ],
+    "attributes": [
+      "data-depth",
+      "data-layout",
+      "data-quorum",
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "OneFork",
+        "page": "#/c/run-tree/one-fork"
+      },
+      {
+        "name": "JoinAll",
+        "page": "#/c/run-tree/join-all"
+      },
+      {
+        "name": "JoinEach",
+        "page": "#/c/run-tree/join-each"
+      },
+      {
+        "name": "JoinNone",
+        "page": "#/c/run-tree/join-none"
+      },
+      {
+        "name": "NestedFork",
+        "page": "#/c/run-tree/nested-fork"
+      },
+      {
+        "name": "WaitingBranch",
+        "page": "#/c/run-tree/waiting-branch"
+      },
+      {
+        "name": "FailedBranch",
+        "page": "#/c/run-tree/failed-branch"
+      },
+      {
+        "name": "Narrow",
+        "page": "#/c/run-tree/narrow"
+      }
+    ],
+    "page": "#/c/run-tree",
+    "docs": "https://oriel.kurvball.ca/reference/components/runs/#runtree"
+  },
+  {
+    "name": "StatusWord",
+    "group": "Status",
+    "summary": "One state as a mark and a word, never colour alone: a run's state, or what waiting on an ask costs.",
+    "description": "One state as a mark and a word, never colour alone: a run's state, or what waiting on an ask costs.",
+    "import": "@kurvball/oriel",
+    "since": "0.3.0",
+    "example": "<StatusWord status=\"blocked\" />",
+    "props": [
+      {
+        "name": "status",
+        "type": "a run state, or `blocked`, `going-ahead`, `your-call`",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "Which state"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "the status's word",
+        "required": false,
+        "since": "0.3.0",
+        "does": "Its own word"
+      },
+      {
+        "name": "words",
+        "type": "Partial<StatusWordWords>",
+        "default": "STATUS_WORD_WORDS",
+        "required": false,
+        "since": "0.3.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "statuses",
+        "default": "Working`, `Waiting on you`, `Done`, `Failed`, `Stopped`, `Blocked`, `Going ahead`, `Your call"
+      }
+    ],
+    "slots": [
+      "status-word",
+      "status-word-mark",
+      "status-word-label"
+    ],
+    "attributes": [
+      "data-status"
+    ],
+    "states": [
+      {
+        "name": "Working",
+        "page": "#/c/status-word/working"
+      },
+      {
+        "name": "Waiting",
+        "page": "#/c/status-word/waiting"
+      },
+      {
+        "name": "Done",
+        "page": "#/c/status-word/done"
+      },
+      {
+        "name": "Failed",
+        "page": "#/c/status-word/failed"
+      },
+      {
+        "name": "Stopped",
+        "page": "#/c/status-word/stopped"
+      }
+    ],
+    "page": "#/c/status-word",
+    "docs": "https://oriel.kurvball.ca/reference/components/status/#statusword"
+  },
+  {
+    "name": "Elapsed",
+    "group": "Status",
+    "summary": "How long something has taken, as a `time` element with a machine-readable duration, ticking while it runs.",
+    "description": "How long something has taken, as a `time` element with a machine-readable duration, ticking while it runs.",
+    "import": "@kurvball/oriel",
+    "since": "0.3.0",
+    "example": "<Elapsed from={run.started} to={run.ended} />",
+    "props": [
+      {
+        "name": "from",
+        "type": "ISO time or epoch ms",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "When it started"
+      },
+      {
+        "name": "to",
+        "type": "ISO time or epoch ms",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "When it ended; without it, it ticks"
+      },
+      {
+        "name": "now",
+        "type": "epoch ms",
+        "default": "the clock",
+        "required": false,
+        "since": "0.3.0",
+        "does": "Freezes the time"
+      },
+      {
+        "name": "words",
+        "type": "Partial<ElapsedWords>",
+        "default": "ELAPSED_WORDS",
+        "required": false,
+        "since": "0.3.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "running",
+        "default": "(time) => time"
+      },
+      {
+        "name": "finished",
+        "default": "(time) => time"
+      }
+    ],
+    "slots": [
+      "elapsed"
+    ],
+    "attributes": [
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Seconds",
+        "page": "#/c/elapsed/seconds"
+      },
+      {
+        "name": "Minutes",
+        "page": "#/c/elapsed/minutes"
+      },
+      {
+        "name": "Hours",
+        "page": "#/c/elapsed/hours"
+      },
+      {
+        "name": "Finished",
+        "page": "#/c/elapsed/finished"
+      }
+    ],
+    "page": "#/c/elapsed",
+    "docs": "https://oriel.kurvball.ca/reference/components/status/#elapsed"
+  },
+  {
+    "name": "PhaseTrack",
+    "group": "Status",
+    "summary": "The phases of a piece of work as a track: done, now, next, or held at a gate (dashed), with a line that says where it stands.",
+    "description": "The phases of a piece of work as a track: done, now, next, or held at a gate (dashed), with a line that says where it stands. The current phase is the list's current step.",
+    "import": "@kurvball/oriel",
+    "since": "0.3.0",
+    "example": "<PhaseTrack phases={phases} />",
+    "props": [
+      {
+        "name": "phases",
+        "type": "{ id, label, state }[]",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "The phases, in order; `state` is `done`, `now`, `next` or `held`"
+      },
+      {
+        "name": "words",
+        "type": "Partial<PhaseTrackWords>",
+        "default": "PHASE_TRACK_WORDS",
+        "required": false,
+        "since": "0.3.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Phases"
+      },
+      {
+        "name": "states",
+        "default": "Done`, `Now`, `Next`, `Held"
+      },
+      {
+        "name": "where",
+        "default": "`` (at, count, label, state) => `Phase ${at} of ${count}: ${label}, held` ``, without `, held` unless it is"
+      }
+    ],
+    "slots": [
+      "phase-track",
+      "phase-track-list",
+      "phase-track-phase",
+      "phase-track-mark",
+      "phase-track-label",
+      "phase-track-state",
+      "phase-track-where"
+    ],
+    "attributes": [
+      "data-done",
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Start",
+        "page": "#/c/phase-track/start"
+      },
+      {
+        "name": "Midway",
+        "page": "#/c/phase-track/midway"
+      },
+      {
+        "name": "Held",
+        "page": "#/c/phase-track/held"
+      },
+      {
+        "name": "Done",
+        "page": "#/c/phase-track/done"
+      }
+    ],
+    "page": "#/c/phase-track",
+    "docs": "https://oriel.kurvball.ca/reference/components/status/#phasetrack"
+  },
+  {
+    "name": "RunRow",
+    "group": "Status",
+    "summary": "A run in one line: its title, its status word (what waiting costs, when it waits on a person), how long it has run, and how many sub-agents it has.",
+    "description": "A run in one line: its title, its status word (what waiting costs, when it waits on a person), how long it has run, and how many sub-agents it has. Indented by its depth, and a button when you give it `onSelect`: a native button, never the host's `Button`, since it holds a whole row.",
+    "import": "@kurvball/oriel",
+    "since": "0.3.0",
+    "example": "<RunRow run={run} waiting=\"blocked\" selected={run.id === open} onSelect={setOpen} />",
+    "props": [
+      {
+        "name": "run",
+        "type": "Run",
+        "default": null,
+        "required": true,
+        "since": "0.3.0",
+        "does": "The run"
+      },
+      {
+        "name": "waiting",
+        "type": "blocked`, `going-ahead` or `your-call",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "What waiting on it costs, when it waits"
+      },
+      {
+        "name": "subAgents",
+        "type": "number",
+        "default": "0",
+        "required": false,
+        "since": "0.3.0",
+        "does": "How many sub-agents it has"
+      },
+      {
+        "name": "depth",
+        "type": "number",
+        "default": "0",
+        "required": false,
+        "since": "0.3.0",
+        "does": "How far to indent it under its parent"
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "0.3.0",
+        "does": "Marks it as the current one"
+      },
+      {
+        "name": "now",
+        "type": "epoch ms",
+        "default": "the clock",
+        "required": false,
+        "since": "0.3.0",
+        "does": "Freezes the time"
+      },
+      {
+        "name": "onSelect",
+        "type": "(id: string) => void",
+        "default": null,
+        "required": false,
+        "since": "0.3.0",
+        "does": "Makes it a button"
+      },
+      {
+        "name": "words",
+        "type": "Partial<RunRowWords>",
+        "default": "RUN_ROW_WORDS",
+        "required": false,
+        "since": "0.3.0",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "subAgents",
+        "default": "(count) => `${count} sub-agents`"
+      }
+    ],
+    "slots": [
+      "run-row-title",
+      "run-row-sub-agents",
+      "run-row",
+      "run-row-button",
+      "run-row-body"
+    ],
+    "attributes": [
+      "data-depth",
+      "data-selected",
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Working",
+        "page": "#/c/run-row/working"
+      },
+      {
+        "name": "Waiting",
+        "page": "#/c/run-row/waiting"
+      },
+      {
+        "name": "Done",
+        "page": "#/c/run-row/done"
+      },
+      {
+        "name": "Failed",
+        "page": "#/c/run-row/failed"
+      },
+      {
+        "name": "Selected",
+        "page": "#/c/run-row/selected"
+      },
+      {
+        "name": "Nested",
+        "page": "#/c/run-row/nested"
+      }
+    ],
+    "page": "#/c/run-row",
+    "docs": "https://oriel.kurvball.ca/reference/components/status/#runrow"
+  }
+]
