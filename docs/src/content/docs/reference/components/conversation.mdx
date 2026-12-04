@@ -174,6 +174,8 @@ Code with its language and a Copy button that copies through the host. With a hi
 <Since v="unreleased" />
 
 The steps an agent took. At the full depth, a settled turn folds into one line, "Worked for 1m 3s · 14 steps", that opens into a list, and each step with output opens to show it. While it works, the running step is a live line with Stop. At the quiet depth, it is one busy line while it works and one settled line after.
+Its fold and its steps are native disclosure buttons, never the host's `Button`: each holds a chevron and several
+parts, not one label.
 
 ```tsx title="Steps.tsx"
 <Steps steps={turn.steps} working={turn.state === 'streaming'} started={turn.started} ended={turn.ended} />
