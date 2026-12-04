@@ -109,10 +109,51 @@ its web default, and a provider inside another changes only what it names.
 
 `useHost()` returns the host in effect.
 
-`webHost` is the default host. `safeHref(href)` returns a link a person may follow (`http`, `https`, `mailto`, or a
-relative link) or `null`, and `sameOrigin(src)` says whether an image address is on the app's own origin. Components
-call both before they hand a link or an image to the host.
+`webHost` is the default host. `safeHref(href)` returns a link a person may follow, or `null`: a relative link as it is,
+and an `http`, `https` or `mailto` link as its full address. `isAway(href)` says whether a safe link leaves the app,
+and `sameOrigin(src)` whether an image address is on the app's own origin. Components call them before they hand a
+link or an image to the host.
 
 ```ts title="links.ts"
 safeHref('javascript:alert(1)');
 ```
+
+## `createHighlighter`
+
+<Since v="unreleased" />
+
+`createHighlighter(languages)` returns a highlighter for `HostProvider`, from `@kurvball/oriel/highlight`. It needs
+`shiki` installed beside Oriel, loads only the languages you pass, and runs Shiki's JavaScript engine, so nothing loads
+from the network or needs WebAssembly. Each token gets a class, never an inline style, so a `style-src 'self'` policy
+holds. A language it didn't load is drawn plain.
+
+```tsx title="main.tsx"
+const highlighter = await createHighlighter([
+  import('@shikijs/langs/typescript'),
+  import('@shikijs/langs/shellscript'),
+]);
+
+root.render(
+  <HostProvider host={{ highlighter }}>
+    <App />
+  </HostProvider>,
+);
+```
+
+## `WordsProvider`
+
+<Since v="unreleased" />
+
+`<WordsProvider words={...}>` sets the words of every component inside it, by the component's name, composed ones
+included: a `Turn` inside a `Thread` takes the `Steps` words you give here. A component's own `words` prop wins over
+the provider, and a provider inside another changes only what it names. A word that holds a set of words, such as
+`Markdown`'s `alerts`, merges one level deep.
+
+```tsx title="App.tsx"
+<WordsProvider words={{ Steps: { stop: 'Arrêter' }, CodeBlock: { copy: 'Copier', copied: 'Copié' } }}>
+  <Thread turns={turns} />
+</WordsProvider>
+```
+
+`useWords(name, defaults, given)` returns the words a component of that name shows, and `mergeWords(defaults,
+...layers)` merges word sets the way the provider does, for a component of your own that follows the same rule.

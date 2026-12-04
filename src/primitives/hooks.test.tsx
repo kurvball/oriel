@@ -1,7 +1,7 @@
 import { act, render, renderHook, waitFor } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HostProvider, safeHref, sameOrigin, useHost } from './host.tsx';
+import { HostProvider, isAway, safeHref, sameOrigin, useHost } from './host.tsx';
 import { useElapsed } from './useElapsed.ts';
 import { useFollow } from './useFollow.ts';
 import { useMountedText } from './useMountedText.ts';
@@ -174,7 +174,7 @@ describe('useSelection and useMountedText', () => {
 describe('the host', () => {
   it('lets only safe links and same-origin images through', () => {
     expect(['https://example.com', 'mailto:a@b.c', '/docs', '#top', 'notes.md'].map(safeHref)).toEqual([
-      'https://example.com',
+      'https://example.com/',
       'mailto:a@b.c',
       '/docs',
       '#top',
@@ -205,5 +205,47 @@ describe('the host', () => {
     });
     expect(result.current.openLink).toBe(openLink);
     expect(result.current.Button).toBe('button');
+  });
+});
+
+describe('hostile links and images', () => {
+  it('refuses schemes hidden by controls, and makes a far link absolute', () => {
+    expect(
+      ['java\tscript:alert(1)', '\u0001javascript:alert(1)', 'jav\nascript:alert(1)'].map(safeHref),
+    ).toEqual([null, null, null]);
+    expect(['//evil.com/x', '\\\\evil.com\\share', '/\\evil.com/x'].map(safeHref)).toEqual([
+      'https://evil.com/x',
+      'https://evil.com/share',
+      'https://evil.com/x',
+    ]);
+    expect([
+      isAway('https://evil.com/x'),
+      isAway('notes.md'),
+      isAway('#top'),
+      isAway('mailto:a@b.c'),
+    ]).toEqual([true, false, false, false]);
+  });
+
+  it('keeps an image on the app’s own origin only', () => {
+    expect(
+      ['/\\evil.com/x.png', '\\\\evil.com/x.png', ' /figures/a.svg ', 'https:evil.com/x.png'].map(sameOrigin),
+    ).toEqual([false, false, true, false]);
+  });
+});
+
+describe('useStream with an inline reducer', () => {
+  it('keeps its state when the reducer changes from one render to the next', () => {
+    let push: (value: number) => void = () => {};
+    const subscribe: Subscribe<number> = (next) => {
+      push = next;
+      return () => {};
+    };
+    const { result, rerender } = renderHook(() =>
+      useStream(subscribe, (sum: number, value: number) => sum + value, 0),
+    );
+    act(() => push(4));
+    rerender();
+    act(() => push(1));
+    expect(result.current).toBe(5);
   });
 });

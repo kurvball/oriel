@@ -17,6 +17,10 @@ own CSS to style Oriel without its stylesheet, or on top of it:
 
 Slots and attributes are public API. Renaming or removing one is a major release.
 
+Oriel sets one style inline, without its stylesheet: the regions that only speak to screen readers
+(`thread-announce`, `code-block-status`, `state-view-status`, `failure-status`) are visually hidden by a `style`
+attribute set through the DOM, which a `style-src 'self'` policy allows.
+
 ## Buttons
 
 <Since v="0.1.0" />
@@ -37,3 +41,153 @@ button that can't be used yet has `aria-disabled="true"`, stays focusable, and i
 | `live-line-activity` | `output` | What the agent is doing now                     |
 | `live-line-elapsed`  | `span`   | The elapsed time, with the role `timer`         |
 | `live-line-stop`     | `button` | Stop                                            |
+
+## `Thread`
+
+<Since v="unreleased" />
+
+| Slot              | Element   | What it holds                                                   |
+| ----------------- | --------- | --------------------------------------------------------------- |
+| `thread`          | `section` | The thread. `data-following`: whether it follows the latest.    |
+| `thread-log`      | `div`     | The log of turns, with the role `log`; it scrolls               |
+| `thread-item`     | `div`     | A turn drawn by `renderTurn`                                    |
+| `thread-empty`    | `p`       | The words when there are no turns                               |
+| `thread-jump`     | `button`  | Jump to latest                                                  |
+| `thread-announce` | `div`     | The status that says each turn once it settles, visually hidden |
+
+## `Turn`
+
+<Since v="unreleased" />
+
+| Slot               | Element   | What it holds                                                          |
+| ------------------ | --------- | ---------------------------------------------------------------------- |
+| `turn`             | `article` | The turn. `data-speaker`: its speaker's kind. `data-state`: its state. |
+| `turn-header`      | `header`  | The speaker                                                            |
+| `turn-speaker`     | `span`    | The speaker's name, which names the turn                               |
+| `turn-attachments` | `ul`      | The attachments                                                        |
+| `turn-note`        | `p`       | Why it stopped or failed. `data-tone`: `stopped` or `failed`.          |
+
+## `StreamingText`
+
+<Since v="unreleased" />
+
+| Slot                     | Element | What it holds                                     |
+| ------------------------ | ------- | ------------------------------------------------- |
+| `streaming-text`         | `div`   | The text. `data-state`: `streaming` or `settled`. |
+| `streaming-text-waiting` | `p`     | The words before the first one arrives            |
+| `streaming-text-plain`   | `p`     | The text, when Markdown is off                    |
+| `streaming-text-caret`   | `span`  | The caret, hidden from screen readers             |
+
+## `Markdown`
+
+<Since v="unreleased" />
+
+| Slot                     | Element | What it holds                                                                            |
+| ------------------------ | ------- | ---------------------------------------------------------------------------------------- |
+| `markdown`               | `div`   | The text. `data-profile`: `safe` or `full`.                                              |
+| `markdown-link`          | `a`     | A link                                                                                   |
+| `markdown-link-text`     | `span`  | A link drawn as text                                                                     |
+| `markdown-image`         | `img`   | An image the host allowed                                                                |
+| `markdown-image-blocked` | `span`  | An image that wasn't loaded, in words                                                    |
+| `markdown-alert`         | `div`   | A GitHub alert, with the role `note`. `data-tone`: its kind.                             |
+| `markdown-alert-title`   | `p`     | The alert's word                                                                         |
+| `markdown-task`          | `span`  | A task list's box, with the role `img` and its state as its name. `data-done` when done. |
+
+## `CodeBlock`
+
+<Since v="unreleased" />
+
+| Slot                  | Element      | What it holds                                                       |
+| --------------------- | ------------ | ------------------------------------------------------------------- |
+| `code-block`          | `figure`     | The block. `data-language`, and `data-wrap` when lines wrap.        |
+| `code-block-bar`      | `figcaption` | The language and Copy                                               |
+| `code-block-language` | `span`       | The language                                                        |
+| `code-block-copy`     | `button`     | Copy. `data-state`: `idle` or `copied`.                             |
+| `code-block-status`   | `span`       | Says Copied to a screen reader, visually hidden                     |
+| `code-block-pre`      | `pre`        | The code, a focusable region                                        |
+| `code-block-line`     | `span`       | One highlighted line; each token has the class `oriel-code-<token>` |
+
+## `Steps`
+
+<Since v="unreleased" />
+
+| Slot            | Element  | What it holds                                                                     |
+| --------------- | -------- | --------------------------------------------------------------------------------- |
+| `steps`         | `div`    | The steps. `data-depth`: `full` or `quiet`. `data-state`: `working` or `settled`. |
+| `steps-fold`    | `button` | The folded line that opens the list                                               |
+| `steps-summary` | `p`      | The line while it works, or at the quiet depth                                    |
+| `steps-list`    | `ol`     | The list                                                                          |
+| `steps-item`    | `li`     | One step. `data-kind` and `data-state`.                                           |
+| `steps-toggle`  | `button` | A step with output, which opens it                                                |
+| `steps-row`     | `div`    | A step without output                                                             |
+| `steps-mark`    | `span`   | The step's mark, hidden from screen readers                                       |
+| `steps-label`   | `span`   | What it did                                                                       |
+| `steps-state`   | `span`   | Its state, in a word                                                              |
+| `steps-time`    | `span`   | How long it took                                                                  |
+| `steps-detail`  | `pre`    | Its output                                                                        |
+| `chevron`       | `svg`    | The mark on a button that opens something, hidden from screen readers             |
+
+## `Composer`
+
+<Since v="unreleased" />
+
+| Slot                   | Element    | What it holds                               |
+| ---------------------- | ---------- | ------------------------------------------- |
+| `composer`             | `div`      | The box. `data-state`: `idle` or `working`. |
+| `composer-queue`       | `ol`       | The follow-ups waiting                      |
+| `composer-queued`      | `li`       | One follow-up                               |
+| `composer-queued-text` | `span`     | Its text                                    |
+| `composer-unqueue`     | `button`   | Removes it                                  |
+| `composer-attachments` | `div`      | The attachments                             |
+| `composer-field`       | `div`      | The label and the text area                 |
+| `composer-label`       | `label`    | The text area's label, visually hidden      |
+| `composer-input`       | `textarea` | The text area                               |
+| `composer-bar`         | `div`      | The keys line and the buttons               |
+| `composer-keys`        | `span`     | Which keys do what                          |
+| `composer-stop`        | `button`   | Stop                                        |
+| `composer-send`        | `button`   | Send, or Queue while the agent works        |
+
+## `AttachmentChip`
+
+<Since v="unreleased" />
+
+| Slot                       | Element    | What it holds                             |
+| -------------------------- | ---------- | ----------------------------------------- |
+| `attachment-chip`          | `span`     | The chip. `data-kind` and `data-state`.   |
+| `attachment-chip-mark`     | `span`     | The file mark, hidden from screen readers |
+| `attachment-chip-thumb`    | `img`      | An image's thumbnail                      |
+| `attachment-chip-kind`     | `span`     | Its kind, visually hidden                 |
+| `attachment-chip-name`     | `span`     | Its name                                  |
+| `attachment-chip-size`     | `span`     | Its size                                  |
+| `attachment-chip-progress` | `progress` | Its upload                                |
+| `attachment-chip-failed`   | `span`     | Why the upload failed                     |
+| `attachment-chip-retry`    | `button`   | Try again                                 |
+| `attachment-chip-remove`   | `button`   | Remove                                    |
+
+## `StateView`
+
+<Since v="unreleased" />
+
+| Slot                | Element   | What it holds                                                       |
+| ------------------- | --------- | ------------------------------------------------------------------- |
+| `state-view`        | `section` | The view. `data-kind`: its kind.                                    |
+| `state-view-mark`   | `span`    | The mark, hidden from screen readers                                |
+| `state-view-status` | `p`       | A busy state's status, visually hidden; it mounts empty, then fills |
+| `state-view-title`  | `p`       | The title, which names the view                                     |
+| `state-view-says`   | `p`       | The sentence                                                        |
+| `state-view-action` | `button`  | The action                                                          |
+
+## `Failure`
+
+<Since v="unreleased" />
+
+| Slot                 | Element   | What it holds                                                      |
+| -------------------- | --------- | ------------------------------------------------------------------ |
+| `failure`            | `section` | The failure. `data-kind`: its kind.                                |
+| `failure-mark`       | `span`    | The mark, hidden from screen readers                               |
+| `failure-title`      | `p`       | The title, which names it                                          |
+| `failure-reason`     | `p`       | What happened                                                      |
+| `failure-retry-note` | `p`       | Whether trying again helps. `data-helps`.                          |
+| `failure-status`     | `p`       | The failure's status, visually hidden; it mounts empty, then fills |
+| `failure-actions`    | `div`     | The actions                                                        |
+| `failure-retry`      | `button`  | Try again                                                          |

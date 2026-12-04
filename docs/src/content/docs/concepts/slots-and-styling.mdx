@@ -1,0 +1,50 @@
+---
+title: Slots and styling
+description: How one Oriel component takes two looks, its own stylesheet or yours, through data-slot names, state attributes, cascade layers and tokens.
+type: concepts
+---
+
+Every Oriel component renders plain markup and holds no styles. Each named part carries `data-slot`, and its state
+carries a `data-*` attribute:
+
+```html title="A live line, as rendered"
+<div data-slot="live-line" data-state="working">
+  <span data-slot="live-line-mark" aria-hidden="true"></span>
+  <output data-slot="live-line-activity">Reading the sources</output>
+  <span data-slot="live-line-elapsed" role="timer" aria-label="12s so far">12s</span>
+</div>
+```
+
+So a component has two looks, from the same behaviour: Oriel's stylesheet, or yours.
+
+## Oriel's look
+
+`@kurvball/oriel/styles.css` styles every slot inside the cascade layer `oriel`, and its default tokens sit in the
+layer `oriel.tokens` below it. Any style of yours outside a layer wins over both, whatever the order of your imports.
+So you can change one detail without fighting specificity.
+
+The stylesheet uses shadcn's colour names for its base palette (`--background`, `--primary`, `--muted`, `--ring`), so
+an app that already defines them gives Oriel its colours. The colours only Oriel uses start with `--oriel-`.
+
+## Your own look
+
+Leave the stylesheet out and select the slots yourself. Slots and state attributes are public API: a rename is a major
+release, as a renamed prop is. Your CSS keeps working from one minor version to the next.
+
+## Theme attributes
+
+Five attributes on the root, or on any element around Oriel, switch the tokens:
+
+| Attribute         | What it switches                                        |
+| ----------------- | ------------------------------------------------------- |
+| `data-theme`      | Light or dark; without it, the operating system decides |
+| `data-contrast`   | `more` makes muted text and borders full strength       |
+| `data-density`    | `compact` tightens the space scale                      |
+| `data-text-scale` | `large` raises the text scale                           |
+| `data-motion`     | `reduced` stills every loop                             |
+
+## Related
+
+- [Style Oriel with your own CSS](/guides/style-with-your-own-css/)
+- [Slots and data attributes](/reference/slots/)
+- [Tokens](/reference/tokens/)

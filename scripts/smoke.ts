@@ -111,8 +111,17 @@ function smoke(): void {
     assert.equal(recording.version, 1);
     assert.equal(recording.events.filter((event) => event.type === 'run.started').length, 3);
     assert.match(recorded.stderr, /2 sub-agents/);
+    assert.ok(!existsSync(join(project, 'node_modules', 'shiki')), 'the main entry needs no optional peer');
+    must('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock', 'shiki@4'], project);
+    const highlight = [
+      "import { createHighlighter } from '@kurvball/oriel/highlight';",
+      "const colour = await createHighlighter([import('@shikijs/langs/typescript')]);",
+      "const { lines } = await colour('const total = 1;', 'typescript');",
+      "if (!lines[0].some((part) => part.token === 'token-keyword')) { console.error(JSON.stringify(lines)); process.exit(1); }",
+    ].join('\n');
+    must(process.execPath, ['--input-type=module', '-e', highlight], project);
     process.stdout.write(
-      `The ${tarball} tarball installs, every entry loads, and oriel record runs in a fresh project.\n`,
+      `The ${tarball} tarball installs, every entry loads, ./highlight colours code, and oriel record runs in a fresh project.\n`,
     );
   } finally {
     if (KEEP) process.stdout.write(`Kept ${work}\n`);

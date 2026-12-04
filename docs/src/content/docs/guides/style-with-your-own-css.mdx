@@ -1,0 +1,51 @@
+---
+title: Style Oriel with your own CSS
+description: Draw Oriel's components in your app's own look, by selecting their slots, or by changing a few tokens on top of Oriel's stylesheet.
+type: guides
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Give Oriel's components your app's look, whether your app uses its own CSS or shadcn's theme.
+
+**Before you start:** Oriel installed, as [Get started](/get-started/) says.
+
+<Steps>
+
+1. **Choose how much to keep.** Keep Oriel's stylesheet and change tokens when your app's look is close to it. Leave
+   the stylesheet out when your app has its own components and its own CSS. This guide does both.
+
+2. **Change tokens on top of Oriel's stylesheet.** Set the custom properties on your root, outside any cascade layer:
+
+   ```css title="app.css"
+   :root {
+     --primary: oklch(0.45 0.16 265);
+     --oriel-working: oklch(0.55 0.16 265);
+     --oriel-font-sans: Inter, system-ui, sans-serif;
+   }
+   ```
+
+   Your values win, because Oriel's own sit in the layer `oriel.tokens`.
+
+3. **Or select the slots without Oriel's stylesheet.** Don't import `styles.css`, and style the slots each component
+   lists in [Slots and data attributes](/reference/slots/):
+
+   ```css title="conversation.css"
+   [data-slot='turn'][data-speaker='person'] {
+     margin-inline-start: auto;
+     background: var(--app-bubble);
+   }
+
+   [data-slot='steps-item'][data-state='failed'] [data-slot='steps-state'] {
+     color: var(--app-danger);
+   }
+   ```
+
+4. **Check the states.** Open each component's stories in your app's look, in light and dark: every state is a story.
+
+</Steps>
+
+## Related
+
+- [Slots and styling](/concepts/slots-and-styling/)
+- [Tokens](/reference/tokens/)

@@ -11,5 +11,11 @@
     "recording": "0.1.0",
     "view-model": "0.1.0"
   },
-  "tokens": "0.1.0"
+  "tokens": {
+    "*": "0.1.0",
+    "--oriel-code-keyword": "unreleased",
+    "--oriel-code-string": "unreleased",
+    "--oriel-code-constant": "unreleased",
+    "--oriel-code-comment": "unreleased"
+  }
 }

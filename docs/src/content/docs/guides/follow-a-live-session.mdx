@@ -1,0 +1,45 @@
+---
+title: Follow a live session
+description: Draw a Claude Agent SDK session as it runs, with the Claude Code reader, useStream and Thread.
+type: guides
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Draw a Claude Agent SDK session while it runs: its turns, its steps and its sub-agents, as each message arrives.
+
+**Before you start:** Oriel installed, and your app's own client running the session. Oriel never calls the SDK: your
+client does, and hands Oriel each message.
+
+<Steps>
+
+1. **Read each message into events.** One reader per session keeps what is open, and returns each message's events:
+
+   ```ts title="client/session.ts"
+   const reader = claudeCodeReader({ run: sessionId, person: 'Robin' });
+   for await (const message of messages) emit(reader.read(message, new Date().toISOString()));
+   emit(reader.end());
+   ```
+
+2. **Fold them in a component.** `useStream` subscribes to your client and folds each batch of events with `reduce`:
+
+   ```tsx title="Session.tsx"
+   const fold = (model: ViewModel, events: RunEvent[]) => events.reduce(reduce, model);
+   const model = useStream(subscribe, fold, emptyModel());
+   ```
+
+3. **Draw the thread.** The thread follows the latest turn until the person scrolls away:
+
+   ```tsx title="Session.tsx"
+   <Thread turns={model.turns.filter((turn) => turn.run === sessionId)} markdown="full" onStop={stop} />
+   ```
+
+</Steps>
+
+Keep `subscribe` stable, defined outside the component or with `useCallback`: a new one subscribes again from the start.
+
+## Related
+
+- [Recordings and adapters](/concepts/recordings/)
+- [`claudeCodeReader`](/reference/core/#claudecodereader)
+- [`useStream`](/reference/hooks/#usestream)

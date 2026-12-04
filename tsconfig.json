@@ -18,7 +18,8 @@
     "paths": {
       "@kurvball/oriel": ["./src/index.ts"],
       "@kurvball/oriel/core": ["./src/core/index.ts"],
-      "@kurvball/oriel/hooks": ["./src/primitives/index.ts"]
+      "@kurvball/oriel/hooks": ["./src/primitives/index.ts"],
+      "@kurvball/oriel/highlight": ["./src/primitives/highlight.ts"]
     }
   },
   "include": [

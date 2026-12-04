@@ -180,6 +180,30 @@
           "colorSpace": "oklch",
           "components": [0.94, 0.09, 95]
         }
+      },
+      "code-keyword": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.45, 0.15, 262]
+        }
+      },
+      "code-string": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.44, 0.11, 150]
+        }
+      },
+      "code-constant": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.48, 0.13, 45]
+        }
+      },
+      "code-comment": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.47, 0.014, 85]
+        }
       }
     }
   }

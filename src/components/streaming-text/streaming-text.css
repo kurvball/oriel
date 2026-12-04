@@ -1,0 +1,39 @@
+@layer oriel {
+  [data-slot='streaming-text-waiting'] {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-style: italic;
+  }
+
+  [data-slot='streaming-text-plain'] {
+    margin: 0;
+    white-space: pre-wrap;
+  }
+
+  [data-slot='streaming-text-caret'] {
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-inline-start: 0.1em;
+    vertical-align: text-bottom;
+    background: var(--foreground);
+    opacity: 0.6;
+    animation: oriel-pulse 1s steps(2, start) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='streaming-text-caret'] {
+      animation: none;
+    }
+  }
+
+  [data-motion='reduced'] [data-slot='streaming-text-caret'] {
+    animation: none;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='streaming-text-caret'] {
+      background: CanvasText;
+    }
+  }
+}
