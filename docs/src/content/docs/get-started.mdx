@@ -23,6 +23,22 @@ Import a component, and the stylesheet once, at your app's root:
 The stylesheet is optional. Without it, every component renders plain markup whose parts carry `data-slot`, for your
 own CSS.
 
+## Or let `oriel init` set it up
+
+In an app with React 19, `oriel init` does the rest at the app's root. It imports the stylesheet into the app's CSS,
+with Oriel's Tailwind theme when the app uses Tailwind 4, and finds a shadcn app's CSS from its `components.json`. It
+writes `oriel-theme.css` with Oriel's colours and fonts, light and dark, to change, and a first component,
+`FirstThread`, with the recording it replays. It only adds lines and never replaces a file, and `--dry-run` says what
+it would change first.
+
+The command below sets Oriel up in the current folder's app:
+
+```sh title="Terminal"
+npx oriel init
+```
+
+Then render `<FirstThread />` on a page, as the command says, and run `npx oriel list` for the other components.
+
 <CardGrid>
   <LinkCard title="The run model" href="/concepts/run-model/" description="What every component draws." />
   <LinkCard

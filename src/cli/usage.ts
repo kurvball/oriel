@@ -47,6 +47,27 @@ export const COMMANDS: Command[] = [
     options: [{ flag: '--json', says: 'Prints it as JSON, as schema/v1/show.schema.json describes.' }],
   },
   {
+    name: 'init',
+    args: '',
+    says: "Sets Oriel up in a React 19 app, run at its root: imports Oriel's stylesheet into the app's CSS (and its Tailwind theme with Tailwind 4), writes oriel-theme.css with Oriel's colours and fonts to change, and writes a first component, FirstThread, with the recording it replays. It only adds lines and never replaces a file.",
+    options: [
+      { flag: '--dir', value: '<path>', says: "The app's root, if not the current folder." },
+      {
+        flag: '--css',
+        value: '<file>',
+        says: "The CSS file to import Oriel into, if not the one it finds (shadcn's, or the one that imports Tailwind).",
+      },
+      {
+        flag: '--components',
+        value: '<folder>',
+        says: 'Where to write FirstThread, if not components/oriel.',
+      },
+      { flag: '--dry-run', says: 'Says what it would change, and changes nothing.' },
+      { flag: '--force', says: 'Writes oriel-theme.css and the first component again, over the ones there.' },
+      { flag: '--json', says: 'Prints what it changed as JSON, as schema/v1/init.schema.json describes.' },
+    ],
+  },
+  {
     name: 'mcp',
     args: '',
     says: "Serves list, show and record as MCP tools on stdio, for an agent's client to start. Each answers with the JSON its command prints, and the oriel skill teaches the loop.",

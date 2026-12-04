@@ -8,6 +8,13 @@ description: Build the screens of an AI product with Oriel (@kurvball/oriel), th
 Oriel draws what agents do and what they need from a person. It runs nothing: no model, no network, no storage. Your
 app holds the data and the actions; Oriel draws them and calls back.
 
+## Set it up once
+
+In an app that has `@kurvball/oriel` installed but doesn't import it yet, run `npx --no-install oriel init --dry-run
+--json` at the app's root, read what it would change, then run it without `--dry-run`. It imports Oriel's stylesheet
+into the app's CSS, writes `oriel-theme.css` for the app's own colours, and writes a first component, `FirstThread`.
+It only adds lines; follow its `next` steps.
+
 ## Look a component up first
 
 Before you write a component of your own, find Oriel's. Each step goes through the `oriel` MCP server when the client

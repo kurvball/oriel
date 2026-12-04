@@ -163,9 +163,10 @@ export function jsonPage(): string[] {
     '| View model | [`/schema/v1/view-model.schema.json`](/schema/v1/view-model.schema.json) |',
     '| `oriel list --json` | [`/schema/v1/list.schema.json`](/schema/v1/list.schema.json) |',
     '| `oriel show --json` | [`/schema/v1/show.schema.json`](/schema/v1/show.schema.json) |',
+    '| `oriel init --json` | [`/schema/v1/init.schema.json`](/schema/v1/init.schema.json) |',
     '',
-    'The `list` and `show` answers describe the components, as the [CLI](/reference/cli/) and its MCP server give them.',
-    'They are open: a minor release may add an optional field, such as a new detail about a component, and never removes',
+    'The `list` and `show` answers describe the components, as the [CLI](/reference/cli/) and its MCP server give them,',
+    'and `init`’s says what it changed in an app. They are open: a minor release may add an optional field, such as a new detail about a component, and never removes',
     'or renames one, so a reader ignores the fields it doesn’t know.',
     '',
     'Before 1.0.0 a shape may change in a minor release, and the changelog says so. From 1.0.0, version 1 is frozen: a',
@@ -309,6 +310,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     'view-model.schema.json',
     'list.schema.json',
     'show.schema.json',
+    'init.schema.json',
   ]) {
     copyFileSync(join(ROOT, 'schema/v1', name), join(ROOT, 'docs/public/schema/v1', name));
   }

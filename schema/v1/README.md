@@ -1,7 +1,7 @@
 # Oriel's schemas
 
-`list.schema.json` and `show.schema.json` describe what `oriel list --json` and `oriel show --json` print. The
-rest of this page is about the recording and view-model schemas.
+`list.schema.json`, `show.schema.json` and `init.schema.json` describe what `oriel list --json`, `oriel show --json`
+and `oriel init --json` print. The rest of this page is about the recording and view-model schemas.
 
 ## The recording and view-model schemas, frozen
 
