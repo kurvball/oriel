@@ -9,6 +9,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: '@kurvball/oriel/core', replacement: here('./src/core/index.ts') },
+      { find: '@kurvball/oriel/highlight', replacement: here('./src/primitives/highlight.ts') },
       { find: '@kurvball/oriel/hooks', replacement: here('./src/primitives/index.ts') },
       { find: /^@kurvball\/oriel$/, replacement: here('./src/index.ts') },
     ],

@@ -11,6 +11,10 @@
   --color-oriel-deleted-foreground: var(--oriel-deleted-foreground);
   --color-oriel-code: var(--oriel-code);
   --color-oriel-highlight: var(--oriel-highlight);
+  --color-oriel-code-keyword: var(--oriel-code-keyword);
+  --color-oriel-code-string: var(--oriel-code-string);
+  --color-oriel-code-constant: var(--oriel-code-constant);
+  --color-oriel-code-comment: var(--oriel-code-comment);
   --font-sans: var(--oriel-font-sans);
   --font-serif: var(--oriel-font-serif);
   --font-mono: var(--oriel-font-mono);

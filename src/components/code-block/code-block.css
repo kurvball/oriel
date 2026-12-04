@@ -1,0 +1,71 @@
+@layer oriel {
+  [data-slot='code-block'] {
+    margin: 0 0 var(--oriel-space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+    background: var(--oriel-code);
+    overflow: hidden;
+  }
+
+  [data-slot='code-block-bar'] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--oriel-space-1) var(--oriel-space-1) var(--oriel-space-1) var(--oriel-space-3);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='code-block-pre'] {
+    margin: 0;
+    padding: var(--oriel-space-3);
+    overflow-x: auto;
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-sm);
+    line-height: 1.5;
+    tab-size: 2;
+  }
+
+  [data-slot='code-block'][data-wrap] [data-slot='code-block-pre'] {
+    white-space: pre-wrap;
+  }
+
+  [data-slot='code-block-pre']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  .oriel-code-token-keyword {
+    color: var(--oriel-code-keyword);
+  }
+
+  .oriel-code-token-string,
+  .oriel-code-token-string-expression {
+    color: var(--oriel-code-string);
+  }
+
+  .oriel-code-token-constant {
+    color: var(--oriel-code-constant);
+  }
+
+  .oriel-code-token-function {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .oriel-code-token-comment {
+    color: var(--oriel-code-comment);
+    font-style: italic;
+  }
+
+  .oriel-code-token-punctuation,
+  .oriel-code-token-parameter {
+    color: var(--muted-foreground);
+  }
+
+  .oriel-code-token-link {
+    text-decoration: underline;
+  }
+}
