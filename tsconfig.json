@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@kurvball/oriel": ["./src/index.ts"],
+      "@kurvball/oriel/core": ["./src/core/index.ts"],
+      "@kurvball/oriel/hooks": ["./src/primitives/index.ts"]
+    }
+  },
+  "include": [
+    "src",
+    "scripts",
+    "test",
+    "playground",
+    "docs/scripts",
+    "docs/samples",
+    "vitest.config.ts",
+    "ashlar.config.ts"
+  ]
+}

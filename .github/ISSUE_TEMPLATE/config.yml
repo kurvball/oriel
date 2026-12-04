@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/kurvball/oriel/discussions/categories/q-a
+    about: Questions go to Discussions, where answers stay searchable.
+  - name: Suggest an idea
+    url: https://github.com/kurvball/oriel/discussions/categories/ideas
+    about: Ideas start in Discussions. An accepted idea becomes an issue.
+  - name: Read the docs
+    url: https://oriel.kurvball.ca
+    about: The run model, the components, the hooks and how to style them.
+  - name: Report a security vulnerability
+    url: https://github.com/kurvball/oriel/security/policy
+    about: Report it privately, never in a public issue.

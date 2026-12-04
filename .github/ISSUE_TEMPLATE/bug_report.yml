@@ -1,0 +1,51 @@
+name: Bug report
+description: A component draws something wrong, isn't accessible, or a hook, an adapter or `oriel record` misbehaves.
+title: 'Bug: '
+labels: ['needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One bug per issue, please. A question or an idea goes to [Discussions](https://github.com/kurvball/oriel/discussions). For a security problem, don't open an issue: see the [security policy](https://github.com/kurvball/oriel/security/policy). Write the issue yourself, as the [AI policy](https://github.com/kurvball/oriel/blob/main/AI_POLICY.md) asks.
+  - type: textarea
+    id: shows
+    attributes:
+      label: The smallest code that shows it
+      description: The component and its props, the Markdown, or the transcript lines, with anything private left out.
+      render: tsx
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What you saw, or what a screen reader said, and any error in the console.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Oriel version
+      description: The `version` in `node_modules/@kurvball/oriel/package.json`.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Browser or desktop shell
+      placeholder: Chrome 143, Safari 26, Electron 40, Tauri 2 on macOS
+    validations:
+      required: true
+  - type: input
+    id: assistive
+    attributes:
+      label: Assistive technology, if any
+      placeholder: VoiceOver, NVDA, a screen magnifier
