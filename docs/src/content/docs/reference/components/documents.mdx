@@ -34,7 +34,7 @@ What changed between two versions of a text, word by word, in `ins` and `del`. P
 
 ## `Document`
 
-<Since v="unreleased" />
+<Since v="1.0.0" />
 
 A document an agent writes: its kind and state, its title, a Copy button that copies it as Markdown (every block, through `markdownFromDoc`), your own actions, and its sections. It is an article named by its title, busy while it is written, and it says Copied in a polite status.
 
@@ -42,14 +42,14 @@ A document an agent writes: its kind and state, its title, a Copy button that co
 <Document doc={doc} actions={<Button onClick={ask}>Ask</Button>} />
 ```
 
-| Prop        | Type                     | Default          | Added in                 | What it does                                          |
-| ----------- | ------------------------ | ---------------- | ------------------------ | ----------------------------------------------------- |
-| `doc`       | `Doc`                    | none: required   | <Since v="unreleased" /> | The document, from the run model                      |
-| `level`     | `1` or `2`               | `2`              | <Since v="unreleased" /> | Its title's heading level; sections go one level down |
-| `markdown`  | `'safe'` or `'full'`     | `'full'`         | <Since v="unreleased" /> | The Markdown profile of its text                      |
-| `actions`   | `ReactNode`              | none             | <Since v="unreleased" /> | More actions beside Copy                              |
-| `onOpenRun` | `(run: string) => void`  | none             | <Since v="unreleased" /> | Opens the run a quote came from, in any section       |
-| `words`     | `Partial<DocumentWords>` | `DOCUMENT_WORDS` | <Since v="unreleased" /> | The words it shows                                    |
+| Prop        | Type                     | Default          | Added in            | What it does                                          |
+| ----------- | ------------------------ | ---------------- | ------------------- | ----------------------------------------------------- |
+| `doc`       | `Doc`                    | none: required   | <Since v="1.0.0" /> | The document, from the run model                      |
+| `level`     | `1` or `2`               | `2`              | <Since v="1.0.0" /> | Its title's heading level; sections go one level down |
+| `markdown`  | `'safe'` or `'full'`     | `'full'`         | <Since v="1.0.0" /> | The Markdown profile of its text                      |
+| `actions`   | `ReactNode`              | none             | <Since v="1.0.0" /> | More actions beside Copy                              |
+| `onOpenRun` | `(run: string) => void`  | none             | <Since v="1.0.0" /> | Opens the run a quote came from, in any section       |
+| `words`     | `Partial<DocumentWords>` | `DOCUMENT_WORDS` | <Since v="1.0.0" /> | The words it shows                                    |
 
 | Word     | Default                     |
 | -------- | --------------------------- |
@@ -60,7 +60,7 @@ A document an agent writes: its kind and state, its title, a Copy button that co
 
 ## `DocSection`
 
-<Since v="unreleased" />
+<Since v="1.0.0" />
 
 One section of a document: its heading, whether it is being written or changed, and its blocks (text, a callout, a quote, a figure, files, code). A changed section shows what changed, word by word, on request: a native disclosure button, never the host's `Button`.
 
@@ -68,15 +68,15 @@ One section of a document: its heading, whether it is being written or changed, 
 <DocSection section={section} />
 ```
 
-| Prop                 | Type                       | Default             | Added in                 | What it does                                  |
-| -------------------- | -------------------------- | ------------------- | ------------------------ | --------------------------------------------- |
-| `section`            | `Section`                  | none: required      | <Since v="unreleased" /> | The section                                   |
-| `level`              | `2`, `3` or `4`            | `3`                 | <Since v="unreleased" /> | Its heading level                             |
-| `markdown`           | `'safe'` or `'full'`       | `'full'`            | <Since v="unreleased" /> | The Markdown profile of its text              |
-| `showChange`         | boolean                    | hidden              | <Since v="unreleased" /> | Holds what changed open, as stories do        |
-| `onShowChangeChange` | `(shown: boolean) => void` | none                | <Since v="unreleased" /> | Called when Show what changed opens or closes |
-| `onOpenRun`          | `(run: string) => void`    | none                | <Since v="unreleased" /> | Opens the run a quote came from               |
-| `words`              | `Partial<DocSectionWords>` | `DOC_SECTION_WORDS` | <Since v="unreleased" /> | The words it shows                            |
+| Prop                 | Type                       | Default             | Added in            | What it does                                  |
+| -------------------- | -------------------------- | ------------------- | ------------------- | --------------------------------------------- |
+| `section`            | `Section`                  | none: required      | <Since v="1.0.0" /> | The section                                   |
+| `level`              | `2`, `3` or `4`            | `3`                 | <Since v="1.0.0" /> | Its heading level                             |
+| `markdown`           | `'safe'` or `'full'`       | `'full'`            | <Since v="1.0.0" /> | The Markdown profile of its text              |
+| `showChange`         | boolean                    | hidden              | <Since v="1.0.0" /> | Holds what changed open, as stories do        |
+| `onShowChangeChange` | `(shown: boolean) => void` | none                | <Since v="1.0.0" /> | Called when Show what changed opens or closes |
+| `onOpenRun`          | `(run: string) => void`    | none                | <Since v="1.0.0" /> | Opens the run a quote came from               |
+| `words`              | `Partial<DocSectionWords>` | `DOC_SECTION_WORDS` | <Since v="1.0.0" /> | The words it shows                            |
 
 | Word         | Default             |
 | ------------ | ------------------- |
@@ -86,7 +86,7 @@ One section of a document: its heading, whether it is being written or changed, 
 
 ## `Callout`
 
-<Since v="unreleased" />
+<Since v="1.0.0" />
 
 A note that a reader must not miss, with its tone in a word: note, tip, important, warning or caution.
 
@@ -94,12 +94,12 @@ A note that a reader must not miss, with its tone in a word: note, tip, importan
 <Callout tone="warning">Saved baskets keep their old totals.</Callout>
 ```
 
-| Prop       | Type                                                         | Default         | Added in                 | What it does       |
-| ---------- | ------------------------------------------------------------ | --------------- | ------------------------ | ------------------ |
-| `tone`     | `'note'`, `'tip'`, `'important'`, `'warning'` or `'caution'` | `'note'`        | <Since v="unreleased" /> | Its tone           |
-| `title`    | string                                                       | the tone's word | <Since v="unreleased" /> | Its title          |
-| `children` | `ReactNode`                                                  | none: required  | <Since v="unreleased" /> | What it says       |
-| `words`    | `Partial<CalloutWords>`                                      | `CALLOUT_WORDS` | <Since v="unreleased" /> | The words it shows |
+| Prop       | Type                                                         | Default         | Added in            | What it does       |
+| ---------- | ------------------------------------------------------------ | --------------- | ------------------- | ------------------ |
+| `tone`     | `'note'`, `'tip'`, `'important'`, `'warning'` or `'caution'` | `'note'`        | <Since v="1.0.0" /> | Its tone           |
+| `title`    | string                                                       | the tone's word | <Since v="1.0.0" /> | Its title          |
+| `children` | `ReactNode`                                                  | none: required  | <Since v="1.0.0" /> | What it says       |
+| `words`    | `Partial<CalloutWords>`                                      | `CALLOUT_WORDS` | <Since v="1.0.0" /> | The words it shows |
 
 | Word    | Default                                          |
 | ------- | ------------------------------------------------ |
@@ -107,7 +107,7 @@ A note that a reader must not miss, with its tone in a word: note, tip, importan
 
 ## `Quote`
 
-<Since v="unreleased" />
+<Since v="1.0.0" />
 
 Words quoted from a source, with the run they came from as a native button when you give `onOpenRun`.
 
@@ -117,13 +117,13 @@ Words quoted from a source, with the run they came from as a native button when 
 </Quote>
 ```
 
-| Prop        | Type                    | Default        | Added in                 | What it does                                 |
-| ----------- | ----------------------- | -------------- | ------------------------ | -------------------------------------------- |
-| `children`  | `ReactNode`             | none: required | <Since v="unreleased" /> | The quoted words                             |
-| `source`    | string                  | none           | <Since v="unreleased" /> | Where they came from                         |
-| `run`       | string                  | none           | <Since v="unreleased" /> | The run they came from                       |
-| `onOpenRun` | `(run: string) => void` | none           | <Since v="unreleased" /> | Makes the source a button that opens the run |
-| `words`     | `Partial<QuoteWords>`   | `QUOTE_WORDS`  | <Since v="unreleased" /> | The words it shows                           |
+| Prop        | Type                    | Default        | Added in            | What it does                                 |
+| ----------- | ----------------------- | -------------- | ------------------- | -------------------------------------------- |
+| `children`  | `ReactNode`             | none: required | <Since v="1.0.0" /> | The quoted words                             |
+| `source`    | string                  | none           | <Since v="1.0.0" /> | Where they came from                         |
+| `run`       | string                  | none           | <Since v="1.0.0" /> | The run they came from                       |
+| `onOpenRun` | `(run: string) => void` | none           | <Since v="1.0.0" /> | Makes the source a button that opens the run |
+| `words`     | `Partial<QuoteWords>`   | `QUOTE_WORDS`  | <Since v="1.0.0" /> | The words it shows                           |
 
 | Word   | Default                         |
 | ------ | ------------------------------- |
@@ -131,7 +131,7 @@ Words quoted from a source, with the run they came from as a native button when 
 
 ## `Figure`
 
-<Since v="unreleased" />
+<Since v="1.0.0" />
 
 An image or a drawing with its caption. An image loads only when the host allows its address; otherwise its alt text shows in words.
 
@@ -139,13 +139,13 @@ An image or a drawing with its caption. An image loads only when the host allows
 <Figure src="/figures/totals.svg" alt="Basket totals" caption="The three baskets the tests use." />
 ```
 
-| Prop       | Type                   | Default        | Added in                 | What it does                          |
-| ---------- | ---------------------- | -------------- | ------------------------ | ------------------------------------- |
-| `alt`      | string                 | none: required | <Since v="unreleased" /> | What it shows, in words               |
-| `src`      | string                 | none           | <Since v="unreleased" /> | An image's address                    |
-| `caption`  | string                 | none           | <Since v="unreleased" /> | Its caption                           |
-| `children` | `ReactNode`            | none           | <Since v="unreleased" /> | Your own drawing in place of an image |
-| `words`    | `Partial<FigureWords>` | `FIGURE_WORDS` | <Since v="unreleased" /> | The words it shows                    |
+| Prop       | Type                   | Default        | Added in            | What it does                          |
+| ---------- | ---------------------- | -------------- | ------------------- | ------------------------------------- |
+| `alt`      | string                 | none: required | <Since v="1.0.0" /> | What it shows, in words               |
+| `src`      | string                 | none           | <Since v="1.0.0" /> | An image's address                    |
+| `caption`  | string                 | none           | <Since v="1.0.0" /> | Its caption                           |
+| `children` | `ReactNode`            | none           | <Since v="1.0.0" /> | Your own drawing in place of an image |
+| `words`    | `Partial<FigureWords>` | `FIGURE_WORDS` | <Since v="1.0.0" /> | The words it shows                    |
 
 | Word      | Default                             |
 | --------- | ----------------------------------- |
@@ -153,7 +153,7 @@ An image or a drawing with its caption. An image loads only when the host allows
 
 ## `FileList`
 
-<Since v="unreleased" />
+<Since v="1.0.0" />
 
 Files an agent read or changed, each with its change in a word, its folder and its name. A file opens through the host's `openFile`, except one that was removed, from a native button that holds the whole row, never the host's `Button`.
 
@@ -161,10 +161,10 @@ Files an agent read or changed, each with its change in a word, its folder and i
 <FileList files={block.files} />
 ```
 
-| Prop    | Type                     | Default           | Added in                 | What it does                       |
-| ------- | ------------------------ | ----------------- | ------------------------ | ---------------------------------- |
-| `files` | `FileEntry[]`            | none: required    | <Since v="unreleased" /> | The files, each `{ path, change }` |
-| `words` | `Partial<FileListWords>` | `FILE_LIST_WORDS` | <Since v="unreleased" /> | The words it shows                 |
+| Prop    | Type                     | Default           | Added in            | What it does                       |
+| ------- | ------------------------ | ----------------- | ------------------- | ---------------------------------- |
+| `files` | `FileEntry[]`            | none: required    | <Since v="1.0.0" /> | The files, each `{ path, change }` |
+| `words` | `Partial<FileListWords>` | `FILE_LIST_WORDS` | <Since v="1.0.0" /> | The words it shows                 |
 
 | Word      | Default                                                                    |
 | --------- | -------------------------------------------------------------------------- |

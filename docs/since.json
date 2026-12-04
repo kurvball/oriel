@@ -10,7 +10,7 @@
   "json": {
     "recording": "0.1.0",
     "view-model": "0.1.0",
-    "field told": "unreleased"
+    "field told": "1.0.0"
   },
   "tokens": {
     "*": "0.1.0",

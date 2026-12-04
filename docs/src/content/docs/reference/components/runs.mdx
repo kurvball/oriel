@@ -11,7 +11,7 @@ for every component inside it.
 
 ## `RunRoster`
 
-<Since v="unreleased" />
+<Since v="1.0.0" />
 
 Who is working: each run as a row, nested under the run that started it, with what waiting on it costs and, while it works, what it is doing now.
 
@@ -19,14 +19,14 @@ Who is working: each run as a row, nested under the run that started it, with wh
 <RunRoster runs={model.runs} waiting={{ review: 'blocked' }} onSelect={open} />
 ```
 
-| Prop       | Type                         | Default            | Added in                 | What it does               |
-| ---------- | ---------------------------- | ------------------ | ------------------------ | -------------------------- |
-| `runs`     | `Run[]`                      | none: required     | <Since v="unreleased" /> | The runs                   |
-| `waiting`  | `Record<string, AskWaiting>` | `{}`               | <Since v="unreleased" /> | What waiting costs, by run |
-| `selected` | string                       | none               | <Since v="unreleased" /> | The current run            |
-| `now`      | epoch ms                     | the clock          | <Since v="unreleased" /> | Freezes the time           |
-| `onSelect` | `(id: string) => void`       | none               | <Since v="unreleased" /> | Makes each row a button    |
-| `words`    | `Partial<RunRosterWords>`    | `RUN_ROSTER_WORDS` | <Since v="unreleased" /> | The words it shows         |
+| Prop       | Type                         | Default            | Added in            | What it does               |
+| ---------- | ---------------------------- | ------------------ | ------------------- | -------------------------- |
+| `runs`     | `Run[]`                      | none: required     | <Since v="1.0.0" /> | The runs                   |
+| `waiting`  | `Record<string, AskWaiting>` | `{}`               | <Since v="1.0.0" /> | What waiting costs, by run |
+| `selected` | string                       | none               | <Since v="1.0.0" /> | The current run            |
+| `now`      | epoch ms                     | the clock          | <Since v="1.0.0" /> | Freezes the time           |
+| `onSelect` | `(id: string) => void`       | none               | <Since v="1.0.0" /> | Makes each row a button    |
+| `words`    | `Partial<RunRosterWords>`    | `RUN_ROSTER_WORDS` | <Since v="1.0.0" /> | The words it shows         |
 
 | Word    | Default                  |
 | ------- | ------------------------ |
@@ -35,7 +35,7 @@ Who is working: each run as a row, nested under the run that started it, with wh
 
 ## `RunTree`
 
-<Since v="unreleased" />
+<Since v="1.0.0" />
 
 Who forked what, and how each result came back, drawn by topology, never by time. Runs forked together take lanes side by side, and a lane is reused once its group is done; forks are ordered by the parent's steps. Each join says its quorum, and runs forked together that all must finish join at one point. It is a keyboard tree (arrows, Home, End, Enter) of one item per run, each with its level, so a screen reader names it by its own row; the lanes follow each row's height, so a long title wraps. Below 480 pixels wide, or with `layout="list"`, the same tree drops its lanes and indents by level.
 
@@ -43,14 +43,14 @@ Who forked what, and how each result came back, drawn by topology, never by time
 <RunTree runs={model.runs} turns={model.turns} selected={open} onSelect={setOpen} />
 ```
 
-| Prop       | Type                    | Default          | Added in                 | What it does                           |
-| ---------- | ----------------------- | ---------------- | ------------------------ | -------------------------------------- |
-| `runs`     | `Run[]`                 | none: required   | <Since v="unreleased" /> | The runs                               |
-| `turns`    | `Turn[]`                | `[]`             | <Since v="unreleased" /> | The turns, whose steps order the forks |
-| `layout`   | `'tree'` or `'list'`    | by width         | <Since v="unreleased" /> | With lanes, or indented by level       |
-| `selected` | string                  | none             | <Since v="unreleased" /> | The current run                        |
-| `onSelect` | `(id: string) => void`  | none             | <Since v="unreleased" /> | Called on Enter, Space or a click      |
-| `words`    | `Partial<RunTreeWords>` | `RUN_TREE_WORDS` | <Since v="unreleased" /> | The words it shows                     |
+| Prop       | Type                    | Default          | Added in            | What it does                           |
+| ---------- | ----------------------- | ---------------- | ------------------- | -------------------------------------- |
+| `runs`     | `Run[]`                 | none: required   | <Since v="1.0.0" /> | The runs                               |
+| `turns`    | `Turn[]`                | `[]`             | <Since v="1.0.0" /> | The turns, whose steps order the forks |
+| `layout`   | `'tree'` or `'list'`    | by width         | <Since v="1.0.0" /> | With lanes, or indented by level       |
+| `selected` | string                  | none             | <Since v="1.0.0" /> | The current run                        |
+| `onSelect` | `(id: string) => void`  | none             | <Since v="1.0.0" /> | Called on Enter, Space or a click      |
+| `words`    | `Partial<RunTreeWords>` | `RUN_TREE_WORDS` | <Since v="1.0.0" /> | The words it shows                     |
 
 | Word    | Default                                                               |
 | ------- | --------------------------------------------------------------------- |
