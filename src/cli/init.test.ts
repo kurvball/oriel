@@ -305,7 +305,9 @@ describe('oriel init', () => {
     );
     symlinkSync(join(outside, 'deep/src'), join(parent, 'src'));
     symlinkSync('../x.css', join(outside, 'deep/src/oriel-theme.css'));
-    expect(main(['init', '--dir', parent, '--force']).code).toBe(1);
+    const linkedParent = main(['init', '--dir', parent, '--force', '--components', 'lib']);
+    expect(linkedParent.code).toBe(1);
+    expect(linkedParent.err).toMatch(/^src\/oriel-theme\.css leads outside/);
     expect(existsSync(join(outside, 'deep/x.css'))).toBe(false);
     expect(existsSync(join(outside, 'deep/src/components'))).toBe(false);
     const looped = app({ 'package.json': manifest({ react: '^19.0.0' }), 'src/index.css': 'body {}\n' });
