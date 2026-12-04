@@ -1,0 +1,9 @@
+name: A person types a follow-up while the agent works, and it joins the queue
+piece: src/components/composer/Composer.stories.tsx#Queued
+steps:
+  - fill: Message
+    with: And update the changelog.
+  - click: Queue
+    role: button
+  - snapshot: Message
+    role: textbox

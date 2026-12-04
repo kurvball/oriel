@@ -1,0 +1,94 @@
+@layer oriel {
+  [data-slot='composer'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-2);
+    padding: var(--oriel-space-2);
+    border: 1px solid var(--input);
+    border-radius: var(--oriel-radius-lg);
+    background: var(--background);
+  }
+
+  [data-slot='composer']:focus-within {
+    border-color: var(--ring);
+  }
+
+  [data-slot='composer-label'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-slot='composer-input'] {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--oriel-space-1);
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    resize: vertical;
+  }
+
+  [data-slot='composer-input']:focus {
+    outline: none;
+  }
+
+  [data-slot='composer-input']::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='composer-queue'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-slot='composer-queued'] {
+    display: flex;
+    align-items: center;
+    gap: var(--oriel-space-2);
+    padding: var(--oriel-space-1) var(--oriel-space-2);
+    border-radius: var(--oriel-radius-md);
+    background: var(--muted);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='composer-queued-text'] {
+    flex: 1;
+  }
+
+  [data-slot='composer-attachments'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--oriel-space-2);
+  }
+
+  [data-slot='composer-bar'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--oriel-space-2);
+  }
+
+  [data-slot='composer-keys'] {
+    flex: 1;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-oriel-reason] {
+    flex-basis: 100%;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+    text-align: end;
+  }
+}
