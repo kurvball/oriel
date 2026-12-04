@@ -1,0 +1,48 @@
+name: Propose a component
+description: A new component, slot or variant, checked against the belongs test before any code is written.
+title: 'Component: '
+labels: ['proposal']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Oriel takes a component only when it passes the [belongs test](https://github.com/kurvball/oriel/blob/main/CONTRIBUTING.md#the-belongs-test). First check that no component, slot or variant already covers the need. Write the proposal yourself, as the [AI policy](https://github.com/kurvball/oriel/blob/main/AI_POLICY.md) asks.
+  - type: textarea
+    id: need
+    attributes:
+      label: The need
+      description: The moment a person meets, in a product, that no component draws today.
+    validations:
+      required: true
+  - type: textarea
+    id: anatomy
+    attributes:
+      label: Its anatomy
+      description: The slots (`data-slot` names), the states (`data-*` attributes), the props, and the words it shows.
+    validations:
+      required: true
+  - type: textarea
+    id: stories
+    attributes:
+      label: The stories it will ship
+      description: One per state, each a frozen moment with its data in args.
+    validations:
+      required: true
+  - type: checkboxes
+    id: belongs
+    attributes:
+      label: The belongs test
+      options:
+        - label: It draws the run model or a moment any agent product has, not one product's own concept.
+          required: true
+        - label: Every visible word is a prop, with a plain English default.
+          required: true
+        - label: It takes the run model or plain props, never a product's own types or events.
+          required: true
+        - label: A second product could use it, or it closes one of Oriel's six gaps.
+          required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where it came from
+      description: A public product, a pattern you have seen, or your own design. Name no private project.

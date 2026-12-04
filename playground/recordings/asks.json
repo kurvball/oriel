@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "title": "Add a gift message",
+  "events": [
+    {
+      "type": "run.started",
+      "at": "2026-01-15T11:50:02.000Z",
+      "run": {
+        "id": "b1e5c3d4-asks",
+        "title": "Add a gift message",
+        "model": "claude-opus-5-5"
+      }
+    },
+    {
+      "type": "turn.started",
+      "at": "2026-01-15T11:50:02.000Z",
+      "turn": {
+        "id": "b1e5c3d4-asks:b1e5-0001",
+        "run": "b1e5c3d4-asks",
+        "speaker": {
+          "kind": "person",
+          "name": "You"
+        },
+        "attachments": []
+      }
+    },
+    {
+      "type": "turn.text",
+      "at": "2026-01-15T11:50:02.000Z",
+      "turn": "b1e5c3d4-asks:b1e5-0001",
+      "text": "Add a gift message to the checkout.",
+      "mode": "replace"
+    },
+    {
+      "type": "turn.ended",
+      "at": "2026-01-15T11:50:02.000Z",
+      "turn": "b1e5c3d4-asks:b1e5-0001",
+      "state": "done"
+    },
+    {
+      "type": "turn.started",
+      "at": "2026-01-15T11:50:05.000Z",
+      "turn": {
+        "id": "b1e5c3d4-asks:b1e5-0002",
+        "run": "b1e5c3d4-asks",
+        "speaker": {
+          "kind": "agent",
+          "name": "Claude"
+        }
+      }
+    },
+    {
+      "type": "step.started",
+      "at": "2026-01-15T11:50:05.000Z",
+      "turn": "b1e5c3d4-asks:b1e5-0002",
+      "step": {
+        "id": "toolu_q1",
+        "kind": "note",
+        "label": "Asked you a question"
+      }
+    },
+    {
+      "type": "ask.opened",
+      "at": "2026-01-15T11:50:05.000Z",
+      "ask": {
+        "id": "toolu_q1:1",
+        "run": "b1e5c3d4-asks",
+        "step": "toolu_q1",
+        "from": "Claude",
+        "says": "Where should the gift message go?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "On the basket page"
+          },
+          {
+            "id": "2",
+            "label": "After payment"
+          }
+        ],
+        "other": true,
+        "waiting": "blocked"
+      }
+    },
+    {
+      "type": "ask.opened",
+      "at": "2026-01-15T11:50:05.000Z",
+      "ask": {
+        "id": "toolu_q1:2",
+        "run": "b1e5c3d4-asks",
+        "step": "toolu_q1",
+        "from": "Claude",
+        "says": "How long may a message be?",
+        "choices": [
+          {
+            "id": "1",
+            "label": "140 characters"
+          },
+          {
+            "id": "2",
+            "label": "500 characters"
+          }
+        ],
+        "other": true,
+        "waiting": "blocked"
+      }
+    },
+    {
+      "type": "step.ended",
+      "at": "2026-01-15T11:50:25.000Z",
+      "step": "toolu_q1",
+      "state": "ok"
+    },
+    {
+      "type": "ask.closed",
+      "at": "2026-01-15T11:50:25.000Z",
+      "ask": "toolu_q1:1",
+      "state": "answered",
+      "answer": {
+        "choice": "1",
+        "by": "You"
+      }
+    },
+    {
+      "type": "ask.closed",
+      "at": "2026-01-15T11:50:25.000Z",
+      "ask": "toolu_q1:2",
+      "state": "answered",
+      "answer": {
+        "text": "Up to 200 characters",
+        "by": "You"
+      }
+    },
+    {
+      "type": "step.started",
+      "at": "2026-01-15T11:50:28.000Z",
+      "turn": "b1e5c3d4-asks:b1e5-0002",
+      "step": {
+        "id": "toolu_q2",
+        "kind": "note",
+        "label": "Asked you to approve the approach"
+      }
+    },
+    {
+      "type": "ask.opened",
+      "at": "2026-01-15T11:50:28.000Z",
+      "ask": {
+        "id": "toolu_q2:approve",
+        "run": "b1e5c3d4-asks",
+        "step": "toolu_q2",
+        "from": "Claude",
+        "says": "Approve this approach?",
+        "choices": [
+          {
+            "id": "approve",
+            "label": "Approve",
+            "intent": "approve"
+          },
+          {
+            "id": "decline",
+            "label": "Keep refining",
+            "intent": "decline"
+          }
+        ],
+        "waiting": "blocked"
+      }
+    },
+    {
+      "type": "doc.set",
+      "at": "2026-01-15T11:50:28.000Z",
+      "doc": {
+        "id": "toolu_q2:approach",
+        "title": "Gift messages",
+        "state": "ready",
+        "sections": [
+          {
+            "id": "the-field",
+            "heading": "The field",
+            "state": "ready",
+            "blocks": [
+              {
+                "kind": "text",
+                "text": "A text field on the basket page, up to 200 characters."
+              }
+            ]
+          },
+          {
+            "id": "where-it-shows",
+            "heading": "Where it shows",
+            "state": "ready",
+            "blocks": [
+              {
+                "kind": "text",
+                "text": "On the packing slip and in the order email."
+              }
+            ]
+          }
+        ],
+        "run": "b1e5c3d4-asks",
+        "kind": "Approach"
+      }
+    },
+    {
+      "type": "step.ended",
+      "at": "2026-01-15T11:50:43.000Z",
+      "step": "toolu_q2",
+      "state": "ok"
+    },
+    {
+      "type": "ask.closed",
+      "at": "2026-01-15T11:50:43.000Z",
+      "ask": "toolu_q2:approve",
+      "state": "answered",
+      "answer": {
+        "choice": "approve",
+        "by": "You"
+      }
+    },
+    {
+      "type": "turn.text",
+      "at": "2026-01-15T11:50:46.000Z",
+      "turn": "b1e5c3d4-asks:b1e5-0002",
+      "text": "Approved. I'll start with the field on the basket page.",
+      "mode": "append"
+    },
+    {
+      "type": "turn.ended",
+      "at": "2026-01-15T11:50:46.000Z",
+      "turn": "b1e5c3d4-asks:b1e5-0002",
+      "state": "done"
+    },
+    {
+      "type": "run.state",
+      "at": "2026-01-15T11:50:46.000Z",
+      "run": "b1e5c3d4-asks",
+      "state": "done"
+    }
+  ]
+}

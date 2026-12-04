@@ -1,0 +1,57 @@
+@layer oriel {
+  [data-slot='live-line'] {
+    display: flex;
+    align-items: center;
+    gap: var(--oriel-space-2);
+    min-height: 1.75rem;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='live-line-mark'] {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--oriel-working);
+    animation: oriel-pulse 1.6s ease-in-out infinite;
+  }
+
+  [data-slot='live-line'][data-state='waiting'] [data-slot='live-line-mark'] {
+    background: var(--oriel-waiting);
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='live-line-mark'] {
+      animation: none;
+    }
+  }
+
+  [data-motion='reduced'] [data-slot='live-line-mark'] {
+    animation: none;
+  }
+
+  [data-slot='live-line-activity'] {
+    color: var(--foreground);
+  }
+
+  [data-slot='live-line-elapsed'] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot='live-line-stop'] {
+    margin-inline-start: auto;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='live-line-mark'] {
+      border: 1px solid CanvasText;
+      background: CanvasText;
+    }
+
+    [data-slot='live-line'][data-state='waiting'] [data-slot='live-line-mark'] {
+      background: Canvas;
+    }
+  }
+}

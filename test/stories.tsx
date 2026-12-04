@@ -1,0 +1,48 @@
+import { cleanup, render } from '@testing-library/react';
+import axe from 'axe-core';
+import type { ComponentType, ReactNode } from 'react';
+import { expect } from 'vitest';
+
+export interface StoryModule {
+  default: {
+    title: string;
+    component: ComponentType<Record<string, unknown>>;
+    args?: Record<string, unknown>;
+  };
+  [name: string]: unknown;
+}
+
+interface Story {
+  args?: Record<string, unknown>;
+  render?: (args: Record<string, unknown>) => ReactNode;
+}
+
+export function storiesOf(module: StoryModule): [string, Story][] {
+  return Object.entries(module).filter(([name]) => name !== 'default' && !name.startsWith('__')) as [
+    string,
+    Story,
+  ][];
+}
+
+export function renderStory(module: StoryModule, story: Story) {
+  const args = { ...module.default.args, ...story.args };
+  const Component = module.default.component;
+  return render(<>{story.render ? story.render(args) : <Component {...args} />}</>);
+}
+
+const RULES = { 'color-contrast': { enabled: false }, region: { enabled: false } };
+
+export async function checkStories(module: StoryModule): Promise<void> {
+  for (const [name, story] of storiesOf(module)) {
+    const { container } = renderStory(module, story);
+    const result = await axe.run(container, { rules: RULES });
+    const found = result.violations.map(
+      (violation) => `${name}: ${violation.id} (${violation.nodes.length})`,
+    );
+    expect(found).toEqual([]);
+    expect(container.querySelectorAll('button[disabled]').length, `${name} renders a disabled button`).toBe(
+      0,
+    );
+    cleanup();
+  }
+}

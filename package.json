@@ -1,0 +1,106 @@
+{
+  "name": "@kurvball/oriel",
+  "version": "0.0.0",
+  "private": true,
+  "description": "React components and hooks for AI products: the moments a person watches agents work, steps in and decides. They draw a neutral run model, and run nothing themselves.",
+  "keywords": [
+    "react",
+    "ui",
+    "agents",
+    "ai",
+    "chat",
+    "streaming",
+    "claude-code",
+    "accessibility"
+  ],
+  "license": "MIT",
+  "author": "Kurvball",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kurvball/oriel.git"
+  },
+  "homepage": "https://oriel.kurvball.ca",
+  "bugs": {
+    "url": "https://github.com/kurvball/oriel/issues"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "oriel": "./dist/cli/oriel.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./hooks": {
+      "types": "./dist/primitives/index.d.ts",
+      "default": "./dist/primitives/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./theme.css": "./dist/theme.css",
+    "./schema/v1/*": "./schema/v1/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath scripts/hooks || true",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/styles.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --maxWorkers=1",
+    "lint": "node scripts/private-names.ts && node scripts/no-baseline.ts && node scripts/docs-check.ts && node docs/scripts/props.ts && prettier --check . && oxlint --deny-warnings src scripts test playground docs/scripts && ashlar check",
+    "format": "prettier --write .",
+    "tokens": "node scripts/tokens.ts",
+    "smoke": "node scripts/smoke.ts",
+    "playground": "vite --config playground/vite.config.ts",
+    "playground:build": "vite build --config playground/vite.config.ts",
+    "prepack": "pnpm build",
+    "docs:build": "pnpm --filter oriel-docs build",
+    "docs:dev": "pnpm --filter oriel-docs dev",
+    "docs:preview": "pnpm --filter oriel-docs preview",
+    "changeset": "changeset",
+    "release:version": "changeset version && node scripts/changelog.ts && prettier --write CHANGELOG.md package.json docs/since.json",
+    "release:publish": "node scripts/release.ts",
+    "browsers": "node scripts/browsers.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@changesets/cli": "3.0.3",
+    "@kurvball/ashlar": "https://github.com/kurvball/ashlar/releases/download/v1.2.0/kurvball-ashlar-1.2.0.tgz",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "^22.20.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "ajv": "8.20.0",
+    "axe-core": "4.14.1",
+    "jsdom": "31.0.1",
+    "oxlint": "1.96.0",
+    "playwright-core": "1.64.1",
+    "prettier": "3.10.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

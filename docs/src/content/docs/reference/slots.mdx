@@ -1,0 +1,39 @@
+---
+title: Slots and data attributes
+description: Every data-slot name and state attribute Oriel's components render, which your CSS can select and which are public API.
+type: reference
+---
+
+import Since from '../../../components/Since.astro';
+
+Every named part of a component carries `data-slot`, and its state carries a `data-*` attribute. Select them in your
+own CSS to style Oriel without its stylesheet, or on top of it:
+
+```css title="app.css"
+[data-slot='live-line'][data-state='waiting'] [data-slot='live-line-mark'] {
+  background: var(--warning);
+}
+```
+
+Slots and attributes are public API. Renaming or removing one is a major release.
+
+## Buttons
+
+<Since v="unreleased" />
+
+Every button Oriel renders carries `data-oriel-button`, set to its look: `plain`, `primary`, `quiet` or `danger`. A
+button that can't be used yet has `aria-disabled="true"`, stays focusable, and is described by its reason in words: a
+`span` right after it, with the slot `<slot>-reason` (`composer-send-reason`, for one) and the attribute
+`data-oriel-reason`.
+
+## `LiveLine`
+
+<Since v="unreleased" />
+
+| Slot                 | Element  | What it holds                                   |
+| -------------------- | -------- | ----------------------------------------------- |
+| `live-line`          | `div`    | The line. `data-state`: `working` or `waiting`. |
+| `live-line-mark`     | `span`   | The mark, hidden from screen readers            |
+| `live-line-activity` | `output` | What the agent is doing now                     |
+| `live-line-elapsed`  | `span`   | The elapsed time, with the role `timer`         |
+| `live-line-stop`     | `button` | Stop                                            |

@@ -1,0 +1,92 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const FOLDER = fileURLToPath(new URL('../src/tokens/', import.meta.url));
+
+type Group = { [key: string]: unknown };
+
+interface Token {
+  path: string[];
+  type: string;
+  value: unknown;
+}
+
+export function flatten(group: Group, path: string[] = [], type = ''): Token[] {
+  const here = typeof group.$type === 'string' ? group.$type : type;
+  if ('$value' in group) return [{ path, type: here, value: group.$value }];
+  return Object.entries(group)
+    .filter(([key]) => !key.startsWith('$'))
+    .flatMap(([key, child]) => flatten(child as Group, [...path, key], here));
+}
+
+export function nameOf(path: string[]): string {
+  const [first, second, ...rest] = path;
+  if (first === 'color' && second === 'base') return `--${rest.join('-')}`;
+  if (first === 'color' && second === 'oriel') return `--oriel-${rest.join('-')}`;
+  return `--oriel-${path.join('-')}`;
+}
+
+function quoteFont(name: string): string {
+  return /^[a-z-]+$/i.test(name) && !name.includes(' ') ? name : `'${name}'`;
+}
+
+export function valueOf(token: Token): string {
+  const { value } = token;
+  if (typeof value === 'string' && /^\{.+\}$/.test(value))
+    return `var(${nameOf(value.slice(1, -1).split('.'))})`;
+  if (token.type === 'color' && value && typeof value === 'object') {
+    const { colorSpace, components } = value as { colorSpace: string; components: number[] };
+    return `${colorSpace}(${components.join(' ')})`;
+  }
+  if (token.type === 'dimension' && value && typeof value === 'object') {
+    const { value: amount, unit } = value as { value: number; unit: string };
+    return `${amount}${unit}`;
+  }
+  if (token.type === 'fontFamily' && Array.isArray(value)) return value.map(String).map(quoteFont).join(', ');
+  return String(value);
+}
+
+const read = (name: string): Group =>
+  JSON.parse(readFileSync(`${FOLDER}${name}.tokens.json`, 'utf8')) as Group;
+
+function block(selector: string, tokens: Token[], indent = '  '): string {
+  const lines = tokens.map((token) => `${indent}  ${nameOf(token.path)}: ${valueOf(token)};`);
+  return [`${indent}${selector} {`, ...lines, `${indent}}`].join('\n');
+}
+
+export function tokensCss(load: (name: string) => Group = read): string {
+  const base = flatten(load('base'));
+  const light = flatten(load('light'));
+  const dark = flatten(load('dark'));
+  const parts = [
+    block(':root', [...base, ...light]),
+    block("[data-theme='light']", light),
+    [
+      '  @media (prefers-color-scheme: dark) {',
+      block(":root:not([data-theme='light'])", dark, '    '),
+      '  }',
+    ].join('\n'),
+    block("[data-theme='dark']", dark),
+    block("[data-contrast='more']", flatten(load('contrast-more'))),
+    block("[data-density='compact']", flatten(load('density-compact'))),
+    block("[data-text-scale='large']", flatten(load('text-large'))),
+  ];
+  return `@layer oriel.tokens {\n${parts.join('\n\n')}\n}\n`;
+}
+
+export function themeCss(load: (name: string) => Group = read): string {
+  const colors = flatten(load('light')).filter((token) => token.path[1] === 'oriel');
+  const lines = [
+    ...colors.map((token) => `  --color-oriel-${token.path.slice(2).join('-')}: var(${nameOf(token.path)});`),
+    '  --font-sans: var(--oriel-font-sans);',
+    '  --font-serif: var(--oriel-font-serif);',
+    '  --font-mono: var(--oriel-font-mono);',
+  ];
+  return `@theme inline {\n${lines.join('\n')}\n}\n`;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  writeFileSync(`${FOLDER}tokens.css`, tokensCss());
+  writeFileSync(`${FOLDER}theme.css`, themeCss());
+  process.stdout.write('Wrote src/tokens/tokens.css and src/tokens/theme.css from the token files.\n');
+}
