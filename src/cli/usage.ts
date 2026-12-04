@@ -47,6 +47,27 @@ export const COMMANDS: Command[] = [
     options: [{ flag: '--json', says: 'Prints it as JSON, as schema/v1/show.schema.json describes.' }],
   },
   {
+    name: 'init',
+    args: '',
+    says: "Sets Oriel up in a React 19 app, run at its root: imports Oriel's stylesheet into the app's CSS (and its Tailwind theme with Tailwind 4), writes oriel-theme.css with Oriel's colours and fonts to change, and writes a first component, FirstThread, with the recording it replays. It only adds lines and never replaces a file.",
+    options: [
+      { flag: '--dir', value: '<path>', says: "The app's root, if not the current folder." },
+      {
+        flag: '--css',
+        value: '<file>',
+        says: "The CSS file to import Oriel into, if not the one it finds (shadcn's, or the one that imports Tailwind).",
+      },
+      {
+        flag: '--components',
+        value: '<folder>',
+        says: 'Where to write FirstThread, if not components/oriel.',
+      },
+      { flag: '--dry-run', says: 'Says what it would change, and changes nothing.' },
+      { flag: '--force', says: 'Writes oriel-theme.css and the first component again, over the ones there.' },
+      { flag: '--json', says: 'Prints what it changed as JSON, as schema/v1/init.schema.json describes.' },
+    ],
+  },
+  {
     name: 'mcp',
     args: '',
     says: "Serves list, show and record as MCP tools on stdio, for an agent's client to start. Each answers with the JSON its command prints, and the oriel skill teaches the loop.",
@@ -58,7 +79,10 @@ export const COMMANDS: Command[] = [
 
 export const EXIT_CODES: { code: number; says: string }[] = [
   { code: 0, says: 'The command did what it was asked.' },
-  { code: 1, says: "The transcript doesn't exist, or holds no JSON lines." },
+  {
+    code: 1,
+    says: "It couldn't do it: the transcript doesn't exist or holds no JSON lines, no component has that name, or init can't set Oriel up in that app (no package.json, no React 19, or a path outside the app).",
+  },
   { code: 2, says: 'The command or an option is wrong.' },
 ];
 

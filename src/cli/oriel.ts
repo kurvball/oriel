@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { listCommand, showCommand } from './components.ts';
+import { initCommand } from './init.ts';
 import { serve } from './mcp.ts';
 import { record, summary } from './record.ts';
 import { usage } from './usage.ts';
@@ -53,6 +54,7 @@ export function main(args: string[]): Said {
   if (command === 'record') return recordCommand(rest);
   if (command === 'list') return listCommand(rest);
   if (command === 'show') return showCommand(rest);
+  if (command === 'init') return initCommand(rest);
   if (command === 'mcp' && (rest.includes('--help') || rest.includes('help')))
     return { code: 0, out: `${USAGE}\n`, err: '' };
   if (command === 'mcp')

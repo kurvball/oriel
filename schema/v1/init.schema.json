@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oriel.kurvball.ca/schema/v1/init.schema.json",
+  "title": "oriel init --json",
+  "description": "What `oriel init --json` prints: the app it found, each file it wrote, edited or kept, and what is left to do. With `dryRun`, nothing was changed, and each file says what would be.",
+  "type": "object",
+  "properties": {
+    "v": { "const": 1 },
+    "root": { "type": "string", "description": "The app's root, an absolute path." },
+    "dryRun": { "type": "boolean", "description": "True when nothing was changed." },
+    "app": {
+      "type": "object",
+      "description": "What it found in the app.",
+      "properties": {
+        "name": { "type": "string", "description": "The app's name from its package.json, or \"this app\" when it has none." },
+        "react": { "type": "string", "description": "The React version installed, else the app's react version range." },
+        "tailwind": { "type": "boolean", "description": "Tailwind 4 is a dependency." },
+        "shadcn": { "type": "boolean", "description": "A shadcn components.json is at the root." },
+        "next": { "type": "boolean", "description": "Next.js is a dependency." }
+      },
+      "required": ["name", "react", "tailwind", "shadcn", "next"]
+    },
+    "files": {
+      "type": "array",
+      "description": "Each file, in the order they were changed.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "From the app's root, with forward slashes." },
+          "change": {
+            "enum": ["write", "edit", "keep"],
+            "description": "write: a new file, or one --force wrote again. edit: lines added to a file of the app's. keep: left as it was."
+          },
+          "what": { "type": "string", "description": "What it holds or what changed, in words." }
+        },
+        "required": ["path", "change", "what"]
+      }
+    },
+    "next": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "What is left to do, in words."
+    }
+  },
+  "required": ["v", "root", "dryRun", "app", "files", "next"]
+}

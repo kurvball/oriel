@@ -11,14 +11,22 @@
     "list --json": "1.3.0",
     "show": "1.3.0",
     "show --json": "1.3.0",
-    "mcp": "1.3.0"
+    "mcp": "1.3.0",
+    "init": "unreleased",
+    "init --dir": "unreleased",
+    "init --css": "unreleased",
+    "init --components": "unreleased",
+    "init --dry-run": "unreleased",
+    "init --force": "unreleased",
+    "init --json": "unreleased"
   },
   "json": {
     "recording": "0.1.0",
     "view-model": "0.1.0",
     "field told": "1.0.0",
     "list": "1.3.0",
-    "show": "1.3.0"
+    "show": "1.3.0",
+    "init": "unreleased"
   },
   "tokens": {
     "*": "0.1.0",

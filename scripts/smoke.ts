@@ -123,6 +123,15 @@ function smoke(): void {
       'oriel list names Thread',
     );
     assert.match(must(bin, ['show', 'Thread'], project), /^Thread, from @kurvball\/oriel/);
+    mkdirSync(join(project, 'src'));
+    writeFileSync(join(project, 'src/index.css'), 'body {}\n');
+    const initialised = JSON.parse(must(bin, ['init', '--json'], project)) as { files: { change: string }[] };
+    assert.deepEqual(
+      initialised.files.map((file) => file.change),
+      ['write', 'edit', 'write', 'write'],
+      'oriel init writes the theme and the first component, and edits the CSS',
+    );
+    assert.match(readFileSync(join(project, 'src/oriel-theme.css'), 'utf8'), /--oriel-working: oklch/);
     const served = spawnSync(bin, ['mcp'], {
       cwd: project,
       encoding: 'utf8',
@@ -154,7 +163,7 @@ function smoke(): void {
     ].join('\n');
     must(process.execPath, ['--input-type=module', '-e', selection], project);
     process.stdout.write(
-      `The ${tarball} tarball installs, every entry loads with the Acta it carries, ./highlight colours code, ./selection-ask loads with Base UI, the agent skill ships, and oriel record, list, show and mcp run in a fresh project.\n`,
+      `The ${tarball} tarball installs, every entry loads with the Acta it carries, ./highlight colours code, ./selection-ask loads with Base UI, the agent skill ships, and oriel record, list, show, mcp and init run in a fresh project.\n`,
     );
   } finally {
     if (KEEP) process.stdout.write(`Kept ${work}\n`);
