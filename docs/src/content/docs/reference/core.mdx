@@ -8,7 +8,18 @@ import Since from '../../../components/Since.astro';
 
 Import from `@kurvball/oriel/core`. Nothing here imports React, touches the DOM or reads a file, so it runs in a
 browser, a desktop app's main process, a server or a test. The model's types, such as `Run`, `Turn` and `ViewModel`,
-come from here too. See [JSON contract](/reference/json/) for every field.
+come from here too.
+
+## Where the core comes from
+
+<Since v="unreleased" />
+
+The run model, its reducer, the readers and scrubbing are Acta's (https://github.com/kurvball/acta), the family's
+one record of an agent's run, which Oriel carries inside its own package. `@kurvball/oriel/core` re-exports them under
+the names Oriel 1.0 gave them, with everything else Acta's root exports: `canonical`, a turn's calls and usage, ask
+kinds, todo lists and checkpoints. `ViewModel` is Acta's `RunModel`, and a `Recording` is Acta's record with its
+`source` optional, so a recording Oriel 1.0 wrote still replays. Acta's schemas, `@kurvball/acta/schema/v1/*`, describe
+every field; Oriel's own [JSON contract](/reference/json/) is 1.0's, frozen.
 
 ## `reduce`
 
@@ -88,7 +99,8 @@ for await (const message of query({ prompt })) send(reader.read(message, new Dat
 <Since v="0.1.0" />
 
 `fromClaudeCode(lines, options?)` reads a whole transcript into a recording, in time order. It takes the reader's
-options, and `subagents`: each sub-agent's lines, by its agent id.
+options, and `subagents`: each sub-agent's lines, by its agent id. Since 1.1 it scrubs what it returns, as every Acta
+reader does; `{ scrub: false }` gives 1.0's output.
 
 ```ts title="record.ts"
 const recording = fromClaudeCode(lines, { subagents: { a1card: cardLines } });
