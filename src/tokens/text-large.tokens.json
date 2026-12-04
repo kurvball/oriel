@@ -1,0 +1,41 @@
+{
+  "text": {
+    "$type": "dimension",
+    "xs": {
+      "$value": {
+        "value": 0.875,
+        "unit": "rem"
+      }
+    },
+    "sm": {
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 1.125,
+        "unit": "rem"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 1.25,
+        "unit": "rem"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      }
+    },
+    "2xl": {
+      "$value": {
+        "value": 2,
+        "unit": "rem"
+      }
+    }
+  }
+}

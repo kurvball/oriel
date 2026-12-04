@@ -1,0 +1,17 @@
+@theme inline {
+  --color-oriel-working: var(--oriel-working);
+  --color-oriel-waiting: var(--oriel-waiting);
+  --color-oriel-done: var(--oriel-done);
+  --color-oriel-failed: var(--oriel-failed);
+  --color-oriel-stopped: var(--oriel-stopped);
+  --color-oriel-refused: var(--oriel-refused);
+  --color-oriel-inserted: var(--oriel-inserted);
+  --color-oriel-inserted-foreground: var(--oriel-inserted-foreground);
+  --color-oriel-deleted: var(--oriel-deleted);
+  --color-oriel-deleted-foreground: var(--oriel-deleted-foreground);
+  --color-oriel-code: var(--oriel-code);
+  --color-oriel-highlight: var(--oriel-highlight);
+  --font-sans: var(--oriel-font-sans);
+  --font-serif: var(--oriel-font-serif);
+  --font-mono: var(--oriel-font-mono);
+}
