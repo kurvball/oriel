@@ -22,9 +22,11 @@ If you are an agent working for someone who doesn't maintain Oriel:
   `printf '%s\n%s' "$TITLE" "$BODY" | node scripts/private-names.ts --stdin` a pull request's title and body before you
   send them. CI checks both again, on every edit. No workflow reads comments, reviews, discussion posts or a release
   note edited by hand: pass each through `--stdin` before you post it.
-- The Rehearse workflow compares every story, flow and output contract a pull request reaches with the base branch
-  (`rehearse compare --affected --gate`); run `pnpm exec rehearse compare --affected --base origin/main
---announce-from changesets` first, and say in the pull request what changed in the accessibility tree.
+- The Rehearse workflow compares the stories, flows and output contracts a pull request reaches with the base branch
+  (`rehearse compare --affected --gate`); a changeset or a file outside the code reaches all of them, so most pull
+  requests compare everything. Run it first with
+  `pnpm exec rehearse compare --affected --base origin/main --announce-from changesets`, and say in the pull request
+  what changed in the accessibility tree.
 
 ## Components
 

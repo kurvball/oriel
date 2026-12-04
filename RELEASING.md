@@ -76,8 +76,9 @@ optional field is the only edit a v1 schema takes.
 3. Open the pull request. CI runs `changeset status --since=origin/<base>` and fails when the pull request has no
    changeset. The "Private names" workflow checks the tracked files, the pull request's title, body and branch, and
    every commit message, again on every edit (`scripts/private-names.ts`; AGENTS.md says why). The "Rehearse"
-   workflow compares every story, flow and output contract the pull request reaches with the base branch, and fails
-   on one that changed until the changeset announces it, in a fenced `announce` block after the summary, one scenario a
+   workflow compares the stories, flows and output contracts the pull request reaches with the base branch (most pull
+   requests reach all of them, since a changeset does), and fails on one that fails on the head or doesn't run, and on
+   one that changed until the changeset announces it, in a fenced `announce` block after the summary, one scenario a
    line, each ending with ` — why` when the summary doesn't say it:
 
    ````markdown title=".changeset/ask-row-badge.md"
