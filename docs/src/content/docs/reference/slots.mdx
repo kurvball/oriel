@@ -18,7 +18,7 @@ own CSS to style Oriel without its stylesheet, or on top of it:
 Slots and attributes are public API. Renaming or removing one is a major release.
 
 Oriel sets no style inline. Text that speaks only to screen readers (`thread-announce`, `code-block-status`,
-`state-view-status`, `failure-status`, `selection-ask-status`) carries `data-oriel-hidden`, and Oriel's stylesheet hides
+`state-view-status`, `failure-status`, `selection-ask-status`, `document-status`) carries `data-oriel-hidden`, and Oriel's stylesheet hides
 it visually. An app that leaves the stylesheet out hides it with its own rule:
 
 ```css title="app.css"
@@ -338,3 +338,108 @@ button that can't be used yet has `aria-disabled="true"`, stays focusable, and i
 | `selection-ask-input`  | `input`  | Its text                                               |
 | `selection-ask-send`   | `button` | Ask                                                    |
 | `selection-ask-status` | `span`   | The polite status that says it opened, visually hidden |
+
+## `Document`
+
+<Since v="unreleased" />
+
+| Slot                 | Element   | What it holds                                              |
+| -------------------- | --------- | ---------------------------------------------------------- |
+| `document`           | `article` | The document, named by its title. `data-state`.            |
+| `document-header`    | `header`  | Its kind, title and actions                                |
+| `document-kind`      | `p`       | Its kind and state                                         |
+| `document-kind-word` | `span`    | Its kind                                                   |
+| `document-state`     | `span`    | Its state                                                  |
+| `document-title`     | `h1, h2`  | Its title                                                  |
+| `document-actions`   | `div`     | Copy and your actions                                      |
+| `document-copy`      | `button`  | Copy                                                       |
+| `document-status`    | `span`    | The polite status that says it was copied, visually hidden |
+| `document-empty`     | `p`       | The words when it has no sections                          |
+
+## `DocSection`
+
+<Since v="unreleased" />
+
+| Slot                      | Element    | What it holds                                    |
+| ------------------------- | ---------- | ------------------------------------------------ |
+| `doc-section`             | `section`  | The section, named by its heading. `data-state`. |
+| `doc-section-heading`     | `h2 to h4` | Its heading                                      |
+| `doc-section-state`       | `p`        | Writing or Changed                               |
+| `doc-section-show-change` | `button`   | Show what changed                                |
+| `doc-section-change`      | `div`      | What changed                                     |
+
+## `Callout`
+
+<Since v="unreleased" />
+
+| Slot            | Element | What it holds                                   |
+| --------------- | ------- | ----------------------------------------------- |
+| `callout`       | `div`   | The callout, with the role `note`. `data-tone`. |
+| `callout-title` | `p`     | Its title                                       |
+| `callout-body`  | `div`   | What it says                                    |
+
+## `Quote`
+
+<Since v="unreleased" />
+
+| Slot           | Element      | What it holds                              |
+| -------------- | ------------ | ------------------------------------------ |
+| `quote`        | `figure`     | The quote                                  |
+| `quote-text`   | `blockquote` | The quoted words                           |
+| `quote-source` | `figcaption` | Where they came from                       |
+| `quote-run`    | `button`     | The source, as a button that opens the run |
+
+## `Figure`
+
+<Since v="unreleased" />
+
+| Slot             | Element      | What it holds                                            |
+| ---------------- | ------------ | -------------------------------------------------------- |
+| `figure`         | `figure`     | The figure. `data-blocked` when its image wasn't loaded. |
+| `figure-image`   | `img`        | An image the host allowed                                |
+| `figure-blocked` | `p`          | The alt text, as an image's name, when it wasn't loaded  |
+| `figure-caption` | `figcaption` | Its caption                                              |
+
+## `FileList`
+
+<Since v="unreleased" />
+
+| Slot               | Element  | What it holds                       |
+| ------------------ | -------- | ----------------------------------- |
+| `file-list`        | `ul`     | The files                           |
+| `file-list-item`   | `li`     | One file. `data-change`.            |
+| `file-list-open`   | `button` | The file, as a button that opens it |
+| `file-list-change` | `span`   | Its change, in a word               |
+| `file-list-folder` | `span`   | Its folder                          |
+| `file-list-name`   | `span`   | Its name                            |
+| `file-list-empty`  | `p`      | The words when there are no files   |
+
+## `RunRoster`
+
+<Since v="unreleased" />
+
+| Slot                  | Element | What it holds                        |
+| --------------------- | ------- | ------------------------------------ |
+| `run-roster`          | `ul`    | The runs                             |
+| `run-roster-item`     | `li`    | One run, with its row. `data-state`. |
+| `run-roster-activity` | `p`     | What a working run does now          |
+| `run-roster-empty`    | `p`     | The words when there are no runs     |
+
+## `RunTree`
+
+<Since v="unreleased" />
+
+| Slot             | Element  | What it holds                              |
+| ---------------- | -------- | ------------------------------------------ |
+| `run-tree`       | `div`    | The tree. `data-layout`: `tree` or `list`. |
+| `run-tree-lanes` | `svg`    | The lanes, hidden from screen readers      |
+| `run-tree-spine` | `line`   | A run's lane                               |
+| `run-tree-fork`  | `path`   | A fork from the parent's lane              |
+| `run-tree-join`  | `path`   | A join back. `data-quorum`.                |
+| `run-tree-dot`   | `circle` | A run's mark. `data-state`.                |
+| `run-tree-list`  | `ul`     | The keyboard tree, with the role `tree`    |
+| `run-tree-item`  | `li`     | One run, a `treeitem`. `data-state`.       |
+| `run-tree-row`   | `span`   | Its title, status word and join            |
+| `run-tree-title` | `span`   | Its title                                  |
+| `run-tree-joins` | `span`   | How it joins back                          |
+| `run-tree-group` | `ul`     | Its child runs, a `group`                  |
