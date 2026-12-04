@@ -1,0 +1,35 @@
+@layer oriel {
+  [data-slot='thread'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  [data-slot='thread-log'] {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 var(--oriel-space-3);
+    overscroll-behavior: contain;
+  }
+
+  [data-slot='thread-log']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  [data-slot='thread-empty'] {
+    padding: var(--oriel-space-5) 0;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+
+  [data-slot='thread-jump'] {
+    position: absolute;
+    inset-block-end: var(--oriel-space-3);
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 2px 8px oklch(0 0 0 / 15%);
+  }
+}

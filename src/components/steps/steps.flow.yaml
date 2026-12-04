@@ -1,0 +1,9 @@
+name: A person opens the steps, then a step's output
+piece: src/components/steps/Steps.stories.tsx#Folded
+steps:
+  - click: Worked for 1m 3s · 6 steps
+    role: button
+  - click: Ran the basket tests Done 14s
+    role: button
+  - snapshot: Ran the basket tests Done 14s
+    role: button
