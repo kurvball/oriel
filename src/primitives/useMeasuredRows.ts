@@ -15,12 +15,12 @@ const same = (a: MeasuredRows | null, b: MeasuredRows): boolean =>
 export function useMeasuredRows(
   ref: RefObject<HTMLElement | null>,
   selector: string,
-  count: number,
+  rowsKey: string,
 ): MeasuredRows | null {
   const [rows, setRows] = useState<MeasuredRows | null>(null);
   useEffect(() => {
     const element = ref.current;
-    if (!element || count === 0 || typeof ResizeObserver === 'undefined') return undefined;
+    if (!element || rowsKey === '' || typeof ResizeObserver === 'undefined') return undefined;
     const measure = () => {
       const box = element.getBoundingClientRect();
       if (box.height === 0) return;
@@ -36,6 +36,6 @@ export function useMeasuredRows(
     observer.observe(element);
     for (const row of element.querySelectorAll(selector)) observer.observe(row);
     return () => observer.disconnect();
-  }, [ref, selector, count]);
+  }, [ref, selector, rowsKey]);
   return rows;
 }

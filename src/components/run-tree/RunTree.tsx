@@ -144,10 +144,15 @@ export function RunTree({ runs, turns = [], layout, selected, onSelect, words }:
     [tree],
   );
   const focus = useTreeFocus(items, onSelect);
-  const measured = useMeasuredRows(list, '[data-slot="run-tree-row"]', tree.rows);
-  const siblings = (node: TreeNode) => tree.nodes.filter((each) => each.parent === node.parent);
+  const rowsKey = useMemo(() => tree.nodes.map((node) => node.run).join('\n'), [tree]);
+  const measured = useMeasuredRows(list, '[data-slot="run-tree-row"]', rowsKey);
+  const siblingsOf = useMemo(() => {
+    const groups = new Map<string | undefined, TreeNode[]>();
+    for (const node of tree.nodes) groups.set(node.parent, [...(groups.get(node.parent) ?? []), node]);
+    return groups;
+  }, [tree]);
   const item = (node: TreeNode): ReactNode => {
-    const set = siblings(node);
+    const set = siblingsOf.get(node.parent) ?? [node];
     return (
       <li
         key={node.run}

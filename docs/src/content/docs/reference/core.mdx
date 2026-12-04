@@ -99,7 +99,7 @@ const recording = fromClaudeCode(lines, { subagents: { a1card: cardLines } });
 <Since v="0.1.0" />
 
 `fromSnapshots(frames, { turn, run, speaker? })` turns whole-text snapshots into one turn's events. Each frame is
-`{ at, text, state?, activity? }`; `activity` becomes the turn's activity, and a `state` other than `streaming` ends the turn.
+`{ at, text, state?, activity? }`; `activity` becomes the turn's activity (0.x called it `stage`, which 1.0 ignores), and a `state` other than `streaming` ends the turn.
 
 ```ts title="snapshots.ts"
 const events = fromSnapshots(frames, { turn: 'reply-1', run: 'idea-1' });
