@@ -1,4 +1,4 @@
-import type { Doc, Section } from './model.ts';
+import type { Block, Doc, Section } from './model.ts';
 
 export function headingOf(raw: string): { level: 1 | 2; text: string } | null {
   const line = raw.replace(/^ {1,3}/, '');
@@ -65,4 +65,55 @@ export function docFromMarkdown(id: string, markdown: string, fallbackTitle: str
       return section;
     });
   return { id, title: title || fallbackTitle, state: 'ready', sections };
+}
+
+const quoted = (text: string): string =>
+  text
+    .split('\n')
+    .map((line) => (line === '' ? '>' : `> ${line}`))
+    .join('\n');
+
+const fenceFor = (code: string): string => {
+  const longest = Math.max(0, ...(code.match(/`+/g) ?? []).map((run) => run.length));
+  return '`'.repeat(Math.max(3, longest + 1));
+};
+
+function blockMarkdown(block: Block): string {
+  switch (block.kind) {
+    case 'text':
+      return block.text;
+    case 'callout':
+      return quoted(
+        [`[!${block.tone.toUpperCase()}]`, block.title ? `**${block.title}**` : '', block.text]
+          .filter(Boolean)
+          .join('\n'),
+      );
+    case 'quote':
+      return quoted(block.source ? `${block.text}\n\n— ${block.source}` : block.text);
+    case 'figure':
+      return [block.src ? `![${block.alt}](${block.src})` : block.alt, block.caption && `*${block.caption}*`]
+        .filter(Boolean)
+        .join('\n\n');
+    case 'files':
+      return block.files.map((file) => `- ${file.change}: \`${file.path}\``).join('\n');
+    case 'code': {
+      const fence = fenceFor(block.code);
+      return `${fence}${block.language ?? ''}\n${block.code}\n${fence}`;
+    }
+    default:
+      return '';
+  }
+}
+
+export function markdownFromDoc(doc: Doc): string {
+  return [
+    `# ${doc.title}`,
+    ...doc.sections.map((section) =>
+      [section.heading && `## ${section.heading}`, ...section.blocks.map(blockMarkdown)]
+        .filter(Boolean)
+        .join('\n\n'),
+    ),
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 }

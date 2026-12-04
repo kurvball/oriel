@@ -1,0 +1,7 @@
+name: A person opens what changed in a section
+piece: src/components/doc-section/DocSection.stories.tsx#Changed
+steps:
+  - click: Show what changed
+    role: button
+  - snapshot: Show what changed
+    role: button

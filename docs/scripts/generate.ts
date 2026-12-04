@@ -128,12 +128,15 @@ function typeOf(schema: Schema): string {
   return schema.type ?? 'value';
 }
 
+const fieldSince = (key: string, inherited: string): string => SINCE.json[`field ${key}`] ?? inherited;
+
 function rows(schema: Schema, added: string, prefix = ''): string[] {
   return Object.entries(schema.properties ?? {}).flatMap(([key, value]) => {
     const path = `${prefix}${key}`;
     const needed = schema.required?.includes(key) ?? false;
-    const row = `| \`${path}\` | ${typeOf(value)} | ${needed ? 'yes' : 'no'} | <Since v="${added}" /> |`;
-    return value.properties ? [row, ...rows(value, added, `${path}.`)] : [row];
+    const own = fieldSince(key, added);
+    const row = `| \`${path}\` | ${typeOf(value)} | ${needed ? 'yes' : 'no'} | <Since v="${own}" /> |`;
+    return value.properties ? [row, ...rows(value, own, `${path}.`)] : [row];
   });
 }
 

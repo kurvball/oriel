@@ -34,10 +34,10 @@ the slots with your own CSS.
 
 ## Status
 
-Oriel is being built in phases toward 1.0.0, as [docs/plans/v1.md](docs/plans/v1.md) says. 0.3.0 holds the run model
-and its schemas, the Claude Code and snapshot adapters, the `oriel record` command, the hooks, the tokens, the
-eleven components of a conversation, and the ten of decisions and status: `Ask`, `AskRow`, `AskList`, `Decided`,
-`StatusWord`, `Elapsed`, `PhaseTrack`, `RunRow`, `ProseDiff` and `SelectionAsk`. Try them in the playground:
+Oriel 1.0 is stable: names and shapes change only in a major release, with an upgrade guide. It holds the run model and
+its schemas, the Claude Code and snapshot adapters, the `oriel record` command, six hooks, the tokens, and 29
+components: a conversation, decisions and status, and documents and runs. Try each of them, and three screens built
+from them, in the playground:
 
 ```sh
 pnpm install

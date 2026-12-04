@@ -1,0 +1,70 @@
+---
+title: Build a conversation from a recording
+description: A tutorial in three units that draws a recorded Claude Code session as a conversation, lets a person move through it, and adds a composer.
+type: tutorial
+sidebar:
+  label: Build a conversation
+---
+
+import { Code, Steps } from '@astrojs/starlight/components';
+import recordingSample from '../../../../samples/tutorial/recording.json?raw';
+import replaySample from '../../../../samples/tutorial/Replay.tsx?raw';
+import momentSample from '../../../../samples/tutorial/Moment.tsx?raw';
+import sessionSample from '../../../../samples/tutorial/Session.tsx?raw';
+
+You build a small screen that draws a recorded session as a conversation, lets a person move to any moment of it, and
+takes their next message. It ends looking like the playground's Conversation screen, with your own data.
+
+**Before you start:** a React 19 app with a bundler, such as Vite, and Oriel installed, as
+[Get started](/get-started/) says.
+
+## Unit 1: draw a recording
+
+<Steps>
+
+1. **Make a recording.** Record a Claude Code session with `oriel record`, as
+   [Record a transcript](/guides/record-a-transcript/) says, or use this one. Save it beside your component:
+
+   <Code code={recordingSample} lang="json" title="src/recording.json" />
+
+2. **Replay it into a thread.** `replay` folds the events into the view model, and `Thread` draws its turns:
+
+   <Code code={replaySample} lang="tsx" title="src/Replay.tsx" />
+
+</Steps>
+
+**Check:** the screen shows Robin's question, then Claude's reply with a folded line, "Worked for 10s · 1 step", which
+opens to show the read.
+
+## Unit 2: move to any moment
+
+<Steps>
+
+1. **Replay to a moment.** Give `replay` a time, and the thread shows what was true then. A range input picks the time
+   between the first and last event, which `span` gives:
+
+   <Code code={momentSample} lang="tsx" title="src/Moment.tsx" />
+
+</Steps>
+
+**Check:** drag the slider to the start, and the thread says "No messages yet."; one step on, Robin's question shows.
+A third of the way along, Claude's turn is working, with its read still running.
+
+## Unit 3: take the next message
+
+<Steps>
+
+1. **Hold the turns in state, and add a composer.** `Composer` calls `onSend` with the text, and the new turn joins the
+   thread. `WordsProvider` gives the composer your app's own words:
+
+   <Code code={sessionSample} lang="tsx" title="src/Session.tsx" />
+
+</Steps>
+
+**Check:** type a question and press Enter. It shows at the end of the thread, and the box clears. Press Enter on an
+empty box, and nothing is sent: Send says why, in words, and stays focusable.
+
+## Next
+
+- [The run model](/concepts/run-model/), for what the turns hold.
+- [Follow a live session](/guides/follow-a-live-session/), to draw a session while it runs.

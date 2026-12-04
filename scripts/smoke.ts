@@ -38,6 +38,7 @@ const FILES = [
   'dist/theme.css',
   'schema/v1/recording.schema.json',
   'schema/v1/view-model.schema.json',
+  'skill/oriel/SKILL.md',
   'LICENSE',
   'README.md',
   'CHANGELOG.md',
@@ -130,7 +131,7 @@ function smoke(): void {
     ].join('\n');
     must(process.execPath, ['--input-type=module', '-e', selection], project);
     process.stdout.write(
-      `The ${tarball} tarball installs, every entry loads, ./highlight colours code, ./selection-ask loads with Base UI, and oriel record runs in a fresh project.\n`,
+      `The ${tarball} tarball installs, every entry loads, ./highlight colours code, ./selection-ask loads with Base UI, the agent skill ships, and oriel record runs in a fresh project.\n`,
     );
   } finally {
     if (KEEP) process.stdout.write(`Kept ${work}\n`);

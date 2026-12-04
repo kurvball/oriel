@@ -22,3 +22,11 @@
 @import './components/decided/decided.css';
 @import './components/prose-diff/prose-diff.css';
 @import './components/selection-ask/selection-ask.css';
+@import './components/callout/callout.css';
+@import './components/quote/quote.css';
+@import './components/figure/figure.css';
+@import './components/file-list/file-list.css';
+@import './components/doc-section/doc-section.css';
+@import './components/document/document.css';
+@import './components/run-roster/run-roster.css';
+@import './components/run-tree/run-tree.css';

@@ -67,9 +67,9 @@ describe('fromSnapshots', () => {
   it('turns whole-text snapshots with a status word into a turn', () => {
     const events = fromSnapshots(
       [
-        { at: '2026-01-15T12:00:00Z', text: '', stage: 'Checking your sources' },
-        { at: '2026-01-15T12:00:01Z', text: 'Three', stage: 'Checking your sources' },
-        { at: '2026-01-15T12:00:02Z', text: 'Three ideas', stage: 'Writing' },
+        { at: '2026-01-15T12:00:00Z', text: '', activity: 'Checking your sources' },
+        { at: '2026-01-15T12:00:01Z', text: 'Three', activity: 'Checking your sources' },
+        { at: '2026-01-15T12:00:02Z', text: 'Three ideas', activity: 'Writing' },
         { at: '2026-01-15T12:00:03Z', text: 'Two ideas', state: 'done' },
         { at: '2026-01-15T12:00:04Z', text: 'ignored' },
       ],

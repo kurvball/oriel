@@ -1,0 +1,9 @@
+name: A person walks the run tree with the keyboard
+piece: src/components/run-tree/RunTree.stories.tsx#NestedFork
+steps:
+  - click: Compare the two checkouts Done
+    role: treeitem
+  - key: ArrowDown
+  - key: ArrowRight
+  - snapshot: Run the card tests Done joins when every run beside it is done
+    role: treeitem

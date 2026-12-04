@@ -37,7 +37,18 @@ const without = (values: readonly string[], left: string): string[] =>
 
 const fork = object({ reason: string, step: id, group: id }, ['reason']);
 const join = object({ into: id, quorum: oneOf(QUORUMS) }, ['into', 'quorum']);
-const runFields = { id, title: string, parent: id, activity: string, fork, join, model: string };
+const sha256: Schema = { type: 'string', pattern: '^[0-9a-f]{64}$' };
+const word: Schema = { type: 'string', pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' };
+const role = object(
+  {
+    id: word,
+    version: { type: 'integer', minimum: 1 },
+    hash: sha256,
+  },
+  ['id', 'version', 'hash'],
+);
+const told = object({ role, rendering: sha256, target: word }, ['role', 'rendering', 'target']);
+const runFields = { id, title: string, parent: id, activity: string, fork, join, model: string, told };
 
 const DEFS: Record<string, Schema> = {
   RunState: oneOf(RUN_STATES),

@@ -1,0 +1,59 @@
+@layer oriel {
+  [data-slot='doc-section'] {
+    margin: 0 0 var(--oriel-space-5);
+  }
+
+  [data-slot='doc-section-heading'] {
+    margin: 0 0 var(--oriel-space-2);
+    font-family: var(--oriel-font-serif);
+    font-size: var(--oriel-text-lg);
+    font-weight: 600;
+  }
+
+  [data-slot='doc-section-state'] {
+    display: inline-block;
+    margin: 0 0 var(--oriel-space-2);
+    padding: 0 var(--oriel-space-2);
+    border: 1px solid var(--oriel-waiting);
+    border-radius: 999px;
+    color: var(--foreground);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='doc-section'][data-state='writing'] [data-slot='doc-section-state'] {
+    border-color: var(--oriel-working);
+  }
+
+  [data-slot='doc-section-show-change'] {
+    min-height: var(--oriel-target-min);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--oriel-working);
+    font: inherit;
+    font-size: var(--oriel-text-sm);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  [data-slot='doc-section-change'] {
+    margin-top: var(--oriel-space-2);
+    padding: var(--oriel-space-2) var(--oriel-space-3);
+    border-radius: var(--oriel-radius-md);
+    background: var(--muted);
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='doc-section-state'] {
+      border-color: CanvasText;
+    }
+
+    [data-slot='doc-section-show-change'] {
+      color: LinkText;
+    }
+
+    [data-slot='doc-section-change'] {
+      border: 1px solid CanvasText;
+    }
+  }
+}

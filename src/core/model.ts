@@ -28,6 +28,12 @@ export type ChoiceIntent = (typeof CHOICE_INTENTS)[number];
 export type CalloutTone = (typeof CALLOUT_TONES)[number];
 export type FileChange = (typeof FILE_CHANGES)[number];
 
+export interface Told {
+  role: { id: string; version: number; hash: string };
+  rendering: string;
+  target: string;
+}
+
 export interface Run {
   id: string;
   title: string;
@@ -39,6 +45,7 @@ export interface Run {
   started: string;
   ended?: string;
   model?: string;
+  told?: Told;
 }
 
 export interface Speaker {

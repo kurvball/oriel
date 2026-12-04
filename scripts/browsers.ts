@@ -131,6 +131,34 @@ async function selectionAsk(page: Page, base: string, where: string): Promise<st
   return problems;
 }
 
+async function runTree(page: Page, base: string, where: string): Promise<string[]> {
+  const problems: string[] = [];
+  const said = (problem: string) => problems.push(`${where} RunTree · Nested fork: ${problem}`);
+  await page.goto(`${base}#/c/run-tree/nested-fork`);
+  const items = page.getByRole('treeitem');
+  await items.first().waitFor();
+  const focused = () =>
+    page.evaluate(
+      () => document.activeElement?.querySelector('[data-slot="run-tree-title"]')?.textContent ?? '',
+    );
+  const titles = await page.locator('[data-slot="run-tree-title"]').allTextContents();
+  if ((await items.first().getAttribute('tabindex')) !== '0') said('its first run is not in the tab order');
+  await items.first().focus();
+  const moves: [string, string | undefined][] = [
+    ['ArrowDown', titles[1]],
+    ['ArrowRight', titles[2]],
+    ['ArrowLeft', titles[1]],
+    ['End', titles.at(-1)],
+    ['Home', titles[0]],
+  ];
+  for (const [key, expected] of moves) {
+    await page.keyboard.press(key);
+    const now = await focused();
+    if (now !== expected) said(`${key} moved to “${now}”, not “${expected}”`);
+  }
+  return problems;
+}
+
 async function check(engine: BrowserType, base: string, all: Route[], axe: string): Promise<string[]> {
   const problems: string[] = [];
   const browser: Browser = await engine.launch();
@@ -182,7 +210,10 @@ async function check(engine: BrowserType, base: string, all: Route[], axe: strin
         for (const message of refused) problems.push(`${where}: policy: ${message}`);
         for (const message of said) problems.push(`${where}: console: ${message}`);
       }
-      if (pass.name === 'light') problems.push(...(await selectionAsk(page, base, engine.name())));
+      if (pass.name === 'light') {
+        problems.push(...(await selectionAsk(page, base, engine.name())));
+        problems.push(...(await runTree(page, base, engine.name())));
+      }
       await context.close();
     }
   } finally {

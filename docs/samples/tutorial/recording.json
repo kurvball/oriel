@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": "Fix the basket total",
+  "events": [
+    {
+      "type": "run.started",
+      "at": "2026-01-15T12:00:00Z",
+      "run": { "id": "r1", "title": "Fix the basket total" }
+    },
+    {
+      "type": "turn.started",
+      "at": "2026-01-15T12:00:01Z",
+      "turn": { "id": "t1", "run": "r1", "speaker": { "kind": "person", "name": "Robin" } }
+    },
+    {
+      "type": "turn.text",
+      "at": "2026-01-15T12:00:01Z",
+      "turn": "t1",
+      "text": "Why is the basket total wrong?",
+      "mode": "replace"
+    },
+    { "type": "turn.ended", "at": "2026-01-15T12:00:01Z", "turn": "t1", "state": "done" },
+    {
+      "type": "turn.started",
+      "at": "2026-01-15T12:00:02Z",
+      "turn": { "id": "t2", "run": "r1", "speaker": { "kind": "agent", "name": "Claude" } }
+    },
+    {
+      "type": "step.started",
+      "at": "2026-01-15T12:00:03Z",
+      "turn": "t2",
+      "step": { "id": "s1", "kind": "read", "label": "Read apps/web/basket/total.ts" }
+    },
+    { "type": "step.ended", "at": "2026-01-15T12:00:05Z", "step": "s1", "state": "ok" },
+    {
+      "type": "turn.text",
+      "at": "2026-01-15T12:00:09Z",
+      "turn": "t2",
+      "text": "The total subtracts a coupon's **amount** even when the coupon is a percentage.",
+      "mode": "append"
+    },
+    { "type": "turn.ended", "at": "2026-01-15T12:00:12Z", "turn": "t2", "state": "done" },
+    { "type": "run.state", "at": "2026-01-15T12:00:12Z", "run": "r1", "state": "done" }
+  ]
+}

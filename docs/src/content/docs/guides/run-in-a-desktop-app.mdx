@@ -1,0 +1,51 @@
+---
+title: Run Oriel in a desktop app
+description: Use Oriel in an Electron or Tauri app, with links and files opened through the app, popups in its own container, and a strict page policy.
+type: guides
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Run Oriel's components in an Electron or Tauri window, where a link, a file and the clipboard belong to the app.
+
+**Before you start:** Oriel installed in the app's renderer, as [Get started](/get-started/) says.
+
+<Steps>
+
+1. **Give the host what only the app can do.** Oriel never opens a window, reads a file or calls the app's bridge. It
+   asks the host:
+
+   ```tsx title="renderer/main.tsx"
+   <HostProvider
+     host={{
+       openLink: (href) => bridge.openExternal(href),
+       openFile: (path, line) => bridge.openInEditor(path, line),
+       copy: (text) => bridge.copy(text),
+     }}
+   >
+     <App />
+   </HostProvider>
+   ```
+
+   A link reaches `openLink` only when it is safe: a relative link as written, or an `http`, `https` or `mailto` link as
+   its full address.
+
+2. **Give popups a container.** A custom title bar or a side pane can clip a popup. Pass the element popups should
+   render in as `portal`, and set `isolation: isolate` on your app's root.
+
+3. **Keep the page policy strict.** Oriel sets no inline `style` attribute in HTML and injects no `<style>` element, so
+   a policy such as `default-src 'self'; style-src 'self'` holds. Highlighted code is coloured by classes from Oriel's
+   stylesheet.
+
+4. **Ship the fonts yourself.** Oriel's tokens name Geist, Source Serif 4 and Geist Mono, and load nothing from the
+   network. Bundle the font files, or set `--oriel-font-sans` and the others to fonts the app has.
+
+</Steps>
+
+Every story renders in Chromium (Electron) and WebKit (Tauri on macOS) in CI. Linux's WebKitGTK varies by distribution,
+so check your app on it by hand.
+
+## Related
+
+- [`HostProvider`](/reference/hooks/#hostprovider)
+- [Highlight code](/recipes/highlight-code/)

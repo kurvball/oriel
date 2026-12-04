@@ -1,0 +1,58 @@
+---
+title: Runs
+description: 'The components that draw runs together: who is working, and the tree of who forked what.'
+type: reference
+---
+
+import Since from '../../../../components/Since.astro';
+
+Import them from `@kurvball/oriel`. Each takes `words`, and [`WordsProvider`](/reference/hooks/#wordsprovider) sets them
+for every component inside it.
+
+## `RunRoster`
+
+<Since v="unreleased" />
+
+Who is working: each run as a row, nested under the run that started it, with what waiting on it costs and, while it works, what it is doing now.
+
+```tsx title="RunRoster.tsx"
+<RunRoster runs={model.runs} waiting={{ review: 'blocked' }} onSelect={open} />
+```
+
+| Prop       | Type                         | Default            | Added in                 | What it does               |
+| ---------- | ---------------------------- | ------------------ | ------------------------ | -------------------------- |
+| `runs`     | `Run[]`                      | none: required     | <Since v="unreleased" /> | The runs                   |
+| `waiting`  | `Record<string, AskWaiting>` | `{}`               | <Since v="unreleased" /> | What waiting costs, by run |
+| `selected` | string                       | none               | <Since v="unreleased" /> | The current run            |
+| `now`      | epoch ms                     | the clock          | <Since v="unreleased" /> | Freezes the time           |
+| `onSelect` | `(id: string) => void`       | none               | <Since v="unreleased" /> | Makes each row a button    |
+| `words`    | `Partial<RunRosterWords>`    | `RUN_ROSTER_WORDS` | <Since v="unreleased" /> | The words it shows         |
+
+| Word    | Default                  |
+| ------- | ------------------------ |
+| `label` | `Who is working`         |
+| `empty` | `No one is working yet.` |
+
+## `RunTree`
+
+<Since v="unreleased" />
+
+Who forked what, and how each result came back, drawn by topology, never by time. Runs forked together take lanes side by side, and a lane is reused once its group is done; forks are ordered by the parent's steps. Each join says its quorum, and runs forked together that all must finish join at one point. It is a keyboard tree (arrows, Home, End, Enter) of one item per run, each with its level, so a screen reader names it by its own row; the lanes follow each row's height, so a long title wraps. Below 480 pixels wide, or with `layout="list"`, the same tree drops its lanes and indents by level.
+
+```tsx title="RunTree.tsx"
+<RunTree runs={model.runs} turns={model.turns} selected={open} onSelect={setOpen} />
+```
+
+| Prop       | Type                    | Default          | Added in                 | What it does                           |
+| ---------- | ----------------------- | ---------------- | ------------------------ | -------------------------------------- |
+| `runs`     | `Run[]`                 | none: required   | <Since v="unreleased" /> | The runs                               |
+| `turns`    | `Turn[]`                | `[]`             | <Since v="unreleased" /> | The turns, whose steps order the forks |
+| `layout`   | `'tree'` or `'list'`    | by width         | <Since v="unreleased" /> | With lanes, or indented by level       |
+| `selected` | string                  | none             | <Since v="unreleased" /> | The current run                        |
+| `onSelect` | `(id: string) => void`  | none             | <Since v="unreleased" /> | Called on Enter, Space or a click      |
+| `words`    | `Partial<RunTreeWords>` | `RUN_TREE_WORDS` | <Since v="unreleased" /> | The words it shows                     |
+
+| Word    | Default                                                               |
+| ------- | --------------------------------------------------------------------- |
+| `label` | `Runs`                                                                |
+| `joins` | one line per quorum, such as `joins when every run beside it is done` |
