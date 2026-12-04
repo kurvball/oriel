@@ -56,7 +56,7 @@ export function safeHref(href: string): string | null {
 
 export function sameOrigin(src: string): boolean {
   const cleaned = tidy(src);
-  if (cleaned === '') return false;
+  if (cleaned === '' || /^[a-z][a-z\d+.-]*:/i.test(cleaned)) return false;
   const url = parsed(cleaned);
   return url !== null && url.origin === new URL(BASE).origin && url.protocol === 'https:';
 }

@@ -133,6 +133,7 @@ describe('headingOf', () => {
     expect(headingOf('# Release 2.4 #')).toEqual({ level: 1, text: 'Release 2.4' });
     expect(headingOf('##  Fixed  ')).toEqual({ level: 2, text: 'Fixed' });
     expect(headingOf('## C#')).toEqual({ level: 2, text: 'C#' });
+    expect(headingOf('   ## Indented')).toEqual({ level: 2, text: 'Indented' });
     expect([headingOf('### Deeper'), headingOf('#hashtag'), headingOf('## ')]).toEqual([null, null, null]);
   });
 

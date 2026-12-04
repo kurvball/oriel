@@ -86,6 +86,7 @@ a {
   inset-block-start: var(--oriel-space-2);
 }
 
+.content:focus,
 .page h1:focus {
   outline: none;
 }

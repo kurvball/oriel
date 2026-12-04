@@ -50,6 +50,11 @@
     opacity: 0.55;
   }
 
+  [data-oriel-reason] {
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+  }
+
   [data-oriel-button]:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;

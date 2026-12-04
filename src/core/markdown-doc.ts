@@ -1,6 +1,7 @@
 import type { Doc, Section } from './model.ts';
 
-export function headingOf(line: string): { level: 1 | 2; text: string } | null {
+export function headingOf(raw: string): { level: 1 | 2; text: string } | null {
+  const line = raw.replace(/^ {1,3}/, '');
   const level =
     line.startsWith('## ') || line.startsWith('##\t')
       ? 2

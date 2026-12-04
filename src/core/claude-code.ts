@@ -461,8 +461,9 @@ export function fromClaudeCode(lines: unknown[], options: ClaudeCodeOptions = {}
   const events = lines.flatMap((line) => reader.read(line));
   const last = lines.map((line) => text(record(line)?.timestamp)).findLast((time) => time !== '');
   for (const [child, agentId] of reader.children) {
-    for (const line of options.subagents?.[agentId] ?? []) events.push(...reader.readAs(child, line));
-    events.push(...reader.close(child));
+    const own = options.subagents?.[agentId] ?? [];
+    for (const line of own) events.push(...reader.readAs(child, line));
+    if (own.length > 0) events.push(...reader.close(child));
   }
   events.push(...reader.end(last));
   const ordered = events

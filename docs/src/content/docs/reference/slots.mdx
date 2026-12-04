@@ -22,7 +22,9 @@ Slots and attributes are public API. Renaming or removing one is a major release
 <Since v="unreleased" />
 
 Every button Oriel renders carries `data-oriel-button`, set to its look: `plain`, `primary`, `quiet` or `danger`. A
-button that can't be used yet has `aria-disabled="true"` and its reason as its title, and stays focusable.
+button that can't be used yet has `aria-disabled="true"`, stays focusable, and is described by its reason in words: a
+`span` right after it, with the slot `<slot>-reason` (`composer-send-reason`, for one) and the attribute
+`data-oriel-reason`.
 
 ## `LiveLine`
 

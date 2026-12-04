@@ -56,9 +56,9 @@ export function App() {
   useRouteFocus(main, route.join('/'), titleOf(route[0], route[1]));
   return (
     <div className="shell">
-      <a className="skip" href="#content">
+      <button type="button" className="skip" onClick={() => main.current?.focus()}>
         Skip to the content
-      </a>
+      </button>
       <header className="bar">
         <a href={hrefOf()} className="brand">
           Oriel
@@ -83,7 +83,7 @@ export function App() {
           ))}
         </ul>
       </nav>
-      <main className="content" id="content" ref={main}>
+      <main className="content" id="content" ref={main} tabIndex={-1}>
         <View />
       </main>
     </div>

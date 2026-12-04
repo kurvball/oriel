@@ -128,12 +128,12 @@ function typeOf(schema: Schema): string {
   return schema.type ?? 'value';
 }
 
-function rows(schema: Schema, added: string, prefix = '', required = true): string[] {
+function rows(schema: Schema, added: string, prefix = ''): string[] {
   return Object.entries(schema.properties ?? {}).flatMap(([key, value]) => {
     const path = `${prefix}${key}`;
-    const needed = required && (schema.required?.includes(key) ?? false);
+    const needed = schema.required?.includes(key) ?? false;
     const row = `| \`${path}\` | ${typeOf(value)} | ${needed ? 'yes' : 'no'} | <Since v="${added}" /> |`;
-    return value.properties ? [row, ...rows(value, added, `${path}.`, needed)] : [row];
+    return value.properties ? [row, ...rows(value, added, `${path}.`)] : [row];
   });
 }
 

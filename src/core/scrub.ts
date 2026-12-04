@@ -25,7 +25,7 @@ const ASSIGNED = new RegExp(
   `(["']?)\\b([A-Za-z0-9_]{0,40}(?:${KEYWORD})[A-Za-z0-9_]{0,20})\\1(\\s{0,4}[=:]\\s{0,4})(["']?)([^\\s"'\`,;]{8,256})\\4`,
   'gi',
 );
-const SCHEME_AUTH = /\b(Bearer|Basic)(\s+)[A-Za-z0-9._~+/-]{8,}=*/g;
+const SCHEME_AUTH = /\b(Bearer|Basic)(\s+)([A-Za-z0-9._~+/-]{8,}=*)/g;
 const EMAIL = /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.){1,8}([A-Za-z]{2,24})\b/g;
 const FILE_ENDINGS = new Set([
   'png',
@@ -47,10 +47,11 @@ const FILE_ENDINGS = new Set([
   'pdf',
 ]);
 const HOMES: RegExp[] = [
-  /(?<![\w/.:~-])\/home\/[^/\s"'`:]{1,64}/g,
-  /(?<![\w/.:~-])\/Users\/[^/\s"'`:]{1,64}/g,
-  /\b[A-Za-z]:\\Users\\[^\\\s"'`]{1,64}/g,
+  /\/home\/[^/\\\s"'`:]{1,64}/g,
+  /\/Users\/[^/\\\s"'`:]{1,64}/g,
+  /\b[A-Za-z]:[\\/]Users[\\/][^/\\\s"'`]{1,64}/g,
 ];
+const WEB_ADDRESS = /(https?:\/\/[^\s"'`<>]+)/;
 const PROJECT_FOLDER = /(?<=[/\\])-(?:home|Users)-[A-Za-z0-9._]{1,64}(?=[-/\\]|$)/g;
 
 const looksSecret = (value: string): boolean => /\d/.test(value) || value.length >= 20;
@@ -70,18 +71,28 @@ export function scrubText(text: string, counts: Scrubbed = noneScrubbed()): stri
     (whole, quote: string, name: string, between: string, valueQuote: string, value: string) =>
       looksSecret(value) ? `${quote}${name}${quote}${between}${valueQuote}${secret()}${valueQuote}` : whole,
   );
-  out = out.replace(SCHEME_AUTH, (_whole, scheme: string, space: string) => `${scheme}${space}${secret()}`);
+  out = out.replace(SCHEME_AUTH, (whole, scheme: string, space: string, value: string) =>
+    looksSecret(value) ? `${scheme}${space}${secret()}` : whole,
+  );
   out = out.replace(EMAIL, (whole, ending: string) => {
     if (FILE_ENDINGS.has(ending.toLowerCase())) return whole;
     counts.emails += 1;
     return '[email]';
   });
-  for (const pattern of HOMES) {
-    out = out.replace(pattern, () => {
-      counts.paths += 1;
-      return '~';
-    });
-  }
+  out = out
+    .split(WEB_ADDRESS)
+    .map((part, index) => {
+      if (index % 2 === 1) return part;
+      let local = part;
+      for (const pattern of HOMES) {
+        local = local.replace(pattern, () => {
+          counts.paths += 1;
+          return '~';
+        });
+      }
+      return local;
+    })
+    .join('');
   out = out.replace(PROJECT_FOLDER, () => {
     counts.paths += 1;
     return '-~';

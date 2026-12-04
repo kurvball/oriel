@@ -73,6 +73,23 @@ describe('scrubText', () => {
     expect(counts.paths).toBe(1);
   });
 
+  it('scrubs a home folder however it is written, but not the path of a web address', () => {
+    const counts = noneScrubbed();
+    const homes = [
+      'file:///home/jdoe/app/a.ts',
+      'PATH=/usr/bin:/home/jdoe/bin',
+      'C:/Users/jdoe/app',
+      '/mnt/c/Users/jdoe/x',
+      '-I/home/jdoe/inc',
+      'cwd:/home/jdoe',
+    ];
+    for (const home of homes) expect(scrubText(home, counts), home).not.toContain('jdoe');
+    expect(counts.paths).toBe(6);
+    expect(scrubText('see https://example.com/home/jdoe/profile')).toBe(
+      'see https://example.com/home/jdoe/profile',
+    );
+  });
+
   it('leaves ordinary text alone', () => {
     const counts = noneScrubbed();
     for (const text of [

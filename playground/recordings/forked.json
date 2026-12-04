@@ -115,30 +115,10 @@
       }
     },
     {
-      "type": "turn.started",
+      "type": "step.ended",
       "at": "2026-01-15T11:50:06.000Z",
-      "turn": {
-        "id": "9c4d22f3-forked/toolu_f1:9c4d-0001",
-        "run": "9c4d22f3-forked/toolu_f1",
-        "speaker": {
-          "kind": "agent",
-          "name": "Claude"
-        },
-        "attachments": []
-      }
-    },
-    {
-      "type": "turn.text",
-      "at": "2026-01-15T11:50:06.000Z",
-      "turn": "9c4d22f3-forked/toolu_f1:9c4d-0001",
-      "text": "Read apps/web/checkout/card and say how a failed payment is handled.",
-      "mode": "replace"
-    },
-    {
-      "type": "turn.ended",
-      "at": "2026-01-15T11:50:06.000Z",
-      "turn": "9c4d22f3-forked/toolu_f1:9c4d-0001",
-      "state": "done"
+      "step": "toolu_f2",
+      "state": "ok"
     },
     {
       "type": "turn.started",
@@ -164,6 +144,32 @@
       "type": "turn.ended",
       "at": "2026-01-15T11:50:06.000Z",
       "turn": "9c4d22f3-forked/toolu_f2:9c4d-0001",
+      "state": "done"
+    },
+    {
+      "type": "turn.started",
+      "at": "2026-01-15T11:50:06.000Z",
+      "turn": {
+        "id": "9c4d22f3-forked/toolu_f1:9c4d-0001",
+        "run": "9c4d22f3-forked/toolu_f1",
+        "speaker": {
+          "kind": "agent",
+          "name": "Claude"
+        },
+        "attachments": []
+      }
+    },
+    {
+      "type": "turn.text",
+      "at": "2026-01-15T11:50:06.000Z",
+      "turn": "9c4d22f3-forked/toolu_f1:9c4d-0001",
+      "text": "Read apps/web/checkout/card and say how a failed payment is handled.",
+      "mode": "replace"
+    },
+    {
+      "type": "turn.ended",
+      "at": "2026-01-15T11:50:06.000Z",
+      "turn": "9c4d22f3-forked/toolu_f1:9c4d-0001",
       "state": "done"
     },
     {
@@ -281,12 +287,6 @@
       "at": "2026-01-15T11:50:22.000Z",
       "run": "9c4d22f3-forked/toolu_f1",
       "state": "done"
-    },
-    {
-      "type": "step.ended",
-      "at": "2026-01-15T11:50:23.000Z",
-      "step": "toolu_f2",
-      "state": "ok"
     },
     {
       "type": "turn.text",

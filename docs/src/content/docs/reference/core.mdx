@@ -61,8 +61,8 @@ const range = span(recording);
 
 `claudeCodeReader(options?)` returns a reader of Claude Code transcript lines and Claude Agent SDK messages. Its
 `read(line, at?)` returns that line's events; `at` is the time to use when the line has none, as SDK messages don't.
-`end()` ends what is still open: a turn, a sub-agent whose result never came (`stopped`), an ask (`withdrawn`), and the
-run. A sub-agent's SDK messages come inline, marked by `parent_tool_use_id`. After a `result` message the run is done,
+`end()` ends what is still open: a turn, a sub-agent still working (`stopped`; `close(run)` a background sub-agent you
+know finished), an ask (`withdrawn`), and the run. A sub-agent's SDK messages come inline, marked by `parent_tool_use_id`. After a `result` message the run is done,
 and the next message starts it again.
 
 `readAs(run, line, at?)` reads a sub-agent's own transcript line into its run, `close(run)` ends that run at its last
