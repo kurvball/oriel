@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { allows, inside, majorOf, readApp, TAILWIND, type App } from './app.ts';
+import { allows, escapes, inside, majorOf, readApp, TAILWIND, type App } from './app.ts';
 import type { Said } from './oriel.ts';
 import { firstThread, RECORDING, themeFile, tokensText } from './starter.ts';
 
@@ -273,6 +273,13 @@ export function initCommand(rest: string[]): Said {
   const done: string[] = [];
   try {
     const { files, next } = planned(app, options);
+    const escaping = files.filter((file) => file.text !== undefined && escapes(app.root, file.path));
+    if (escaping.length > 0)
+      return {
+        code: 1,
+        out: '',
+        err: `${joined(escaping.map((file) => file.path))} ${escaping.length === 1 ? 'leads' : 'lead'} outside the app's root through a symbolic link, so oriel init changed nothing.\n`,
+      };
     if (!options.dryRun)
       for (const file of files) {
         if (file.text === undefined) continue;

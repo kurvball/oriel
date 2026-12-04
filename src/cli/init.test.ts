@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
@@ -256,6 +265,47 @@ describe('oriel init', () => {
     expect(stopped.err).toMatch(
       /^oriel init stopped: .+ It had written src\/oriel-theme\.css and src\/index\.css before it stopped\.\n$/,
     );
+  });
+
+  it('changes nothing when a path it would write leads outside the app through a symbolic link', () => {
+    const outside = app({ 'site.css': 'body {}\n' });
+    const linkedFolder = app({
+      'package.json': manifest({ react: '^19.0.0' }),
+      'src/index.css': 'body {}\n',
+    });
+    symlinkSync(outside, join(linkedFolder, 'src/components'));
+    const refused = main(['init', '--dir', linkedFolder]);
+    expect(refused).toMatchObject({ code: 1 });
+    expect(refused.err).toBe(
+      "src/components/oriel/FirstThread.tsx and src/components/oriel/first-thread.json lead outside the app's root through a symbolic link, so oriel init changed nothing.\n",
+    );
+    expect(readdirSync(outside)).toEqual(['site.css']);
+    expect(read(linkedFolder, 'src/index.css')).toBe('body {}\n');
+    expect(existsSync(join(linkedFolder, 'src/oriel-theme.css'))).toBe(false);
+    expect(main(['init', '--dir', linkedFolder, '--dry-run']).code).toBe(1);
+    const linkedCss = app({ 'package.json': manifest({ react: '^19.0.0' }), 'src/main.tsx': 'export {};\n' });
+    symlinkSync(join(outside, 'site.css'), join(linkedCss, 'src/index.css'));
+    expect(main(['init', '--dir', linkedCss]).err).toContain('src/index.css leads outside');
+    expect(read(outside, 'site.css')).toBe('body {}\n');
+    const dangling = app({ 'package.json': manifest({ react: '^19.0.0' }), 'src/index.css': 'body {}\n' });
+    symlinkSync(join(outside, 'theme.css'), join(dangling, 'src/oriel-theme.css'));
+    expect(main(['init', '--dir', dangling, '--force']).err).toContain('src/oriel-theme.css leads outside');
+    expect(existsSync(join(outside, 'theme.css'))).toBe(false);
+    const looped = app({ 'package.json': manifest({ react: '^19.0.0' }), 'src/index.css': 'body {}\n' });
+    symlinkSync(join(looped, 'src/b.css'), join(looped, 'src/oriel-theme.css'));
+    symlinkSync(join(looped, 'src/oriel-theme.css'), join(looped, 'src/b.css'));
+    expect(main(['init', '--dir', looped, '--force']).code).toBe(1);
+  });
+
+  it('follows a symbolic link that stays inside the app, and an app root that is itself a link', () => {
+    const real = app({ 'package.json': manifest({ react: '^19.0.0' }), 'src/index.css': 'body {}\n' });
+    mkdirSync(join(real, 'src/shared'));
+    symlinkSync(join(real, 'src/shared'), join(real, 'src/components'));
+    const linkedRoot = `${real}-link`;
+    made.push(linkedRoot);
+    symlinkSync(real, linkedRoot);
+    expect(main(['init', '--dir', linkedRoot]).code).toBe(0);
+    expect(existsSync(join(real, 'src/shared/oriel/FirstThread.tsx'))).toBe(true);
   });
 
   it('refuses an app it can’t set up, and options it doesn’t know', () => {

@@ -28,8 +28,8 @@ own CSS.
 In an app with React 19, `oriel init` does the rest at the app's root. It imports the stylesheet into the app's CSS,
 with Oriel's Tailwind theme when the app uses Tailwind 4, and finds a shadcn app's CSS from its `components.json`. It
 writes `oriel-theme.css` with Oriel's colours and fonts, light and dark, to change, and a first component,
-`FirstThread`, with the recording it replays. It only adds lines and never replaces a file, and `--dry-run` says what
-it would change first.
+`FirstThread`, with the recording it replays. It only adds lines, never replaces a file, and changes nothing that
+leads outside the app's folder, even through a symbolic link; `--dry-run` says what it would change first.
 
 The command below sets Oriel up in the current folder's app:
 

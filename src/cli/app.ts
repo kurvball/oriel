@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path';
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path';
 
 export interface App {
   root: string;
@@ -90,6 +90,41 @@ export function allows(range: string, major: number): boolean {
 export function inside(root: string, path: string): string | null {
   const within = relative(root, resolve(root, path));
   return within === '..' || within.startsWith(`..${sep}`) || isAbsolute(within) ? null : within;
+}
+
+const linkOf = (path: string): string | null => {
+  try {
+    return lstatSync(path).isSymbolicLink() ? resolve(dirname(path), readlinkSync(path)) : null;
+  } catch {
+    return null;
+  }
+};
+
+export function realOf(path: string): string | null {
+  const rest: string[] = [];
+  let at = resolve(path);
+  for (let hops = 0; hops < 64; hops += 1) {
+    try {
+      return join(realpathSync(at), ...rest);
+    } catch {
+      const link = linkOf(at);
+      if (link !== null) {
+        at = link;
+        continue;
+      }
+      const parent = dirname(at);
+      if (parent === at) return join(at, ...rest);
+      rest.unshift(basename(at));
+      at = parent;
+    }
+  }
+  return null;
+}
+
+export function escapes(root: string, path: string): boolean {
+  const real = realOf(join(root, path));
+  const realRoot = realOf(root);
+  return real === null || realRoot === null || inside(realRoot, real) === null;
 }
 
 const loose = (text: string): string =>
