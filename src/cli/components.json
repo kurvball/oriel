@@ -79,7 +79,8 @@
       "live-line-elapsed",
       "live-line",
       "live-line-mark",
-      "live-line-activity"
+      "live-line-activity",
+      "live-line-stop"
     ],
     "attributes": [
       "data-state"
@@ -214,10 +215,12 @@
       "thread-log",
       "thread-empty",
       "thread-item",
-      "thread-announce"
+      "thread-announce",
+      "thread-jump"
     ],
     "attributes": [
-      "data-following"
+      "data-following",
+      "data-oriel-hidden"
     ],
     "states": [
       {
@@ -329,7 +332,8 @@
     ],
     "attributes": [
       "data-speaker",
-      "data-state"
+      "data-state",
+      "data-tone"
     ],
     "states": [
       {
@@ -520,12 +524,15 @@
       "markdown-link",
       "markdown-image",
       "markdown-task",
-      "markdown"
+      "markdown",
+      "markdown-alert-title",
+      "markdown-alert"
     ],
     "attributes": [
       "data-done",
       "data-profile",
-      "data-streaming"
+      "data-streaming",
+      "data-tone"
     ],
     "states": [
       {
@@ -645,11 +652,13 @@
       "code-block",
       "code-block-bar",
       "code-block-language",
+      "code-block-copy",
       "code-block-status",
       "code-block-pre"
     ],
     "attributes": [
       "data-language",
+      "data-oriel-hidden",
       "data-state",
       "data-wrap"
     ],
@@ -829,6 +838,7 @@
       "steps-list"
     ],
     "attributes": [
+      "data-depth",
       "data-kind",
       "data-state"
     ],
@@ -1026,12 +1036,15 @@
       "composer-queue",
       "composer-queued",
       "composer-queued-text",
+      "composer-unqueue",
       "composer-attachments",
       "composer-field",
       "composer-label",
       "composer-input",
       "composer-bar",
-      "composer-keys"
+      "composer-keys",
+      "composer-stop",
+      "composer-send"
     ],
     "attributes": [
       "data-state"
@@ -1177,7 +1190,9 @@
       "attachment-chip-name",
       "attachment-chip-size",
       "attachment-chip-progress",
-      "attachment-chip-failed"
+      "attachment-chip-failed",
+      "attachment-chip-retry",
+      "attachment-chip-remove"
     ],
     "attributes": [
       "data-kind",
@@ -1269,10 +1284,12 @@
       "state-view-mark",
       "state-view-title",
       "state-view-says",
-      "state-view-status"
+      "state-view-status",
+      "state-view-action"
     ],
     "attributes": [
-      "data-kind"
+      "data-kind",
+      "data-oriel-hidden"
     ],
     "states": [
       {
@@ -1394,11 +1411,13 @@
       "failure-reason",
       "failure-retry-note",
       "failure-status",
-      "failure-actions"
+      "failure-actions",
+      "failure-retry"
     ],
     "attributes": [
       "data-helps",
-      "data-kind"
+      "data-kind",
+      "data-oriel-hidden"
     ],
     "states": [
       {
@@ -1534,9 +1553,12 @@
       "ask-risk-word",
       "ask-command",
       "ask-choices",
+      "ask-choice",
+      "ask-other",
       "ask-field",
       "ask-field-label",
       "ask-field-input",
+      "ask-send",
       "ask-outcome"
     ],
     "attributes": [
@@ -1658,7 +1680,8 @@
       "ask-row-from",
       "ask-row-run",
       "ask-row-says",
-      "ask-row-answer"
+      "ask-row-answer",
+      "ask-row-pick"
     ],
     "attributes": [
       "data-intent",
@@ -1878,7 +1901,8 @@
       "decided-outcome",
       "decided-says",
       "decided-answer",
-      "decided-by"
+      "decided-by",
+      "decided-change"
     ],
     "attributes": [
       "data-outcome"
@@ -1996,9 +2020,12 @@
       "selection-ask-quote",
       "selection-ask-form",
       "selection-ask-label",
-      "selection-ask-input"
+      "selection-ask-input",
+      "selection-ask-send"
     ],
-    "attributes": [],
+    "attributes": [
+      "data-oriel-hidden"
+    ],
     "states": [
       {
         "name": "Closed",
@@ -2188,10 +2215,12 @@
       "document-state",
       "document-title",
       "document-actions",
+      "document-copy",
       "document-status",
       "document-empty"
     ],
     "attributes": [
+      "data-oriel-hidden",
       "data-state"
     ],
     "states": [

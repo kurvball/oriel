@@ -165,6 +165,8 @@ export function jsonPage(): string[] {
     '| `oriel show --json` | [`/schema/v1/show.schema.json`](/schema/v1/show.schema.json) |',
     '',
     'The `list` and `show` answers describe the components, as the [CLI](/reference/cli/) and its MCP server give them.',
+    'They are open: a minor release may add an optional field, such as a new detail about a component, and never removes',
+    'or renames one, so a reader ignores the fields it doesn’t know.',
     '',
     'Before 1.0.0 a shape may change in a minor release, and the changelog says so. From 1.0.0, version 1 is frozen: a',
     'changed shape is a major release and a `schema/v2/`.',

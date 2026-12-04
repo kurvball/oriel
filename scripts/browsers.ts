@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, webkit, type Browser, type BrowserType, type Page } from 'playwright-core';
+import { slugOf } from './manifest.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'playground/dist');
@@ -22,8 +23,6 @@ export interface Route {
   path: string;
   name: string;
 }
-
-const slugOf = (name: string): string => name.replace(/([a-z\d])([A-Z])/g, '$1-$2').toLowerCase();
 
 export function storyRoutes(source: string, file: string): Route[] {
   const title = /title:\s*'([^']+)'/.exec(source)?.[1];

@@ -19,8 +19,9 @@ JSON.
 2. **Read it before you use it.** The `show` tool with `name`, or `oriel show <Component> --json`: an example, every
    prop with its type, default and whether it's required, every word with its default, its `data-slot` names and state
    attributes, and its states. Pass only the props it lists; change text through `words`, never by forking.
-3. **See it.** Each state has a playground page (`page`, such as `#/c/thread/streaming`) when the playground runs
-   (`pnpm playground` in Oriel's repository), and a reference page (`docs`).
+3. **See it.** Each component has a reference page (`docs`) with its example and every prop. Working in Oriel's own
+   repository, each state also has a playground page (`page`, such as `#/c/thread/streaming`) once `pnpm playground`
+   runs.
 4. **Feed it a run.** The `record` tool with `transcript`, or `oriel record <transcript.jsonl> --compact`, turns a
    Claude Code session into a scrubbed recording; `replay(recording)` folds it into the run model the components draw.
 

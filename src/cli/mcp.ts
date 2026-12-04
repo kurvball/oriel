@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createInterface } from 'node:readline';
+import { GROUPS } from './components.ts';
 import type { Said } from './oriel.ts';
 
 type Json = Record<string, unknown>;
@@ -59,7 +60,7 @@ const TOOLS: Tool[] = [
       properties: {
         group: {
           type: 'string',
-          enum: ['Conversation', 'Decisions', 'Documents', 'Runs', 'Status'],
+          enum: GROUPS,
           description: 'Only one group.',
         },
       },

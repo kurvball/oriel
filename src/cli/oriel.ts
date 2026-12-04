@@ -56,7 +56,14 @@ export function main(args: string[]): Said {
   if (command === 'mcp' && (rest.includes('--help') || rest.includes('help')))
     return { code: 0, out: `${USAGE}\n`, err: '' };
   if (command === 'mcp')
-    return { code: 2, out: '', err: 'oriel mcp serves MCP on stdio: an MCP client starts it.\n' };
+    return {
+      code: 2,
+      out: '',
+      err:
+        rest.length === 0
+          ? 'oriel mcp serves MCP on stdio: an MCP client starts it.\n'
+          : `oriel mcp takes nothing after it, not “${rest.join(' ')}”: an MCP client starts it as oriel mcp.\n`,
+    };
   return { code: 2, out: '', err: `oriel has no command “${command}”.\n\n${USAGE}\n` };
 }
 

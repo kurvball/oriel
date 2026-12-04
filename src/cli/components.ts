@@ -29,6 +29,10 @@ export interface Component {
 
 export const COMPONENTS = listed as Component[];
 
+export const GROUPS = [...new Set(COMPONENTS.map((each) => each.group))];
+
+export const groupsText = (): string => `${GROUPS.slice(0, -1).join(', ')} or ${GROUPS.at(-1)}`;
+
 const find = (name: string): Component | undefined =>
   COMPONENTS.find((each) => each.name.toLowerCase() === name.toLowerCase());
 
@@ -39,6 +43,10 @@ export function listCommand(rest: string[]): Said {
   const group = at === -1 ? undefined : rest[at + 1];
   if (at !== -1 && (!group || group.startsWith('--')))
     return { code: 2, out: '', err: '--group needs a group after it.\n' };
+  const stray = rest.find((arg, index) => !arg.startsWith('--') && (at === -1 || index !== at + 1));
+  if (stray) return { code: 2, out: '', err: `oriel list takes only options, not “${stray}”.\n` };
+  if (group && !GROUPS.some((each) => each.toLowerCase() === group.toLowerCase()))
+    return { code: 1, out: '', err: `Oriel has no group called ${group}; the groups are ${groupsText()}.\n` };
   const chosen = COMPONENTS.filter((each) => !group || each.group.toLowerCase() === group.toLowerCase());
   if (rest.includes('--json')) {
     const components = chosen.map(

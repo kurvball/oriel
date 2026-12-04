@@ -1,3 +1,5 @@
+import { groupsText } from './components.ts';
+
 export interface Option {
   flag: string;
   value?: string;
@@ -33,7 +35,7 @@ export const COMMANDS: Command[] = [
       {
         flag: '--group',
         value: '<group>',
-        says: 'Only one group: Conversation, Decisions, Documents, Runs or Status.',
+        says: `Only one group: ${groupsText()}.`,
       },
       { flag: '--json', says: 'Prints the list as JSON, as schema/v1/list.schema.json describes.' },
     ],

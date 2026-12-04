@@ -12,8 +12,11 @@ const DOCS = 'https://oriel.kurvball.ca/reference/components';
 const cellsOf = (line: string): string[] =>
   line
     .replace(/^\||\|$/g, '')
-    .split('|')
-    .map((cell) => cell.trim());
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim().replaceAll('\\|', '|'));
+
+export const SLOT = /(?:data-slot="|\bslot="|'data-slot': ')([a-z][a-z-]*)["']/g;
+const ATTRIBUTE = /\b(data-(?!slot\b)[a-z][a-z-]*)=[{"]|'(data-(?!slot')[a-z][a-z-]*)':/g;
 
 const plain = (cell: string): string => {
   const code = /^`+ ?([\s\S]*?) ?`+$/.exec(cell);
@@ -22,14 +25,18 @@ const plain = (cell: string): string => {
 
 const sinceIn = (text: string): string => /<Since v="([^"]+)"/.exec(text)?.[1] ?? '';
 
-function tableOf(section: string, header: string): string[][] {
+function tableOf(section: string, header: string, name: string): string[][] {
   const lines = section.split('\n');
   const start = lines.findIndex((line) => line.startsWith(`| ${header} `));
   if (start === -1) return [];
+  const width = cellsOf(lines[start]!).length;
   const rows: string[][] = [];
   for (const line of lines.slice(start + 2)) {
     if (!line.startsWith('|')) break;
-    rows.push(cellsOf(line));
+    const cells = cellsOf(line);
+    if (cells.length !== width)
+      throw new Error(`${name}'s ${header} table has a row of ${cells.length} cells, not ${width}: ${line}`);
+    rows.push(cells);
   }
   return rows;
 }
@@ -51,24 +58,23 @@ function proseOf(section: string): string {
 
 const firstSentence = (text: string): string => /^[\s\S]*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
 
-const slugOf = (name: string): string => name.replace(/([a-z\d])([A-Z])/g, '$1-$2').toLowerCase();
+export const slugOf = (name: string): string => name.replace(/([a-z\d])([A-Z])/g, '$1-$2').toLowerCase();
 
 function sourceOf(name: string): { folder: string; source: string; stories: string } | null {
   for (const folder of readdirSync(COMPONENTS)) {
-    const file = join(COMPONENTS, folder, `${name}.tsx`);
-    try {
-      const source = readFileSync(file, 'utf8');
-      if (!source.includes(`export function ${name}(`)) continue;
-      let stories = '';
-      try {
-        stories = readFileSync(join(COMPONENTS, folder, `${name}.stories.tsx`), 'utf8');
-      } catch {
-        stories = '';
-      }
-      return { folder, source, stories };
-    } catch {
+    const files = readdirSync(join(COMPONENTS, folder));
+    if (!files.includes(`${name}.tsx`)) continue;
+    if (!readFileSync(join(COMPONENTS, folder, `${name}.tsx`), 'utf8').includes(`export function ${name}(`))
       continue;
-    }
+    const source = files
+      .filter((file) => /\.tsx?$/.test(file) && !/\.(test|stories)\.tsx?$/.test(file) && file !== 'reach.ts')
+      .sort((left, right) => Number(right === `${name}.tsx`) - Number(left === `${name}.tsx`))
+      .map((file) => readFileSync(join(COMPONENTS, folder, file), 'utf8'))
+      .join('\n');
+    const stories = files.includes(`${name}.stories.tsx`)
+      ? readFileSync(join(COMPONENTS, folder, `${name}.stories.tsx`), 'utf8')
+      : '';
+    return { folder, source, stories };
   }
   return null;
 }
@@ -96,7 +102,7 @@ export function manifest(): Component[] {
         import: found?.folder === 'selection-ask' ? '@kurvball/oriel/selection-ask' : '@kurvball/oriel',
         since: sinceIn(section),
         example,
-        props: tableOf(section, 'Prop').map(([prop, type, given, added, does]) => ({
+        props: tableOf(section, 'Prop', name).map(([prop, type, given, added, does]) => ({
           name: plain(prop ?? ''),
           type: plain(type ?? ''),
           default: given === 'none' || given === 'none: required' ? null : plain(given ?? ''),
@@ -104,17 +110,13 @@ export function manifest(): Component[] {
           since: sinceIn(added ?? ''),
           does: does ?? '',
         })),
-        words: tableOf(section, 'Word').map(([word, given]) => ({
+        words: tableOf(section, 'Word', name).map(([word, given]) => ({
           name: plain(word ?? ''),
           default: plain(given ?? ''),
         })),
-        slots: [
-          ...new Set([...(found?.source ?? '').matchAll(/data-slot="([^"]+)"/g)].map((match) => match[1]!)),
-        ],
+        slots: [...new Set([...(found?.source ?? '').matchAll(SLOT)].map((match) => match[1]!))],
         attributes: [
-          ...new Set(
-            [...(found?.source ?? '').matchAll(/\b(data-(?!slot\b)[a-z-]+)=\{/g)].map((match) => match[1]!),
-          ),
+          ...new Set([...(found?.source ?? '').matchAll(ATTRIBUTE)].map((match) => (match[1] ?? match[2])!)),
         ].sort(),
         states: [...(found?.stories ?? '').matchAll(/^export const (\w+)/gm)].map((match) => ({
           name: match[1]!,

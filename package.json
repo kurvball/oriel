@@ -82,7 +82,7 @@
     "docs:dev": "pnpm --filter oriel-docs dev",
     "docs:preview": "pnpm --filter oriel-docs preview",
     "changeset": "changeset",
-    "release:version": "changeset version && node scripts/changelog.ts && prettier --write CHANGELOG.md package.json docs/since.json docs/src/content/docs",
+    "release:version": "changeset version && node scripts/changelog.ts && node scripts/manifest.ts && prettier --write CHANGELOG.md package.json docs/since.json docs/src/content/docs",
     "release:publish": "node scripts/release.ts",
     "browsers": "node scripts/browsers.ts"
   },
