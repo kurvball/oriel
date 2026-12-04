@@ -219,8 +219,7 @@
       "thread-jump"
     ],
     "attributes": [
-      "data-following",
-      "data-oriel-hidden"
+      "data-following"
     ],
     "states": [
       {
@@ -658,7 +657,6 @@
     ],
     "attributes": [
       "data-language",
-      "data-oriel-hidden",
       "data-state",
       "data-wrap"
     ],
@@ -1288,8 +1286,7 @@
       "state-view-action"
     ],
     "attributes": [
-      "data-kind",
-      "data-oriel-hidden"
+      "data-kind"
     ],
     "states": [
       {
@@ -1416,8 +1413,7 @@
     ],
     "attributes": [
       "data-helps",
-      "data-kind",
-      "data-oriel-hidden"
+      "data-kind"
     ],
     "states": [
       {
@@ -2023,9 +2019,7 @@
       "selection-ask-input",
       "selection-ask-send"
     ],
-    "attributes": [
-      "data-oriel-hidden"
-    ],
+    "attributes": [],
     "states": [
       {
         "name": "Closed",
@@ -2220,7 +2214,6 @@
       "document-empty"
     ],
     "attributes": [
-      "data-oriel-hidden",
       "data-state"
     ],
     "states": [

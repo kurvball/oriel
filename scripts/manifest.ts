@@ -16,7 +16,7 @@ const cellsOf = (line: string): string[] =>
     .map((cell) => cell.trim().replaceAll('\\|', '|'));
 
 export const SLOT = /(?:data-slot="|\bslot="|'data-slot': ')([a-z][a-z-]*)["']/g;
-const ATTRIBUTE = /\b(data-(?!slot\b)[a-z][a-z-]*)=[{"]|'(data-(?!slot')[a-z][a-z-]*)':/g;
+const ATTRIBUTE = /\b(data-(?!slot\b|oriel-)[a-z][a-z-]*)=[{"]|'(data-(?!slot'|oriel-)[a-z][a-z-]*)':/g;
 
 const plain = (cell: string): string => {
   const code = /^`+ ?([\s\S]*?) ?`+$/.exec(cell);
