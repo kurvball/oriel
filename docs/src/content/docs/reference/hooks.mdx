@@ -80,8 +80,8 @@ See also [`reduce`](/reference/core/#reduce).
 rectangle, and a copy of its `range` to measure again as the page scrolls, or `null` when nothing inside it is
 selected. It reads a selection once the pointer lets go, or as a keyboard selection changes.
 
-<Since v="unreleased" /> `options.keep` is a ref to an element, such as a popup about the selection: while
-focus or the selection is inside it, `selected` stays as it was, so a person can type there.
+<Since v="0.3.0" /> `options.keep` is a ref to an element, such as a popup about the selection: while focus or
+the selection is inside it, `selected` stays as it was, so a person can type there.
 
 ```tsx title="Quote.tsx"
 const { selected } = useSelection(ref);
