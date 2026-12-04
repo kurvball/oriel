@@ -74,13 +74,17 @@ export default defineConfig({
               items: [
                 { label: 'The run model', link: '/concepts/run-model/' },
                 { label: 'Recordings and adapters', link: '/concepts/recordings/' },
+                { label: 'Slots and styling', link: '/concepts/slots-and-styling/' },
               ],
             },
           ],
         },
         {
           label: 'Do',
-          items: [{ label: 'Guides', items: [{ autogenerate: { directory: 'guides' } }] }],
+          items: [
+            { label: 'Guides', items: [{ autogenerate: { directory: 'guides' } }] },
+            { label: 'Recipes', items: [{ autogenerate: { directory: 'recipes' } }] },
+          ],
         },
         {
           label: 'Look up',

@@ -1,0 +1,48 @@
+---
+title: Adapt a snapshot stream
+description: Draw a reply that arrives as the whole text so far with a status word, every few hundred milliseconds, as one turn at the quiet depth.
+type: guides
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Draw a reply that your server sends as snapshots: the whole text so far, a state, and a word for what it is doing,
+every few hundred milliseconds.
+
+**Before you start:** a client that receives the snapshots, for example over server-sent events.
+
+<Steps>
+
+1. **Keep each frame.** Give each snapshot the time it arrived:
+
+   ```ts title="client/reply.ts"
+   frames.push({
+     at: new Date().toISOString(),
+     text: snapshot.reply,
+     stage: snapshot.stage,
+     state: snapshot.state,
+   });
+   ```
+
+2. **Turn the frames into a turn.** `fromSnapshots` gives the events of one turn, and `replay` folds them:
+
+   ```ts title="client/reply.ts"
+   const turn = replay(fromSnapshots(frames, { turn: 'reply-1', run: 'idea-1' })).turns[0];
+   ```
+
+3. **Draw it at the quiet depth.** One busy line says what it is doing, with Stop, and the text reveals a few words at
+   a time as each snapshot arrives:
+
+   ```tsx title="Reply.tsx"
+   <Turn turn={turn} depth="quiet" onStop={stop} />
+   ```
+
+</Steps>
+
+When the server rewrites the reply instead of extending it, the turn replaces its text, and the reveal starts again
+from what the two versions share.
+
+## Related
+
+- [Recordings and adapters](/concepts/recordings/)
+- [`fromSnapshots`](/reference/core/#fromsnapshots)

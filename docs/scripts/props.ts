@@ -94,7 +94,8 @@ function valueExports(file: string, seen: Set<string> = new Set()): string[] {
   const names: string[] = [];
   for (const match of source.matchAll(/export \* from '(\.[^']+)'/g))
     names.push(...valueExports(join(dirname(file), match[1]!), seen));
-  for (const match of source.matchAll(/export (?:const|function|class) (\w+)/g)) names.push(match[1]!);
+  for (const match of source.matchAll(/export (?:const|(?:async )?function|class) (\w+)/g))
+    names.push(match[1]!);
   for (const match of source.matchAll(/export \{([^}]+)\} from/g)) {
     for (const part of match[1]!.split(',')) {
       const name = part.trim();
@@ -109,6 +110,7 @@ export function exportProblems(root: string = ROOT): string[] {
   for (const [entry, page] of [
     ['src/core/index.ts', 'core.mdx'],
     ['src/primitives/index.ts', 'hooks.mdx'],
+    ['src/primitives/highlight.ts', 'hooks.mdx'],
   ] as const) {
     const text = readFileSync(join(root, 'docs/src/content/docs/reference', page), 'utf8');
     for (const name of valueExports(join(root, entry))) {
@@ -119,8 +121,38 @@ export function exportProblems(root: string = ROOT): string[] {
   return problems;
 }
 
+const SLOT = /(?:data-slot="|\bslot="|'data-slot': ')([a-z][a-z-]*)["']/g;
+
+export function slotProblems(root: string = ROOT): string[] {
+  const folder = join(root, 'src/components');
+  const found = new Set<string>();
+  for (const file of readdirSync(join(root, 'src/primitives')).filter(
+    (each) => each.endsWith('.tsx') && !each.includes('.test.'),
+  )) {
+    for (const match of readFileSync(join(root, 'src/primitives', file), 'utf8').matchAll(SLOT))
+      found.add(match[1]!);
+  }
+  for (const name of readdirSync(folder)) {
+    for (const file of readdirSync(join(folder, name)).filter(
+      (each) => /\.tsx?$/.test(each) && !/\.(test|stories)\.tsx?$/.test(each) && each !== 'reach.ts',
+    )) {
+      for (const match of readFileSync(join(folder, name, file), 'utf8').matchAll(SLOT)) found.add(match[1]!);
+    }
+  }
+  const page = readFileSync(join(root, 'docs/src/content/docs/reference/slots.mdx'), 'utf8');
+  const documented = new Set([...page.matchAll(/^\| `([a-z][a-z-]*)`\s*\|/gm)].map((match) => match[1]!));
+  return [
+    ...[...found]
+      .filter((slot) => !documented.has(slot))
+      .map((slot) => `The slot \`${slot}\` isn't in reference/slots.mdx.`),
+    ...[...documented]
+      .filter((slot) => !found.has(slot))
+      .map((slot) => `reference/slots.mdx lists \`${slot}\`, which no component renders.`),
+  ];
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const problems = [...componentProblems(), ...exportProblems()];
+  const problems = [...componentProblems(), ...exportProblems(), ...slotProblems()];
   if (problems.length > 0) {
     process.stderr.write(
       `${problems.join('\n')}\n\n${problems.length} gap(s) between the code and its reference pages.\n`,

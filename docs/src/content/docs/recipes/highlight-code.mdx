@@ -1,0 +1,31 @@
+---
+title: Highlight code
+description: Colour the code in Markdown and code blocks with Shiki, by class, under a strict page policy.
+type: recipes
+---
+
+Colour code by giving the host a highlighter, made once at your app's start. Install Shiki beside Oriel first:
+
+```sh title="Terminal"
+pnpm add shiki
+```
+
+Then make the highlighter before your app renders, with only the languages you need:
+
+```tsx title="main.tsx"
+import { HostProvider } from '@kurvball/oriel';
+import { createHighlighter } from '@kurvball/oriel/highlight';
+import '@kurvball/oriel/styles.css';
+
+const highlighter = await createHighlighter([import('@shikijs/langs/typescript')]);
+
+root.render(
+  <HostProvider host={{ highlighter }}>
+    <App />
+  </HostProvider>,
+);
+```
+
+Every `CodeBlock`, and every code block in full-profile `Markdown`, now colours TypeScript. The colours come from the
+classes `oriel-code-token-keyword`, `oriel-code-token-string` and the rest, which Oriel's stylesheet sets from its
+tokens and your own CSS can change.

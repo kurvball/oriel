@@ -116,3 +116,25 @@ call both before they hand a link or an image to the host.
 ```ts title="links.ts"
 safeHref('javascript:alert(1)');
 ```
+
+## `createHighlighter`
+
+<Since v="unreleased" />
+
+`createHighlighter(languages)` returns a highlighter for `HostProvider`, from `@kurvball/oriel/highlight`. It needs
+`shiki` installed beside Oriel, loads only the languages you pass, and runs Shiki's JavaScript engine, so nothing loads
+from the network or needs WebAssembly. Each token gets a class, never an inline style, so a `style-src 'self'` policy
+holds. A language it didn't load is drawn plain.
+
+```tsx title="main.tsx"
+const highlighter = await createHighlighter([
+  import('@shikijs/langs/typescript'),
+  import('@shikijs/langs/shellscript'),
+]);
+
+root.render(
+  <HostProvider host={{ highlighter }}>
+    <App />
+  </HostProvider>,
+);
+```
