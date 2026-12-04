@@ -94,6 +94,28 @@ describe('reduce', () => {
     expect(replay(shuffled, at(5)).turns[0]?.text).toBe('Found it.');
   });
 
+  it('reopens a closed ask when it opens again, and leaves an open one alone', () => {
+    const ask = {
+      id: 'a',
+      run: 'r',
+      from: 'Claude',
+      says: 'Push now?',
+      choices: [],
+      waiting: 'blocked' as const,
+    };
+    let model = reduce(emptyModel(), { type: 'ask.opened', at: at(1), ask });
+    model = reduce(model, {
+      type: 'ask.closed',
+      at: at(2),
+      ask: 'a',
+      state: 'answered',
+      answer: { text: 'Yes', by: 'Robin' },
+    });
+    model = reduce(model, { type: 'ask.opened', at: at(3), ask });
+    expect(model.asks).toEqual([{ ...ask, state: 'open', asked: at(3) }]);
+    expect(reduce(model, { type: 'ask.opened', at: at(4), ask: { ...ask, says: 'Other' } })).toBe(model);
+  });
+
   it('reopens a run that works again, and drops its end', () => {
     const model = reduce(replay(events), { type: 'run.state', at: at(8), run: 'r', state: 'working' });
     expect(model.runs[0]).not.toHaveProperty('ended');

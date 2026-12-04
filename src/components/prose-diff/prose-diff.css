@@ -1,0 +1,33 @@
+@layer oriel {
+  [data-slot='prose-diff-paragraph'] {
+    margin: 0 0 var(--oriel-space-2);
+    line-height: var(--oriel-line-body);
+  }
+
+  [data-slot='prose-diff-inserted'] {
+    background: var(--oriel-inserted);
+    color: var(--oriel-inserted-foreground);
+    text-decoration: none;
+  }
+
+  [data-slot='prose-diff-deleted'] {
+    background: var(--oriel-deleted);
+    color: var(--oriel-deleted-foreground);
+  }
+
+  [data-slot='prose-diff-word'],
+  [data-slot='prose-diff-unchanged'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='prose-diff-inserted'] {
+      text-decoration: underline;
+    }
+  }
+}

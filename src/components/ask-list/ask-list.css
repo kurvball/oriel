@@ -1,0 +1,40 @@
+@layer oriel {
+  [data-slot='ask-list'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-4);
+  }
+
+  [data-slot='ask-list-summary'] {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='ask-list-heading'] {
+    display: flex;
+    align-items: baseline;
+    gap: var(--oriel-space-2);
+    margin: 0;
+    font-size: var(--oriel-text-md);
+  }
+
+  [data-slot='ask-list-count'] {
+    color: var(--muted-foreground);
+    font-weight: 400;
+  }
+
+  [data-slot='ask-list-explains'] {
+    margin: 0 0 var(--oriel-space-2);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='ask-list-items'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

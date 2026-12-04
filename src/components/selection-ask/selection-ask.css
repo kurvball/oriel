@@ -1,0 +1,59 @@
+@layer oriel {
+  [data-slot='selection-ask-popup'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-2);
+    max-width: 22rem;
+    padding: var(--oriel-space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-lg);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 4px 16px oklch(0 0 0 / 14%);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='selection-ask-title'] {
+    margin: 0;
+    font-size: var(--oriel-text-sm);
+    font-weight: 600;
+  }
+
+  [data-slot='selection-ask-quote'] {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='selection-ask-form'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--oriel-space-2);
+  }
+
+  [data-slot='selection-ask-label'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+  }
+
+  [data-slot='selection-ask-input'] {
+    padding: var(--oriel-space-1) var(--oriel-space-2);
+    border: 1px solid var(--input);
+    border-radius: var(--oriel-radius-md);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='selection-ask-popup'] {
+      border-color: CanvasText;
+    }
+
+    [data-slot='selection-ask-input'] {
+      border-color: FieldText;
+    }
+  }
+}

@@ -1,0 +1,9 @@
+name: A person answers an ask in their own words
+piece: src/components/ask/Ask.stories.tsx#GoingAhead
+steps:
+  - click: Something else
+    role: button
+  - fill: Your answer, in your words
+    with: Both, before payment and on the slip.
+  - snapshot: Send
+    role: button

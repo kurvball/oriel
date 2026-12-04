@@ -116,6 +116,7 @@ const Block = memo(
       jsxs,
       components: parts,
       passNode: true,
+      tableCellAlignToStyle: false,
     });
   },
   (before, after) =>

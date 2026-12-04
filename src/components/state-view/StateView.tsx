@@ -2,7 +2,6 @@ import { useId } from 'react';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { useWords } from '../../primitives/words.tsx';
 import { useMountedText } from '../../primitives/useMountedText.ts';
-import { HIDDEN } from '../../primitives/hidden.ts';
 
 export const STATE_KINDS = [
   'loading',
@@ -71,7 +70,7 @@ export function StateView({ kind, title, says, action, words }: StateViewProps) 
       </p>
       <p data-slot="state-view-says">{sentence}</p>
       {busy && (
-        <p data-slot="state-view-status" style={HIDDEN} role="status">
+        <p data-slot="state-view-status" data-oriel-hidden="" role="status">
           {announced}
         </p>
       )}

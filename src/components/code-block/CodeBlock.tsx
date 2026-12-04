@@ -4,7 +4,6 @@ import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { useCopied } from '../../primitives/useCopied.ts';
 import { useHighlighted } from '../../primitives/useHighlighted.ts';
 import { useWords } from '../../primitives/words.tsx';
-import { HIDDEN } from '../../primitives/hidden.ts';
 
 export interface CodeBlockWords {
   copy: string;
@@ -82,7 +81,7 @@ export function CodeBlock({
           {isCopied ? said.copied : said.copy}
         </OrielButton>
       </figcaption>
-      <span data-slot="code-block-status" style={HIDDEN} role="status">
+      <span data-slot="code-block-status" data-oriel-hidden="" role="status">
         {isCopied ? said.copied : ''}
       </span>
       <pre data-slot="code-block-pre" tabIndex={0} role="region" aria-label={said.label(language)}>

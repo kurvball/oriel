@@ -3,6 +3,7 @@ import { follow, startFollowing } from './follow.ts';
 import { elapsedMs, formatElapsed, formatSize, plural } from './format.ts';
 import { docFromMarkdown, headingOf } from './markdown-doc.ts';
 import { revealed } from './paced.ts';
+import { diffParagraphs, diffWords } from './diff.ts';
 import { fromSnapshots } from './snapshots.ts';
 
 describe('formatting', () => {
@@ -140,6 +141,71 @@ describe('headingOf', () => {
   it('stays fast on a huge heading line', () => {
     const start = performance.now();
     docFromMarkdown('x.md', `## ${'a   '.repeat(10_000)}b`, 'x.md');
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
+
+describe('diffWords and diffParagraphs', () => {
+  it('finds the words added and removed, spaces kept with their words', () => {
+    expect(diffWords('Gift messages at checkout.', 'Gift notes at checkout.')).toEqual([
+      { kind: 'same', text: 'Gift ' },
+      { kind: 'deleted', text: 'messages' },
+      { kind: 'inserted', text: 'notes' },
+      { kind: 'same', text: ' at checkout.' },
+    ]);
+    expect(diffWords('same', 'same')).toEqual([{ kind: 'same', text: 'same' }]);
+  });
+
+  it('pairs paragraphs by what they share, and diffs the ones that changed word by word', () => {
+    const parts = diffParagraphs('One.\n\nTwo here.\n\nThree.', 'One.\n\nTwo there.\n\nNew.\n\nThree.');
+    expect(parts.map((paragraph) => paragraph.map((part) => part.kind).join(','))).toEqual([
+      'same',
+      'same,deleted,inserted',
+      'inserted',
+      'same',
+    ]);
+  });
+
+  it('joins a rewritten run of words into one removal and one addition', () => {
+    expect(diffWords('Ship it on Monday.', 'Ship it after the review.')).toEqual([
+      { kind: 'same', text: 'Ship it ' },
+      { kind: 'deleted', text: 'on Monday.' },
+      { kind: 'inserted', text: 'after the review.' },
+    ]);
+    expect(diffWords('one two', 'one three two')).toEqual([
+      { kind: 'same', text: 'one ' },
+      { kind: 'inserted', text: 'three ' },
+      { kind: 'same', text: 'two' },
+    ]);
+  });
+
+  it('pairs a changed paragraph with the one like it, not the first one free', () => {
+    const parts = diffParagraphs(
+      'The invoice flow never retries a payment.',
+      'A new opening paragraph.\n\nThe invoice flow never retries a failed payment.',
+    );
+    expect(parts.map((paragraph) => paragraph.map((part) => part.kind).join(','))).toEqual([
+      'inserted',
+      'same,inserted,same',
+    ]);
+  });
+
+  it('ignores line endings and blank edges, and caps the paragraph table', () => {
+    expect(diffParagraphs('One.\r\n\r\nTwo.\n', 'One.\n\nTwo.')).toEqual([
+      [{ kind: 'same', text: 'One.' }],
+      [{ kind: 'same', text: 'Two.' }],
+    ]);
+    const start = performance.now();
+    const many = (word: string) => Array.from({ length: 600 }, (_, at) => `${word} ${at}`).join('\n\n');
+    const parts = diffParagraphs(many('before'), many('after'));
+    expect(parts).toHaveLength(1200);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it('gives up word by word on very long changes, rather than take long', () => {
+    const start = performance.now();
+    const parts = diffWords('a '.repeat(3000), 'b '.repeat(3000));
+    expect(parts.map((part) => part.kind)).toEqual(['deleted', 'inserted', 'same']);
     expect(performance.now() - start).toBeLessThan(1000);
   });
 });

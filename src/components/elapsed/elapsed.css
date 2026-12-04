@@ -1,0 +1,7 @@
+@layer oriel {
+  [data-slot='elapsed'] {
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

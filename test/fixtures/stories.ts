@@ -1,4 +1,4 @@
-import type { Step, Turn } from '../../src/core/index.ts';
+import type { Ask, Run, Step, Turn } from '../../src/core/index.ts';
 
 export const NOW = Date.parse('2026-01-15T12:00:00Z');
 export const ago = (seconds: number): string => new Date(NOW - seconds * 1000).toISOString();
@@ -48,3 +48,71 @@ export const ASKED = turn('t1', {
 });
 
 export const ANSWERED = turn('t2', { text: REPLY, steps: STEPS });
+
+
+export const run = (id: string, title: string, more: Partial<Run> = {}): Run => ({
+  id,
+  title,
+  state: 'working',
+  started: ago(600),
+  ...more,
+});
+
+export const RUNS: Run[] = [
+  run('checkout', 'Compare the two checkouts', { state: 'waiting' }),
+  run('coupons', 'Fix the basket total', { state: 'working', started: ago(63) }),
+  run('release', 'Release notes for 2.4', { state: 'done', ended: ago(30) }),
+  run('cleanup', 'Clean up the build folders', { state: 'failed', ended: ago(120) }),
+];
+
+export const ask = (id: string, more: Partial<Ask>): Ask => ({
+  id,
+  run: 'checkout',
+  from: 'Claude',
+  says: 'Both checkouts are compared. The card flow retries twice and the invoice flow never does. Shall I make the invoice flow retry too?',
+  choices: [
+    { id: 'yes', label: 'Make it retry', intent: 'approve' },
+    { id: 'no', label: 'Leave it', intent: 'decline' },
+  ],
+  waiting: 'blocked',
+  state: 'open',
+  asked: ago(720),
+  ...more,
+});
+
+export const PERMISSION = ask('permission', {
+  run: 'cleanup',
+  says: 'I want to remove the old build folders before the push. Nothing in them is tracked.',
+  command: 'rm -rf dist build .cache',
+  risk: 'Removes three folders for good.',
+  choices: [
+    { id: 'allow', label: 'Allow', intent: 'approve' },
+    { id: 'deny', label: 'Deny', intent: 'decline' },
+  ],
+  asked: ago(360),
+});
+
+export const QUESTION = ask('question', {
+  run: 'coupons',
+  says: 'Where should the gift message go? The basket page shows it before payment; the thank-you page after.',
+  choices: [
+    { id: '1', label: 'On the basket page' },
+    { id: '2', label: 'After payment' },
+  ],
+  other: true,
+  waiting: 'going-ahead',
+  asked: ago(7800),
+});
+
+export const ASKS: Ask[] = [
+  ask('retry', {}),
+  PERMISSION,
+  QUESTION,
+  ask('notes', {
+    run: 'release',
+    says: 'The release notes are ready for a read whenever you have a minute.',
+    choices: [{ id: 'read', label: 'Read them' }],
+    waiting: 'your-call',
+    asked: ago(10_800),
+  }),
+];

@@ -1,0 +1,98 @@
+---
+title: Status
+description: 'The components that say where work stands: a status word, elapsed time, a phase track and a run row.'
+type: reference
+---
+
+import Since from '../../../../components/Since.astro';
+
+Import them from `@kurvball/oriel`. Each takes `words`, and [`WordsProvider`](/reference/hooks/#wordsprovider) sets them
+for every component inside it.
+
+## `StatusWord`
+
+<Since v="unreleased" />
+
+One state as a mark and a word, never colour alone: a run's state, or what waiting on an ask costs.
+
+```tsx title="StatusWord.tsx"
+<StatusWord status="blocked" />
+```
+
+| Prop     | Type                                                  | Default             | Added in                 | What it does       |
+| -------- | ----------------------------------------------------- | ------------------- | ------------------------ | ------------------ |
+| `status` | a run state, or `blocked`, `going-ahead`, `your-call` | none: required      | <Since v="unreleased" /> | Which state        |
+| `label`  | string                                                | the status's word   | <Since v="unreleased" /> | Its own word       |
+| `words`  | `Partial<StatusWordWords>`                            | `STATUS_WORD_WORDS` | <Since v="unreleased" /> | The words it shows |
+
+| Word       | Default                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| `statuses` | `Working`, `Waiting on you`, `Done`, `Failed`, `Stopped`, `Blocked`, `Going ahead`, `Your call` |
+
+## `Elapsed`
+
+<Since v="unreleased" />
+
+How long something has taken, as a `time` element with a machine-readable duration, ticking while it runs.
+
+```tsx title="Elapsed.tsx"
+<Elapsed from={run.started} to={run.ended} />
+```
+
+| Prop    | Type                    | Default         | Added in                 | What it does                        |
+| ------- | ----------------------- | --------------- | ------------------------ | ----------------------------------- |
+| `from`  | ISO time or epoch ms    | none: required  | <Since v="unreleased" /> | When it started                     |
+| `to`    | ISO time or epoch ms    | none            | <Since v="unreleased" /> | When it ended; without it, it ticks |
+| `now`   | epoch ms                | the clock       | <Since v="unreleased" /> | Freezes the time                    |
+| `words` | `Partial<ElapsedWords>` | `ELAPSED_WORDS` | <Since v="unreleased" /> | The words it shows                  |
+
+| Word       | Default          |
+| ---------- | ---------------- |
+| `running`  | `(time) => time` |
+| `finished` | `(time) => time` |
+
+## `PhaseTrack`
+
+<Since v="unreleased" />
+
+The phases of a piece of work as a track: done, now, next, or held at a gate (dashed), with a line that says where it stands. The current phase is the list's current step.
+
+```tsx title="PhaseTrack.tsx"
+<PhaseTrack phases={phases} />
+```
+
+| Prop     | Type                       | Default             | Added in                 | What it does                                                     |
+| -------- | -------------------------- | ------------------- | ------------------------ | ---------------------------------------------------------------- |
+| `phases` | `{ id, label, state }[]`   | none: required      | <Since v="unreleased" /> | The phases, in order; `state` is `done`, `now`, `next` or `held` |
+| `words`  | `Partial<PhaseTrackWords>` | `PHASE_TRACK_WORDS` | <Since v="unreleased" /> | The words it shows                                               |
+
+| Word     | Default                                                                                                     |
+| -------- | ----------------------------------------------------------------------------------------------------------- |
+| `label`  | `Phases`                                                                                                    |
+| `states` | `Done`, `Now`, `Next`, `Held`                                                                               |
+| `where`  | `` (at, count, label, state) => `Phase ${at} of ${count}: ${label}, held` ``, without `, held` unless it is |
+
+## `RunRow`
+
+<Since v="unreleased" />
+
+A run in one line: its title, its status word (what waiting costs, when it waits on a person), how long it has run, and how many sub-agents it has. Indented by its depth, and a button when you give it `onSelect`: a native button, never the host's `Button`, since it holds a whole row.
+
+```tsx title="RunRow.tsx"
+<RunRow run={run} waiting="blocked" selected={run.id === open} onSelect={setOpen} />
+```
+
+| Prop        | Type                                    | Default         | Added in                 | What it does                            |
+| ----------- | --------------------------------------- | --------------- | ------------------------ | --------------------------------------- |
+| `run`       | `Run`                                   | none: required  | <Since v="unreleased" /> | The run                                 |
+| `waiting`   | `blocked`, `going-ahead` or `your-call` | none            | <Since v="unreleased" /> | What waiting on it costs, when it waits |
+| `subAgents` | number                                  | `0`             | <Since v="unreleased" /> | How many sub-agents it has              |
+| `depth`     | number                                  | `0`             | <Since v="unreleased" /> | How far to indent it under its parent   |
+| `selected`  | boolean                                 | `false`         | <Since v="unreleased" /> | Marks it as the current one             |
+| `now`       | epoch ms                                | the clock       | <Since v="unreleased" /> | Freezes the time                        |
+| `onSelect`  | `(id: string) => void`                  | none            | <Since v="unreleased" /> | Makes it a button                       |
+| `words`     | `Partial<RunRowWords>`                  | `RUN_ROW_WORDS` | <Since v="unreleased" /> | The words it shows                      |
+
+| Word        | Default                                |
+| ----------- | -------------------------------------- |
+| `subAgents` | `` (count) => `${count} sub-agents` `` |

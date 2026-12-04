@@ -5,7 +5,6 @@ import { useFollow } from '../../primitives/useFollow.ts';
 import type { MarkdownProfile } from '../markdown/index.ts';
 import { Turn } from '../turn/index.ts';
 import { useWords } from '../../primitives/words.tsx';
-import { HIDDEN } from '../../primitives/hidden.ts';
 
 const TurnOnce = memo(Turn);
 
@@ -74,7 +73,7 @@ export function Thread(props: ThreadProps) {
         )}
         {children}
       </div>
-      <div data-slot="thread-announce" style={HIDDEN} role="status">
+      <div data-slot="thread-announce" data-oriel-hidden="" role="status">
         {settled ? said.said(settled.speaker.name, settled.text) : ''}
       </div>
       {!following && (

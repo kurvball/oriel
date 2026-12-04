@@ -76,8 +76,12 @@ See also [`reduce`](/reference/core/#reduce).
 
 <Since v="0.1.0" />
 
-`useSelection(ref)` returns `{ selected, clear }`. `selected` is the text selected inside the element and its
-rectangle, or `null` when nothing inside it is selected.
+`useSelection(ref, options)` returns `{ selected, clear }`. `selected` is the text selected inside the element, its
+rectangle, and a copy of its `range` to measure again as the page scrolls, or `null` when nothing inside it is
+selected. It reads a selection once the pointer lets go, or as a keyboard selection changes.
+
+<Since v="unreleased" /> `options.keep` is a ref to an element, such as a popup about the selection: while
+focus or the selection is inside it, `selected` stays as it was, so a person can type there.
 
 ```tsx title="Quote.tsx"
 const { selected } = useSelection(ref);
@@ -90,16 +94,16 @@ const { selected } = useSelection(ref);
 `<HostProvider host={...}>` gives every component inside it what only the app can do. Each field you leave out keeps
 its web default, and a provider inside another changes only what it names.
 
-| Field         | Type                                              | Default                     | What it does                              |
-| ------------- | ------------------------------------------------- | --------------------------- | ----------------------------------------- |
-| `openLink`    | `(href: string) => void` or `null`                | `null`: a plain link opens  | Opens a link a person follows             |
-| `openFile`    | `(path: string, line?: number) => void` or `null` | `null`: paths are text      | Opens a file a component names            |
-| `revealPath`  | `(path: string) => void` or `null`                | `null`                      | Shows a file in the system's file manager |
-| `copy`        | `(text: string) => Promise<void>`                 | the browser's clipboard     | Copies text                               |
-| `allowImage`  | `(src: string) => boolean`                        | same-origin addresses only  | Says whether an image may load            |
-| `portal`      | `HTMLElement` or `null`                           | `null`: the document's body | Where popups render                       |
-| `Button`      | a component, or `'button'`                        | `'button'`                  | The button every component renders        |
-| `highlighter` | a highlighter, or `null`                          | `null`: code is drawn plain | Colours code                              |
+| Field         | Type                                              | Default                           | What it does                                                                     |
+| ------------- | ------------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------- |
+| `openLink`    | `(href: string) => void` or `null`                | `null`: a plain link opens        | Opens a link a person follows                                                    |
+| `openFile`    | `(path: string, line?: number) => void` or `null` | `null`: paths are text            | Opens a file a component names                                                   |
+| `revealPath`  | `(path: string) => void` or `null`                | `null`                            | Shows a file in the system's file manager                                        |
+| `copy`        | `(text: string) => Promise<void>`                 | the browser's clipboard           | Copies text                                                                      |
+| `allowImage`  | `(src: string) => boolean`                        | same-origin addresses only        | Says whether an image may load                                                   |
+| `portal`      | `HTMLElement` or `null`                           | `null`: the component's own place | Where popups render; give one when a parent clips with `overflow` or a transform |
+| `Button`      | a component, or `'button'`                        | `'button'`                        | The button every component renders                                               |
+| `highlighter` | a highlighter, or `null`                          | `null`: code is drawn plain       | Colours code                                                                     |
 
 ```tsx title="main.tsx"
 <HostProvider host={{ openLink: (href) => shell.openExternal(href) }}>

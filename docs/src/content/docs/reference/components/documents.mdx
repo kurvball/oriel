@@ -1,0 +1,33 @@
+---
+title: Documents
+description: 'The components that draw what an agent writes, and what changed in it.'
+type: reference
+---
+
+import Since from '../../../../components/Since.astro';
+
+Import them from `@kurvball/oriel`. Each takes `words`, and [`WordsProvider`](/reference/hooks/#wordsprovider) sets them
+for every component inside it.
+
+## `ProseDiff`
+
+<Since v="unreleased" />
+
+What changed between two versions of a text, word by word, in `ins` and `del`. Paragraphs are paired by what they share first, so an added paragraph doesn't shift the rest. Each change carries a word for screen readers, which don't all announce `ins` and `del`.
+
+```tsx title="ProseDiff.tsx"
+<ProseDiff before={section.before} after={text} />
+```
+
+| Prop     | Type                      | Default            | Added in                 | What it does       |
+| -------- | ------------------------- | ------------------ | ------------------------ | ------------------ |
+| `before` | string                    | none: required     | <Since v="unreleased" /> | The text before    |
+| `after`  | string                    | none: required     | <Since v="unreleased" /> | The text after     |
+| `words`  | `Partial<ProseDiffWords>` | `PROSE_DIFF_WORDS` | <Since v="unreleased" /> | The words it shows |
+
+| Word        | Default            |
+| ----------- | ------------------ |
+| `label`     | `What changed`     |
+| `inserted`  | `Added: `          |
+| `deleted`   | `Removed: `        |
+| `unchanged` | `Nothing changed.` |

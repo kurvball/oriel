@@ -40,6 +40,9 @@ A product rarely has the whole model at hand. It has events: a run started, a st
 takes those as a recording, and a pure reducer folds each one into the model. The reducer ignores an event for an id it
 doesn't know, so a partial recording still draws.
 
+An ask that is answered can be changed: `ask.opened` for an ask that is already closed opens it again, without its
+answer, and the next `ask.closed` records the new one. `ask.opened` for an ask that is still open changes nothing.
+
 Components never take events. They take the model's records, or plain props, so a product that already holds its own
 state can skip recordings entirely.
 

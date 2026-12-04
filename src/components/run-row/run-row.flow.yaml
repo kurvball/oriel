@@ -1,0 +1,7 @@
+name: A person picks a run from its row
+piece: src/components/run-row/RunRow.stories.tsx#Working
+steps:
+  - click: Fix the basket total Working 1m 3s
+    role: button
+  - snapshot: Fix the basket total Working 1m 3s
+    role: button
