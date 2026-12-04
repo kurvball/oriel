@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oriel.kurvball.ca/schema/v1/show.schema.json",
+  "title": "oriel show --json",
+  "description": "What `oriel show <Component> --json` prints: one component, with what it draws, an example, its props and words with their defaults, its slots and state attributes, its states and its pages.",
+  "type": "object",
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "group": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "import": {
+      "type": "string"
+    },
+    "since": {
+      "type": "string"
+    },
+    "example": {
+      "type": "string"
+    },
+    "props": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "default": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "since": {
+            "type": "string"
+          },
+          "does": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "default",
+          "required",
+          "since",
+          "does"
+        ]
+      }
+    },
+    "words": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "default": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "default"
+        ]
+      }
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "page"
+        ]
+      }
+    },
+    "page": {
+      "type": "string"
+    },
+    "docs": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "v",
+    "name",
+    "group",
+    "summary",
+    "description",
+    "import",
+    "since",
+    "example",
+    "props",
+    "words",
+    "slots",
+    "attributes",
+    "states",
+    "page",
+    "docs"
+  ]
+}
