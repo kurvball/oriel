@@ -30,7 +30,7 @@ describe('the component manifest', () => {
       'Working, Waiting on you, Done, Failed, Stopped, Blocked, Going ahead, Your call',
     );
     expect(word('Steps', 'count')).toBe('(count) => `${count} steps`');
-    expect(word('TextDiff', 'unchanged')).toBe('(count) => `${count} unchanged lines`, or 1 unchanged line');
+    expect(word('TextDiff', 'unchanged')).toBe('(count) => `${count} unchanged lines`');
     expect(components.find((each) => each.name === 'SelectionAsk')?.import).toBe(
       '@kurvball/oriel/selection-ask',
     );

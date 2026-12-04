@@ -68,9 +68,14 @@
     opacity: 0.55;
   }
 
-  [data-slot='comparison-why'],
+  [data-slot='comparison-why'] {
+    margin: 0;
+  }
+
   [data-slot='comparison-sizes'] {
     margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
   }
 
   [data-slot='comparison-sides'] {

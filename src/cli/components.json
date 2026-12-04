@@ -288,7 +288,7 @@
     "words": [
       {
         "name": "summary",
-        "default": "(count, labels) => `${count} areas changed: ${labels.join('; ')}.`, 1 area changed. with one and no labels"
+        "default": "(count, labels) => `${count} areas changed: ${labels.join('; ')}.`"
       }
     ],
     "slots": [
@@ -479,7 +479,7 @@
       },
       {
         "name": "unchanged",
-        "default": "(count) => `${count} unchanged lines`, or 1 unchanged line"
+        "default": "(count) => `${count} unchanged lines`"
       },
       {
         "name": "removed",

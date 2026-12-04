@@ -246,11 +246,7 @@ export function Comparison(props: ComparisonProps) {
           {said.needsShots}
         </p>
       )}
-      {both && sizes === 'differ' && (
-        <p data-slot="comparison-sizes" data-oriel-reason="">
-          {said.sizes(base, head)}
-        </p>
-      )}
+      {both && sizes === 'differ' && <p data-slot="comparison-sizes">{said.sizes(base, head)}</p>}
       {mode === 'side-by-side' || !both ? (
         <div data-slot="comparison-sides">
           <div data-slot="comparison-side" data-side="base">
