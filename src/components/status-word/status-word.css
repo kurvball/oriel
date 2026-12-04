@@ -1,0 +1,63 @@
+@layer oriel {
+  [data-slot='status-word'] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--oriel-space-1);
+    padding: 0 var(--oriel-space-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  [data-slot='status-word-mark'] {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--muted-foreground);
+  }
+
+  [data-slot='status-word'][data-status='working'] [data-slot='status-word-mark'] {
+    background: var(--oriel-working);
+  }
+
+  [data-slot='status-word'][data-status='done'] [data-slot='status-word-mark'] {
+    background: var(--oriel-done);
+  }
+
+  [data-slot='status-word'][data-status='failed'] {
+    border-color: var(--oriel-failed);
+    color: var(--oriel-failed);
+  }
+
+  [data-slot='status-word'][data-status='failed'] [data-slot='status-word-mark'] {
+    background: var(--oriel-failed);
+  }
+
+  [data-slot='status-word']:is([data-status='blocked'], [data-status='waiting']) {
+    border-color: var(--oriel-waiting);
+    color: var(--foreground);
+  }
+
+  [data-slot='status-word']:is([data-status='blocked'], [data-status='waiting'])
+    [data-slot='status-word-mark'] {
+    background: var(--oriel-waiting);
+  }
+
+  [data-slot='status-word'][data-status='going-ahead'] [data-slot='status-word-mark'] {
+    border: 1px solid var(--oriel-waiting);
+    background: transparent;
+  }
+
+  [data-slot='status-word'][data-status='your-call'] {
+    border-style: dashed;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='status-word-mark'] {
+      border: 1px solid CanvasText;
+    }
+  }
+}

@@ -8,6 +8,7 @@ export interface StoryModule {
     title: string;
     component: ComponentType<Record<string, unknown>>;
     args?: Record<string, unknown>;
+    render?: (args: Record<string, unknown>) => ReactNode;
   };
   [name: string]: unknown;
 }
@@ -27,7 +28,8 @@ export function storiesOf(module: StoryModule): [string, Story][] {
 export function renderStory(module: StoryModule, story: Story) {
   const args = { ...module.default.args, ...story.args };
   const Component = module.default.component;
-  return render(<>{story.render ? story.render(args) : <Component {...args} />}</>);
+  const draw = story.render ?? module.default.render;
+  return render(<>{draw ? draw(args) : <Component {...args} />}</>);
 }
 
 const RULES = { 'color-contrast': { enabled: false }, region: { enabled: false } };

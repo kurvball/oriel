@@ -20,6 +20,7 @@ interface Module {
     title: string;
     component: ComponentType<Record<string, unknown>>;
     args?: Record<string, unknown>;
+    render?: Story['render'];
   };
   [name: string]: unknown;
 }
@@ -49,7 +50,7 @@ export function entriesOf(modules: Record<string, unknown>): Entry[] {
             name: story.name ?? wordsOf(key),
             slug: slugOf(key),
             args: { ...module.default.args, ...story.args },
-            ...(story.render && { render: story.render }),
+            ...((story.render ?? module.default.render) && { render: story.render ?? module.default.render }),
           };
         });
       return { name, slug: slugOf(name), file, component: module.default.component, stories };
