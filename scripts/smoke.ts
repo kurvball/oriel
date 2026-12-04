@@ -117,6 +117,24 @@ function smoke(): void {
     assert.equal(recording.version, 1);
     assert.equal(recording.events.filter((event) => event.type === 'run.started').length, 3);
     assert.match(recorded.stderr, /2 sub-agents/);
+    const listed = JSON.parse(must(bin, ['list', '--json'], project)) as { components: { name: string }[] };
+    assert.ok(
+      listed.components.some((each) => each.name === 'Thread'),
+      'oriel list names Thread',
+    );
+    assert.match(must(bin, ['show', 'Thread'], project), /^Thread, from @kurvball\/oriel/);
+    const served = spawnSync(bin, ['mcp'], {
+      cwd: project,
+      encoding: 'utf8',
+      input: `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' })}\n`,
+    });
+    const tools = (JSON.parse(served.stdout.trim()) as { result: { tools: { name: string }[] } }).result
+      .tools;
+    assert.deepEqual(
+      tools.map((tool) => tool.name),
+      ['list', 'show', 'record'],
+      'oriel mcp lists its tools, the record schema resolved from the Acta it carries',
+    );
     assert.ok(!existsSync(join(project, 'node_modules', 'shiki')), 'the main entry needs no optional peer');
     must('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock', 'shiki@4'], project);
     const highlight = [
@@ -136,7 +154,7 @@ function smoke(): void {
     ].join('\n');
     must(process.execPath, ['--input-type=module', '-e', selection], project);
     process.stdout.write(
-      `The ${tarball} tarball installs, every entry loads with the Acta it carries, ./highlight colours code, ./selection-ask loads with Base UI, the agent skill ships, and oriel record runs in a fresh project.\n`,
+      `The ${tarball} tarball installs, every entry loads with the Acta it carries, ./highlight colours code, ./selection-ask loads with Base UI, the agent skill ships, and oriel record, list, show and mcp run in a fresh project.\n`,
     );
   } finally {
     if (KEEP) process.stdout.write(`Kept ${work}\n`);
