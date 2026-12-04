@@ -120,7 +120,7 @@ safeHref('javascript:alert(1)');
 
 ## `createHighlighter`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 `createHighlighter(languages)` returns a highlighter for `HostProvider`, from `@kurvball/oriel/highlight`. It needs
 `shiki` installed beside Oriel, loads only the languages you pass, and runs Shiki's JavaScript engine, so nothing loads
@@ -142,7 +142,7 @@ root.render(
 
 ## `WordsProvider`
 
-<Since v="unreleased" />
+<Since v="0.2.0" />
 
 `<WordsProvider words={...}>` sets the words of every component inside it, by the component's name, composed ones
 included: a `Turn` inside a `Thread` takes the `Steps` words you give here. A component's own `words` prop wins over
