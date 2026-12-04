@@ -1,0 +1,35 @@
+@layer oriel {
+  [data-slot='decided'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--oriel-space-1) var(--oriel-space-2);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='decided-mark'] {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--oriel-done);
+  }
+
+  [data-slot='decided'][data-outcome='declined'] [data-slot='decided-mark'] {
+    background: var(--oriel-failed);
+  }
+
+  [data-slot='decided'][data-outcome='withdrawn'] [data-slot='decided-mark'] {
+    border: 1px solid var(--muted-foreground);
+    background: transparent;
+  }
+
+  [data-slot='decided-outcome'] {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  [data-slot='decided'][data-outcome='withdrawn'] [data-slot='decided-says'] {
+    text-decoration: line-through;
+  }
+}

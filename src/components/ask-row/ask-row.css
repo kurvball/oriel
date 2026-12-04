@@ -1,0 +1,48 @@
+@layer oriel {
+  [data-slot='ask-row'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--oriel-space-1) var(--oriel-space-2);
+    padding: var(--oriel-space-1) var(--oriel-space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+    background: var(--card);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='ask-row-from'] {
+    font-weight: 600;
+  }
+
+  [data-slot='ask-row-run'] {
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='ask-row-says'] {
+    flex: 1;
+    min-width: 12rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    text-align: start;
+  }
+
+  button[data-slot='ask-row-says'] {
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 0.2em;
+  }
+
+  button[data-slot='ask-row-says']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  [data-slot='ask-row-answer'] {
+    color: var(--muted-foreground);
+  }
+}
