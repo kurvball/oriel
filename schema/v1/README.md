@@ -1,4 +1,9 @@
-# Oriel's schemas, frozen
+# Oriel's schemas
+
+`list.schema.json` and `show.schema.json` describe what `oriel list --json` and `oriel show --json` print. The
+rest of this page is about the recording and view-model schemas.
+
+## The recording and view-model schemas, frozen
 
 These are the recording and view-model schemas of Oriel 1.0, kept as they were so that a tool that vendored them keeps
 working. They don't change any more.

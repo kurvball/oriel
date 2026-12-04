@@ -1,3 +1,5 @@
+import { groupsText } from './components.ts';
+
 export interface Option {
   flag: string;
   value?: string;
@@ -24,6 +26,31 @@ export const COMMANDS: Command[] = [
       },
       { flag: '--compact', says: 'Prints the JSON on one line.' },
     ],
+  },
+  {
+    name: 'list',
+    args: '',
+    says: "Lists Oriel's components by group, each with what it draws. Look here first for a component that fits a screen.",
+    options: [
+      {
+        flag: '--group',
+        value: '<group>',
+        says: `Only one group: ${groupsText()}.`,
+      },
+      { flag: '--json', says: 'Prints the list as JSON, as schema/v1/list.schema.json describes.' },
+    ],
+  },
+  {
+    name: 'show',
+    args: '<Component>',
+    says: 'Shows one component: what it draws, an example, every prop and word with its default, its slots and state attributes, its states, and where its playground page and reference are.',
+    options: [{ flag: '--json', says: 'Prints it as JSON, as schema/v1/show.schema.json describes.' }],
+  },
+  {
+    name: 'mcp',
+    args: '',
+    says: "Serves list, show and record as MCP tools on stdio, for an agent's client to start. Each answers with the JSON its command prints, and the oriel skill teaches the loop.",
+    options: [],
   },
   { name: 'help', args: '', says: 'Prints how to use the command.', options: [] },
   { name: '--version', args: '', says: "Prints Oriel's version.", options: [] },

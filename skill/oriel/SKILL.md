@@ -8,6 +8,25 @@ description: Build the screens of an AI product with Oriel (@kurvball/oriel), th
 Oriel draws what agents do and what they need from a person. It runs nothing: no model, no network, no storage. Your
 app holds the data and the actions; Oriel draws them and calls back.
 
+## Look a component up first
+
+Before you write a component of your own, find Oriel's. Each step goes through the `oriel` MCP server when the client
+has it (`npx --no-install oriel mcp`), or through the command with `--json` when it doesn't. Both answer with the same
+JSON.
+
+1. **Find the component for the moment.** The `list` tool (`group` to narrow it), or `oriel list --json`: each
+   component's name, what it draws, where it imports from, its states and its playground page.
+2. **Read it before you use it.** The `show` tool with `name`, or `oriel show <Component> --json`: an example, every
+   prop with its type, default and whether it's required, every word with its default, its `data-slot` names and state
+   attributes, and its states. Pass only the props it lists; change text through `words`, never by forking.
+3. **See it.** Each component has a reference page (`docs`) with its example and every prop. Working in Oriel's own
+   repository, each state also has a playground page (`page`, such as `#/c/thread/streaming`) once `pnpm playground`
+   runs.
+4. **Feed it a run.** The `record` tool with `transcript`, or `oriel record <transcript.jsonl> --compact`, turns a
+   Claude Code session into a scrubbed recording; `replay(recording)` folds it into the run model the components draw.
+
+Only when nothing fits, write your own, from Oriel's tokens and slots, and say why in the pull request.
+
 ## Start from the run model
 
 Every component draws the run model: runs, turns, steps, asks and documents. Build it before you draw anything.
@@ -34,7 +53,8 @@ Import these from `@kurvball/oriel/core`. Components take the model's records or
 | Nothing yet, or an error               | `StateView`, `Failure`                                                          |
 | A question about selected words        | `SelectionAsk`, from `@kurvball/oriel/selection-ask`                            |
 
-Check a component's props in its reference page before you use it: https://oriel.kurvball.ca/reference/components/
+Check a component's props with `show` before you use it, or in its reference page:
+https://oriel.kurvball.ca/reference/components/
 
 ## Rules
 
