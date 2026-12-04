@@ -1,5 +1,9 @@
 {
   "version": 1,
+  "source": {
+    "kind": "claude-code",
+    "session": "b1e5c3d4-asks"
+  },
   "title": "Add a gift message",
   "events": [
     {
@@ -8,7 +12,8 @@
       "run": {
         "id": "b1e5c3d4-asks",
         "title": "Add a gift message",
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-5",
+        "cwd": "~/shop"
       }
     },
     {
@@ -56,7 +61,15 @@
       "step": {
         "id": "toolu_q1",
         "kind": "note",
-        "label": "Asked you a question"
+        "label": "Asked you a question",
+        "tool": {
+          "name": "AskUserQuestion",
+          "call": "toolu_q1"
+        },
+        "slot": {
+          "response": 1,
+          "call": 1
+        }
       }
     },
     {
@@ -79,7 +92,8 @@
           }
         ],
         "other": true,
-        "waiting": "blocked"
+        "waiting": "blocked",
+        "kind": "question"
       }
     },
     {
@@ -102,7 +116,8 @@
           }
         ],
         "other": true,
-        "waiting": "blocked"
+        "waiting": "blocked",
+        "kind": "question"
       }
     },
     {
@@ -138,7 +153,15 @@
       "step": {
         "id": "toolu_q2",
         "kind": "note",
-        "label": "Asked you to approve the approach"
+        "label": "Asked you to approve the approach",
+        "tool": {
+          "name": "ExitPlanMode",
+          "call": "toolu_q2"
+        },
+        "slot": {
+          "response": 2,
+          "call": 1
+        }
       }
     },
     {
@@ -162,7 +185,8 @@
             "intent": "decline"
           }
         ],
-        "waiting": "blocked"
+        "waiting": "blocked",
+        "kind": "plan"
       }
     },
     {
@@ -221,7 +245,8 @@
       "at": "2026-01-15T11:50:46.000Z",
       "turn": "b1e5c3d4-asks:b1e5-0002",
       "text": "Approved. I'll start with the field on the basket page.",
-      "mode": "append"
+      "mode": "append",
+      "response": 3
     },
     {
       "type": "turn.ended",

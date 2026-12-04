@@ -1,5 +1,9 @@
 {
   "version": 1,
+  "source": {
+    "kind": "claude-code",
+    "session": "d0c5e6f7-document"
+  },
   "title": "Release notes for 2.4",
   "events": [
     {
@@ -8,7 +12,8 @@
       "run": {
         "id": "d0c5e6f7-document",
         "title": "Release notes for 2.4",
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-5",
+        "cwd": "~/shop"
       }
     },
     {
@@ -56,14 +61,30 @@
       "step": {
         "id": "toolu_d1",
         "kind": "edit",
-        "label": "Wrote docs/release-2.4.md"
+        "label": "Wrote docs/release-2.4.md",
+        "tool": {
+          "name": "Write",
+          "call": "toolu_d1"
+        },
+        "slot": {
+          "response": 1,
+          "call": 1
+        }
       }
     },
     {
       "type": "step.ended",
       "at": "2026-01-15T11:50:07.000Z",
       "step": "toolu_d1",
-      "state": "ok"
+      "state": "ok",
+      "files": [
+        {
+          "path": "~/shop/docs/release-2.4.md",
+          "change": "added",
+          "added": 9,
+          "removed": 0
+        }
+      ]
     },
     {
       "type": "doc.set",
@@ -151,14 +172,28 @@
       "step": {
         "id": "toolu_d2",
         "kind": "edit",
-        "label": "Edited docs/release-2.4.md"
+        "label": "Edited docs/release-2.4.md",
+        "tool": {
+          "name": "Edit",
+          "call": "toolu_d2"
+        },
+        "slot": {
+          "response": 1,
+          "call": 1
+        }
       }
     },
     {
       "type": "step.ended",
       "at": "2026-01-15T11:50:14.000Z",
       "step": "toolu_d2",
-      "state": "ok"
+      "state": "ok",
+      "files": [
+        {
+          "path": "~/shop/docs/release-2.4.md",
+          "change": "changed"
+        }
+      ]
     },
     {
       "type": "doc.set",
@@ -201,7 +236,8 @@
       "at": "2026-01-15T11:50:17.000Z",
       "turn": "d0c5e6f7-document:d0c5-0005",
       "text": "Done: the notes now give the 200-character limit.",
-      "mode": "append"
+      "mode": "append",
+      "response": 2
     },
     {
       "type": "turn.ended",

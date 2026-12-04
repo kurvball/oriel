@@ -1,5 +1,9 @@
 {
   "version": 1,
+  "source": {
+    "kind": "claude-code",
+    "session": "5e55a0a1-plain"
+  },
   "title": "Fix the basket total",
   "events": [
     {
@@ -8,7 +12,8 @@
       "run": {
         "id": "5e55a0a1-plain",
         "title": "Fix the basket total",
-        "model": "claude-opus-5-5"
+        "model": "claude-opus-5-5",
+        "cwd": "~/shop"
       }
     },
     {
@@ -72,7 +77,15 @@
       "step": {
         "id": "toolu_p1",
         "kind": "read",
-        "label": "Read apps/web/basket/total.ts"
+        "label": "Read apps/web/basket/total.ts",
+        "tool": {
+          "name": "Read",
+          "call": "toolu_p1"
+        },
+        "slot": {
+          "response": 1,
+          "call": 1
+        }
       }
     },
     {
@@ -88,7 +101,15 @@
       "step": {
         "id": "toolu_p2",
         "kind": "search",
-        "label": "Searched for “coupon.amount”"
+        "label": "Searched for “coupon.amount”",
+        "tool": {
+          "name": "Grep",
+          "call": "toolu_p2"
+        },
+        "slot": {
+          "response": 2,
+          "call": 1
+        }
       }
     },
     {
@@ -104,7 +125,15 @@
       "step": {
         "id": "toolu_p3",
         "kind": "command",
-        "label": "Ran Run the basket tests"
+        "label": "Ran Run the basket tests",
+        "tool": {
+          "name": "Bash",
+          "call": "toolu_p3"
+        },
+        "slot": {
+          "response": 3,
+          "call": 1
+        }
       }
     },
     {
@@ -118,7 +147,8 @@
       "at": "2026-01-15T11:50:25.000Z",
       "turn": "5e55a0a1-plain:5e55-0003",
       "text": "The total subtracts a coupon's amount even when the coupon is a percentage.\n\nA 10% coupon on a 40.00 basket takes off 10.00 instead of 4.00.",
-      "mode": "append"
+      "mode": "append",
+      "response": 4
     },
     {
       "type": "turn.ended",
@@ -171,14 +201,28 @@
       "step": {
         "id": "toolu_p4",
         "kind": "edit",
-        "label": "Edited apps/web/basket/total.ts"
+        "label": "Edited apps/web/basket/total.ts",
+        "tool": {
+          "name": "Edit",
+          "call": "toolu_p4"
+        },
+        "slot": {
+          "response": 1,
+          "call": 1
+        }
       }
     },
     {
       "type": "step.ended",
       "at": "2026-01-15T11:50:32.000Z",
       "step": "toolu_p4",
-      "state": "ok"
+      "state": "ok",
+      "files": [
+        {
+          "path": "~/shop/apps/web/basket/total.ts",
+          "change": "changed"
+        }
+      ]
     },
     {
       "type": "step.started",
@@ -187,7 +231,15 @@
       "step": {
         "id": "toolu_p5",
         "kind": "command",
-        "label": "Ran pnpm test basket"
+        "label": "Ran pnpm test basket",
+        "tool": {
+          "name": "Bash",
+          "call": "toolu_p5"
+        },
+        "slot": {
+          "response": 2,
+          "call": 1
+        }
       }
     },
     {
@@ -201,7 +253,8 @@
       "at": "2026-01-15T11:50:40.000Z",
       "turn": "5e55a0a1-plain:5e55-0012",
       "text": "Fixed. A percentage coupon now takes its share of the basket, and `total.test.ts` covers both kinds.",
-      "mode": "append"
+      "mode": "append",
+      "response": 3
     },
     {
       "type": "turn.ended",
