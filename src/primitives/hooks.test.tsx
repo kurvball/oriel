@@ -218,7 +218,12 @@ describe('hostile links and images', () => {
       'https://evil.com/share',
       'https://evil.com/x',
     ]);
-    expect([isAway('https://evil.com/x'), isAway('notes.md'), isAway('#top')]).toEqual([true, false, false]);
+    expect([
+      isAway('https://evil.com/x'),
+      isAway('notes.md'),
+      isAway('#top'),
+      isAway('mailto:a@b.c'),
+    ]).toEqual([true, false, false, false]);
   });
 
   it('keeps an image on the app’s own origin only', () => {

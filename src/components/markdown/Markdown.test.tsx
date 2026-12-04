@@ -133,4 +133,15 @@ describe('blocks that keep their meaning', () => {
       ),
     ).toEqual(['tip']);
   });
+
+  it('collects only real link definitions, so nothing repeats after a block', () => {
+    const { container } = render(<Markdown profile="full" text={'One[^1].\n\nTwo.\n\n[^1]: The note.'} />);
+    expect(container.textContent?.match(/The note\./g)).toHaveLength(1);
+    const { container: safe } = render(<Markdown text={'One.\n\n[Note]: remember this thing\n\nTwo.'} />);
+    expect(safe.textContent?.match(/remember this thing/g)).toHaveLength(1);
+  });
+
+  it('keeps a loose list whole after a lead-in line', () => {
+    expect(splitBlocks('Intro:\n- a\n\n- b\n\nAfter.')).toEqual(['Intro:\n- a\n\n- b', 'After.']);
+  });
 });

@@ -30,8 +30,20 @@ export function splitBlocks(text: string): string[] {
   return blocksOf(text).blocks;
 }
 
+function isDefinition(line: string): boolean {
+  if (!DEFINITION.test(line) || /^ {0,3}\[\^/.test(line)) return false;
+  const root = fromMarkdown(line);
+  return root.children.length > 0 && root.children.every((node) => node.type === 'definition');
+}
+
 export function blocksOf(text: string): Blocks {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const nextFilled: (string | undefined)[] = Array.from({ length: lines.length });
+  let later: string | undefined;
+  for (let at = lines.length - 1; at >= 0; at -= 1) {
+    nextFilled[at] = later;
+    if (lines[at]!.trim() !== '') later = lines[at];
+  }
   const blocks: string[] = [];
   const definitions: string[] = [];
   let current: string[] = [];
@@ -50,12 +62,12 @@ export function blocksOf(text: string): Blocks {
       return;
     }
     if (line.trim() !== '') {
-      if (DEFINITION.test(line)) definitions.push(line);
-      if (current.length === 0) listed = LIST_ITEM.test(line);
+      if (isDefinition(line)) definitions.push(line);
+      listed = LIST_ITEM.test(line) || (listed && /^\s/.test(line));
       current.push(line);
       return;
     }
-    const next = lines.slice(at + 1).find((later) => later.trim() !== '');
+    const next = nextFilled[at];
     const continues = next !== undefined && (/^\s/.test(next) || (listed && LIST_ITEM.test(next)));
     if (continues) {
       if (current.length > 0) current.push(line);
@@ -63,6 +75,7 @@ export function blocksOf(text: string): Blocks {
     }
     if (current.length > 0) blocks.push(current.join('\n'));
     current = [];
+    listed = false;
   });
   if (current.length > 0) blocks.push(current.join('\n'));
   return { blocks, definitions: definitions.join('\n') };

@@ -36,4 +36,20 @@ describe('Thread', () => {
     );
     expect(screen.getByRole('status').textContent).toBe('Claude: Half done.');
   });
+
+  it("doesn't read the person's own message back to them", () => {
+    const mine = {
+      id: 'p',
+      run: 'r',
+      speaker: { kind: 'person' as const, name: 'You' },
+      text: 'Fix it.',
+      state: 'done' as const,
+      steps: [],
+      attachments: [],
+      started: '2026-01-15T12:00:00Z',
+    };
+    const { rerender } = render(<Thread turns={[]} following paced={false} />);
+    rerender(<Thread turns={[mine]} following paced={false} />);
+    expect(screen.getByRole('status').textContent).toBe('');
+  });
 });

@@ -37,7 +37,7 @@ describe('CodeBlock', () => {
     );
     await screen.findByText('const');
     expect(container.querySelector('.oriel-code-token-keyword')?.textContent).toBe('const');
-    expect(container.querySelector('[style]')).toBeNull();
+    expect(container.querySelector('pre [style], figcaption [style]')).toBeNull();
     expect(screen.getByRole('region', { name: 'ts code' }).textContent).toBe('const a = 1');
   });
 });

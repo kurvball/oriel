@@ -56,7 +56,7 @@ export function safeHref(href: string): string | null {
 }
 
 export function isAway(href: string): boolean {
-  return /^(https?|mailto):/i.test(href);
+  return /^https?:/i.test(href);
 }
 
 export function sameOrigin(src: string): boolean {

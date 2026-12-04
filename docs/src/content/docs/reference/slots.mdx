@@ -17,6 +17,10 @@ own CSS to style Oriel without its stylesheet, or on top of it:
 
 Slots and attributes are public API. Renaming or removing one is a major release.
 
+Oriel sets one style inline, without its stylesheet: the regions that only speak to screen readers
+(`thread-announce`, `code-block-status`, `state-view-status`, `failure-status`) are visually hidden by a `style`
+attribute set through the DOM, which a `style-src 'self'` policy allows.
+
 ## Buttons
 
 <Since v="0.1.0" />

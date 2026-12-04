@@ -113,7 +113,7 @@ export function Composer(props: ComposerProps) {
       )}
       {attachments && <div data-slot="composer-attachments">{attachments}</div>}
       <div data-slot="composer-field">
-        {editor ?? (
+        {!editor && (
           <label data-slot="composer-label" htmlFor={inputId}>
             {said.label}
           </label>

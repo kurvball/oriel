@@ -5,6 +5,7 @@ import { useFollow } from '../../primitives/useFollow.ts';
 import type { MarkdownProfile } from '../markdown/index.ts';
 import { Turn } from '../turn/index.ts';
 import { useWords } from '../../primitives/words.tsx';
+import { HIDDEN } from '../../primitives/hidden.ts';
 
 const TurnOnce = memo(Turn);
 
@@ -44,7 +45,11 @@ export function Thread(props: ThreadProps) {
     () => new Set(turns.filter((turn) => turn.state !== 'streaming').map((turn) => turn.id)),
   );
   const settled = turns.findLast(
-    (turn) => turn.state !== 'streaming' && !before.has(turn.id) && turn.text !== '',
+    (turn) =>
+      turn.state !== 'streaming' &&
+      !before.has(turn.id) &&
+      turn.text !== '' &&
+      turn.speaker.kind !== 'person',
   );
   return (
     <section data-slot="thread" data-following={following}>
@@ -69,7 +74,7 @@ export function Thread(props: ThreadProps) {
         )}
         {children}
       </div>
-      <div data-slot="thread-announce" role="status">
+      <div data-slot="thread-announce" style={HIDDEN} role="status">
         {settled ? said.said(settled.speaker.name, settled.text) : ''}
       </div>
       {!following && (

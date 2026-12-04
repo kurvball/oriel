@@ -64,4 +64,10 @@ describe('Composer', () => {
     );
     expect(onUnqueue).toHaveBeenCalledWith(0);
   });
+
+  it('draws your own editor once, with no label of its own', () => {
+    render(<Composer editor={<div data-testid="mine" />} onSend={() => {}} />);
+    expect(screen.getAllByTestId('mine')).toHaveLength(1);
+    expect(screen.queryByText('Message')).toBeNull();
+  });
 });
