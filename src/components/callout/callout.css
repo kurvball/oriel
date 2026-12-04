@@ -1,0 +1,41 @@
+@layer oriel {
+  [data-slot='callout'] {
+    margin: 0 0 var(--oriel-space-3);
+    padding: var(--oriel-space-2) var(--oriel-space-3);
+    border-inline-start: 3px solid var(--oriel-working);
+    border-radius: var(--oriel-radius-sm);
+    background: var(--muted);
+  }
+
+  [data-slot='callout'][data-tone='tip'] {
+    border-color: var(--oriel-done);
+  }
+
+  [data-slot='callout'][data-tone='important'] {
+    border-color: var(--primary);
+  }
+
+  [data-slot='callout'][data-tone='warning'] {
+    border-color: var(--oriel-waiting);
+  }
+
+  [data-slot='callout'][data-tone='caution'] {
+    border-color: var(--oriel-failed);
+  }
+
+  [data-slot='callout-title'] {
+    margin: 0 0 var(--oriel-space-1);
+    font-weight: 600;
+  }
+
+  [data-slot='callout-body'] > :last-child {
+    margin-bottom: 0;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='callout'] {
+      border: 1px solid CanvasText;
+      border-inline-start-width: 3px;
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import type { Ask, Run, Step, Turn } from '../../src/core/index.ts';
+import type { Ask, Doc, Quorum, Run, Step, Turn } from '../../src/core/index.ts';
 
 export const NOW = Date.parse('2026-01-15T12:00:00Z');
 export const ago = (seconds: number): string => new Date(NOW - seconds * 1000).toISOString();
@@ -116,3 +116,64 @@ export const ASKS: Ask[] = [
     asked: ago(10_800),
   }),
 ];
+
+
+export const child = (id: string, title: string, parent: string, more: Partial<Run> & { quorum?: Quorum; group?: string } = {}): Run => {
+  const { quorum = 'all', group = `${parent}:g1`, ...rest } = more;
+  return {
+    id,
+    title,
+    parent,
+    state: 'done',
+    started: ago(500),
+    ended: ago(200),
+    fork: { reason: title, group },
+    join: { into: parent, quorum },
+    ...rest,
+  };
+};
+
+export const LEAD = run('lead', 'Compare the two checkouts', { state: 'done', ended: ago(0) });
+
+export const FORKED: Run[] = [
+  LEAD,
+  child('card', 'Read the card checkout', 'lead'),
+  child('invoice', 'Read the invoice checkout', 'lead'),
+];
+
+export const DOC: Doc = {
+  id: 'notes',
+  title: 'Release 2.4',
+  kind: 'Release notes',
+  state: 'ready',
+  sections: [
+    {
+      id: 'new',
+      heading: "What's new",
+      state: 'changed',
+      before: 'Gift messages at checkout.',
+      blocks: [{ kind: 'text', text: 'Gift messages at checkout, up to 200 characters.' }],
+    },
+    {
+      id: 'fixed',
+      heading: 'Fixed',
+      blocks: [
+        { kind: 'text', text: 'Percentage coupons now take their share of the basket.' },
+        { kind: 'callout', tone: 'warning', text: 'Saved baskets from before 2.3 keep their old totals.' },
+      ],
+    },
+    {
+      id: 'files',
+      heading: 'What changed in the code',
+      blocks: [
+        {
+          kind: 'files',
+          files: [
+            { path: 'apps/web/basket/total.ts', change: 'changed' },
+            { path: 'apps/web/basket/total.test.ts', change: 'added' },
+          ],
+        },
+      ],
+    },
+  ],
+};

@@ -31,3 +31,141 @@ What changed between two versions of a text, word by word, in `ins` and `del`. P
 | `inserted`  | `Added: `          |
 | `deleted`   | `Removed: `        |
 | `unchanged` | `Nothing changed.` |
+
+## `Document`
+
+<Since v="unreleased" />
+
+A document an agent writes: its kind and state, its title, a Copy button that copies it as Markdown, your own actions, and its sections. It is an article named by its title, busy while it is written, and it says Copied in a polite status.
+
+```tsx title="Document.tsx"
+<Document doc={doc} actions={<Button onClick={ask}>Ask</Button>} />
+```
+
+| Prop       | Type                     | Default          | Added in                 | What it does                                          |
+| ---------- | ------------------------ | ---------------- | ------------------------ | ----------------------------------------------------- |
+| `doc`      | `Doc`                    | none: required   | <Since v="unreleased" /> | The document, from the run model                      |
+| `level`    | `1` or `2`               | `2`              | <Since v="unreleased" /> | Its title's heading level; sections go one level down |
+| `markdown` | `'safe'` or `'full'`     | `'full'`         | <Since v="unreleased" /> | The Markdown profile of its text                      |
+| `actions`  | `ReactNode`              | none             | <Since v="unreleased" /> | More actions beside Copy                              |
+| `words`    | `Partial<DocumentWords>` | `DOCUMENT_WORDS` | <Since v="unreleased" /> | The words it shows                                    |
+
+| Word     | Default                     |
+| -------- | --------------------------- |
+| `states` | `Draft`, `Writing`, `Ready` |
+| `empty`  | `Nothing written yet.`      |
+| `copy`   | `Copy`                      |
+| `copied` | `Copied`                    |
+
+## `DocSection`
+
+<Since v="unreleased" />
+
+One section of a document: its heading, whether it is being written or changed, and its blocks (text, a callout, a quote, a figure, files, code). A changed section shows what changed, word by word, on request: a native disclosure button, never the host's `Button`.
+
+```tsx title="DocSection.tsx"
+<DocSection section={section} />
+```
+
+| Prop         | Type                       | Default             | Added in                 | What it does                           |
+| ------------ | -------------------------- | ------------------- | ------------------------ | -------------------------------------- |
+| `section`    | `Section`                  | none: required      | <Since v="unreleased" /> | The section                            |
+| `level`      | `2`, `3` or `4`            | `3`                 | <Since v="unreleased" /> | Its heading level                      |
+| `markdown`   | `'safe'` or `'full'`       | `'full'`            | <Since v="unreleased" /> | The Markdown profile of its text       |
+| `showChange` | boolean                    | hidden              | <Since v="unreleased" /> | Holds what changed open, as stories do |
+| `words`      | `Partial<DocSectionWords>` | `DOC_SECTION_WORDS` | <Since v="unreleased" /> | The words it shows                     |
+
+| Word         | Default             |
+| ------------ | ------------------- |
+| `writing`    | `Writing…`          |
+| `changed`    | `Changed`           |
+| `showChange` | `Show what changed` |
+
+## `Callout`
+
+<Since v="unreleased" />
+
+A note that a reader must not miss, with its tone in a word: note, tip, important, warning or caution.
+
+```tsx title="Callout.tsx"
+<Callout tone="warning">Saved baskets keep their old totals.</Callout>
+```
+
+| Prop       | Type                                                         | Default         | Added in                 | What it does       |
+| ---------- | ------------------------------------------------------------ | --------------- | ------------------------ | ------------------ |
+| `tone`     | `'note'`, `'tip'`, `'important'`, `'warning'` or `'caution'` | `'note'`        | <Since v="unreleased" /> | Its tone           |
+| `title`    | string                                                       | the tone's word | <Since v="unreleased" /> | Its title          |
+| `children` | `ReactNode`                                                  | none: required  | <Since v="unreleased" /> | What it says       |
+| `words`    | `Partial<CalloutWords>`                                      | `CALLOUT_WORDS` | <Since v="unreleased" /> | The words it shows |
+
+| Word    | Default                                          |
+| ------- | ------------------------------------------------ |
+| `tones` | `Note`, `Tip`, `Important`, `Warning`, `Caution` |
+
+## `Quote`
+
+<Since v="unreleased" />
+
+Words quoted from a source, with the run they came from as a native button when you give `onOpenRun`.
+
+```tsx title="Quote.tsx"
+<Quote source="Read the invoice checkout" run="invoice" onOpenRun={open}>
+  Never retries.
+</Quote>
+```
+
+| Prop        | Type                    | Default        | Added in                 | What it does                                 |
+| ----------- | ----------------------- | -------------- | ------------------------ | -------------------------------------------- |
+| `children`  | `ReactNode`             | none: required | <Since v="unreleased" /> | The quoted words                             |
+| `source`    | string                  | none           | <Since v="unreleased" /> | Where they came from                         |
+| `run`       | string                  | none           | <Since v="unreleased" /> | The run they came from                       |
+| `onOpenRun` | `(run: string) => void` | none           | <Since v="unreleased" /> | Makes the source a button that opens the run |
+| `words`     | `Partial<QuoteWords>`   | `QUOTE_WORDS`  | <Since v="unreleased" /> | The words it shows                           |
+
+| Word   | Default                         |
+| ------ | ------------------------------- |
+| `from` | `` (source) => `— ${source}` `` |
+
+## `Figure`
+
+<Since v="unreleased" />
+
+An image or a drawing with its caption. An image loads only when the host allows its address; otherwise its alt text shows in words.
+
+```tsx title="Figure.tsx"
+<Figure src="/figures/totals.svg" alt="Basket totals" caption="The three baskets the tests use." />
+```
+
+| Prop       | Type                   | Default        | Added in                 | What it does                          |
+| ---------- | ---------------------- | -------------- | ------------------------ | ------------------------------------- |
+| `alt`      | string                 | none: required | <Since v="unreleased" /> | What it shows, in words               |
+| `src`      | string                 | none           | <Since v="unreleased" /> | An image's address                    |
+| `caption`  | string                 | none           | <Since v="unreleased" /> | Its caption                           |
+| `children` | `ReactNode`            | none           | <Since v="unreleased" /> | Your own drawing in place of an image |
+| `words`    | `Partial<FigureWords>` | `FIGURE_WORDS` | <Since v="unreleased" /> | The words it shows                    |
+
+| Word      | Default                             |
+| --------- | ----------------------------------- |
+| `blocked` | `` (alt) => `Not loaded: ${alt}` `` |
+
+## `FileList`
+
+<Since v="unreleased" />
+
+Files an agent read or changed, each with its change in a word, its folder and its name. A file opens through the host's `openFile`, except one that was removed, from a native button that holds the whole row, never the host's `Button`.
+
+```tsx title="FileList.tsx"
+<FileList files={block.files} />
+```
+
+| Prop    | Type                     | Default           | Added in                 | What it does                       |
+| ------- | ------------------------ | ----------------- | ------------------------ | ---------------------------------- |
+| `files` | `FileEntry[]`            | none: required    | <Since v="unreleased" /> | The files, each `{ path, change }` |
+| `words` | `Partial<FileListWords>` | `FILE_LIST_WORDS` | <Since v="unreleased" /> | The words it shows                 |
+
+| Word      | Default                               |
+| --------- | ------------------------------------- |
+| `label`   | `Files`                               |
+| `changes` | `Added`, `Changed`, `Removed`, `Read` |
+| `empty`   | `No files.`                           |
+| `open`    | `` (path) => `Open ${path}` ``        |

@@ -1,0 +1,28 @@
+@layer oriel {
+  [data-slot='figure'] {
+    margin: 0 0 var(--oriel-space-3);
+  }
+
+  [data-slot='figure-image'],
+  [data-slot='figure'] > svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  [data-slot='figure-blocked'] {
+    margin: 0;
+    padding: var(--oriel-space-4);
+    border: 1px dashed var(--border);
+    border-radius: var(--oriel-radius-md);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+    text-align: center;
+  }
+
+  [data-slot='figure-caption'] {
+    margin-top: var(--oriel-space-1);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+  }
+}

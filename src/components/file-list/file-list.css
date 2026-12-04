@@ -1,0 +1,59 @@
+@layer oriel {
+  [data-slot='file-list'] {
+    margin: 0 0 var(--oriel-space-3);
+    padding: 0;
+    list-style: none;
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='file-list-item'],
+  [data-slot='file-list-open'] {
+    display: flex;
+    align-items: baseline;
+    gap: var(--oriel-space-2);
+    min-height: var(--oriel-target-min);
+  }
+
+  [data-slot='file-list-open'] {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  [data-slot='file-list-open']:hover [data-slot='file-list-name'] {
+    text-decoration: underline;
+  }
+
+  [data-slot='file-list-change'] {
+    min-width: 4.5rem;
+    color: var(--muted-foreground);
+    font-family: var(--oriel-font-sans);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='file-list-item'][data-change='added'] [data-slot='file-list-change'] {
+    color: var(--oriel-inserted-foreground);
+  }
+
+  [data-slot='file-list-item'][data-change='removed'] [data-slot='file-list-change'] {
+    color: var(--oriel-deleted-foreground);
+  }
+
+  [data-slot='file-list-item'][data-change='removed'] [data-slot='file-list-name'] {
+    text-decoration: line-through;
+  }
+
+  [data-slot='file-list-folder'] {
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='file-list-empty'] {
+    color: var(--muted-foreground);
+  }
+}

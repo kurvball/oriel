@@ -1,0 +1,30 @@
+@layer oriel {
+  [data-slot='quote'] {
+    margin: 0 0 var(--oriel-space-3);
+  }
+
+  [data-slot='quote-text'] {
+    margin: 0;
+    padding-inline-start: var(--oriel-space-3);
+    border-inline-start: 3px solid var(--border);
+    font-family: var(--oriel-font-serif);
+    font-size: var(--oriel-text-lg);
+  }
+
+  [data-slot='quote-source'] {
+    margin-top: var(--oriel-space-1);
+    padding-inline-start: var(--oriel-space-3);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='quote-run'] {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
