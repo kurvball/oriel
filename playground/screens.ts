@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { ConversationScreen } from './screens/conversation/index.ts';
 import { RecordingsScreen } from './screens/recordings/index.ts';
 import { TokensScreen } from './screens/tokens/index.ts';
 
@@ -9,6 +10,7 @@ export interface ScreenEntry {
 }
 
 export const SCREENS: ScreenEntry[] = [
+  { name: 'Conversation', slug: 'conversation', Screen: ConversationScreen },
   { name: 'Recordings', slug: 'recordings', Screen: RecordingsScreen },
   { name: 'Tokens', slug: 'tokens', Screen: TokensScreen },
 ];
