@@ -278,7 +278,7 @@ export function initCommand(rest: string[]): Said {
       return {
         code: 1,
         out: '',
-        err: `${joined(escaping.map((file) => file.path))} ${escaping.length === 1 ? 'leads' : 'lead'} outside the app's root through a symbolic link, so oriel init changed nothing.\n`,
+        err: `${joined(escaping.map((file) => file.path))} ${escaping.length === 1 ? 'leads' : 'lead'} outside the app's root, or through a symbolic link to nothing, so oriel init changed nothing.\n`,
       };
     if (!options.dryRun)
       for (const file of files) {

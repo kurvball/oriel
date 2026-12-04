@@ -277,7 +277,7 @@ describe('oriel init', () => {
     const refused = main(['init', '--dir', linkedFolder]);
     expect(refused).toMatchObject({ code: 1 });
     expect(refused.err).toBe(
-      "src/components/oriel/FirstThread.tsx and src/components/oriel/first-thread.json lead outside the app's root through a symbolic link, so oriel init changed nothing.\n",
+      "src/components/oriel/FirstThread.tsx and src/components/oriel/first-thread.json lead outside the app's root, or through a symbolic link to nothing, so oriel init changed nothing.\n",
     );
     expect(readdirSync(outside)).toEqual(['site.css']);
     expect(read(linkedFolder, 'src/index.css')).toBe('body {}\n');
@@ -291,6 +291,23 @@ describe('oriel init', () => {
     symlinkSync(join(outside, 'theme.css'), join(dangling, 'src/oriel-theme.css'));
     expect(main(['init', '--dir', dangling, '--force']).err).toContain('src/oriel-theme.css leads outside');
     expect(existsSync(join(outside, 'theme.css'))).toBe(false);
+    const through = app({ 'package.json': manifest({ react: '^19.0.0' }), 'src/index.css': 'body {}\n' });
+    mkdirSync(join(outside, 'deep'));
+    symlinkSync(join(outside, 'deep'), join(through, 'src/inner'));
+    symlinkSync('inner/../y.css', join(through, 'src/oriel-theme.css'));
+    expect(main(['init', '--dir', through]).err).toContain('src/oriel-theme.css leads outside');
+    expect(existsSync(join(outside, 'y.css'))).toBe(false);
+    const parent = app({ 'package.json': manifest({ react: '^19.0.0' }) });
+    mkdirSync(join(outside, 'deep/src'));
+    writeFileSync(
+      join(outside, 'deep/src/index.css'),
+      "@import '@kurvball/oriel/styles.css';\n@import './oriel-theme.css';\n",
+    );
+    symlinkSync(join(outside, 'deep/src'), join(parent, 'src'));
+    symlinkSync('../x.css', join(outside, 'deep/src/oriel-theme.css'));
+    expect(main(['init', '--dir', parent, '--force']).code).toBe(1);
+    expect(existsSync(join(outside, 'deep/x.css'))).toBe(false);
+    expect(existsSync(join(outside, 'deep/src/components'))).toBe(false);
     const looped = app({ 'package.json': manifest({ react: '^19.0.0' }), 'src/index.css': 'body {}\n' });
     symlinkSync(join(looped, 'src/b.css'), join(looped, 'src/oriel-theme.css'));
     symlinkSync(join(looped, 'src/oriel-theme.css'), join(looped, 'src/b.css'));
