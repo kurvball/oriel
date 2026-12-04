@@ -129,6 +129,18 @@ spaces kept with their words. A change too long to compare word by word comes ba
 diffWords('Gift messages at checkout.', 'Gift notes at checkout.');
 ```
 
+## `runTree`
+
+<Since v="unreleased" />
+
+`runTree({ runs, turns })` lays runs out by topology, for `RunTree` or a drawing of your own. Each node has its
+`depth`, its `lane` and its `row`; runs forked together get lanes side by side, a lane is reused once its group is
+done, and forks are ordered by the parent's steps. `edges` holds each fork and each join with its quorum.
+
+```ts title="tree.ts"
+const { nodes, edges, lanes, rows } = runTree(model);
+```
+
 ## `formatElapsed`
 
 <Since v="0.1.0" />
@@ -189,20 +201,21 @@ const over = isSettled(run.state);
 
 Each list holds the values a field may take, in the order the docs give them, for a product that checks its own data.
 
-| Constant           | Values of                |
-| ------------------ | ------------------------ |
-| `RUN_STATES`       | `Run.state`              |
-| `QUORUMS`          | `Run.join.quorum`        |
-| `SPEAKER_KINDS`    | `Turn.speaker.kind`      |
-| `TURN_STATES`      | `Turn.state`             |
-| `STEP_KINDS`       | `Step.kind`              |
-| `STEP_STATES`      | `Step.state`             |
-| `ASK_WAITING`      | `Ask.waiting`            |
-| `ASK_STATES`       | `Ask.state`              |
-| `ATTACHMENT_KINDS` | `Attachment.kind`        |
-| `SECTION_STATES`   | `Section.state`          |
-| `DOC_STATES`       | `Doc.state`              |
-| `CHOICE_INTENTS`   | `Choice.intent`          |
-| `CALLOUT_TONES`    | a callout block's `tone` |
-| `FILE_CHANGES`     | a file entry's `change`  |
-| `RUN_EVENT_TYPES`  | an event's `type`        |
+| Constant                                | Values of                |
+| --------------------------------------- | ------------------------ |
+| `RUN_STATES`                            | `Run.state`              |
+| `QUORUMS`                               | `Run.join.quorum`        |
+| `SPEAKER_KINDS`                         | `Turn.speaker.kind`      |
+| `TURN_STATES`                           | `Turn.state`             |
+| `STEP_KINDS`                            | `Step.kind`              |
+| `STEP_STATES`                           | `Step.state`             |
+| `ASK_WAITING`                           | `Ask.waiting`            |
+| `ASK_STATES`                            | `Ask.state`              |
+| `ATTACHMENT_KINDS`                      | `Attachment.kind`        |
+| `SECTION_STATES`                        | `Section.state`          |
+| `DOC_STATES`                            | `Doc.state`              |
+| `CHOICE_INTENTS`                        | `Choice.intent`          |
+| `CALLOUT_TONES`                         | a callout block's `tone` |
+| `FILE_CHANGES`                          | a file entry's `change`  |
+| `TOLD_TARGETS` <Since v="unreleased" /> | `Run.told.target`        |
+| `RUN_EVENT_TYPES`                       | an event's `type`        |

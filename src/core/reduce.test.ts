@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { RunEvent } from './events.ts';
+import { errorsOf, validRecording } from '../../test/schema.ts';
+import type { Recording, RunEvent } from './events.ts';
 import { emptyModel } from './model.ts';
 import { combine, reduce, replay, span } from './reduce.ts';
 
@@ -132,5 +133,36 @@ describe('combine and span', () => {
     ).toEqual(['r', 'o']);
     expect(span(events)).toEqual({ from: Date.parse(at(0)), to: Date.parse(at(6)) });
     expect(span([])).toBeNull();
+  });
+});
+
+describe('what a run was told', () => {
+  const told = {
+    role: { id: 'developer', version: 3, hash: 'a'.repeat(64) },
+    rendering: 'b'.repeat(64),
+    target: 'claude-code' as const,
+  };
+  const recordingOf = (run: object): Recording => ({
+    version: 1,
+    events: [{ type: 'run.started', at: at(0), run: { id: 'r', title: 'Fix it', ...run } } as RunEvent],
+  });
+
+  it('keeps the role, the rendering and the target a run started from', () => {
+    expect(replay(recordingOf({ told })).runs[0]?.told).toEqual(told);
+    expect(validRecording(recordingOf({ told })), errorsOf(validRecording)).toBe(true);
+    const stepped = { ...told, role: { ...told.role, id: 'step-2' } };
+    expect(validRecording(recordingOf({ told: stepped })), errorsOf(validRecording)).toBe(true);
+  });
+
+  it('refuses a told link with a short hash, a capital, a version 0 or another engine', () => {
+    for (const wrong of [
+      { ...told, rendering: 'b'.repeat(63) },
+      { ...told, role: { ...told.role, hash: 'A'.repeat(64) } },
+      { ...told, role: { ...told.role, version: 0 } },
+      { ...told, role: { ...told.role, id: 'Developer' } },
+      { ...told, role: { ...told.role, id: '2-step' } },
+      { ...told, target: 'other' },
+    ])
+      expect(validRecording(recordingOf({ told: wrong }))).toBe(false);
   });
 });

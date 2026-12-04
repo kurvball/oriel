@@ -98,6 +98,52 @@
                 "model": {
                   "type": "string"
                 },
+                "told": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "hash": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "version",
+                        "hash"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rendering": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "target": {
+                      "type": "string",
+                      "enum": [
+                        "claude-code",
+                        "messages",
+                        "fake"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "rendering",
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
                 "state": {
                   "$ref": "view-model.schema.json#/$defs/RunState"
                 }

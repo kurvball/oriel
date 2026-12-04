@@ -13,3 +13,4 @@ export { fromSnapshots, type SnapshotFrame, type SnapshotOptions } from './snaps
 export { elapsedMs, formatElapsed, formatSize } from './format.ts';
 export { noneScrubbed, scrubJson, scrubText, type Scrubbed } from './scrub.ts';
 export { diffParagraphs, diffWords, type DiffPart } from './diff.ts';
+export { runTree, type RunTreeLayout, type TreeEdge, type TreeNode } from './run-tree.ts';

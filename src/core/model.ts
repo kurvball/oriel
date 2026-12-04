@@ -12,6 +12,7 @@ export const DOC_STATES = ['draft', 'writing', 'ready'] as const;
 export const CHOICE_INTENTS = ['approve', 'decline'] as const;
 export const CALLOUT_TONES = ['note', 'tip', 'important', 'warning', 'caution'] as const;
 export const FILE_CHANGES = ['added', 'changed', 'removed', 'read'] as const;
+export const TOLD_TARGETS = ['claude-code', 'messages', 'fake'] as const;
 
 export type RunState = (typeof RUN_STATES)[number];
 export type Quorum = (typeof QUORUMS)[number];
@@ -28,6 +29,14 @@ export type ChoiceIntent = (typeof CHOICE_INTENTS)[number];
 export type CalloutTone = (typeof CALLOUT_TONES)[number];
 export type FileChange = (typeof FILE_CHANGES)[number];
 
+export type ToldTarget = (typeof TOLD_TARGETS)[number];
+
+export interface Told {
+  role: { id: string; version: number; hash: string };
+  rendering: string;
+  target: ToldTarget;
+}
+
 export interface Run {
   id: string;
   title: string;
@@ -39,6 +48,7 @@ export interface Run {
   started: string;
   ended?: string;
   model?: string;
+  told?: Told;
 }
 
 export interface Speaker {

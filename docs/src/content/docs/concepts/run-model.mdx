@@ -57,6 +57,33 @@ which siblings started with it. Its `join` says which run its result goes back t
 | `each` | takes each result as it comes, without waiting |
 | `none` | doesn't wait: nobody needs this child's result |
 
+## What a run was told
+
+A run can say where its instructions came from, without holding them. Its optional `told` names the role it ran as, by
+an id, a version and the SHA-256 of the role's definition, the SHA-256 of what it was sent, and the engine it was
+rendered for: `claude-code`, `messages` or `fake`. A tool that keeps roles, such as
+[Cast](https://cast.kurvball.ca/), renders the same text again from those hashes, so a recording never needs to hold
+the text a run was told.
+
+```json title="recording.json"
+{
+  "type": "run.started",
+  "at": "2026-01-15T12:00:00Z",
+  "run": {
+    "id": "r1",
+    "title": "Fix the basket total",
+    "told": {
+      "role": { "id": "developer", "version": 3, "hash": "4f1c…" },
+      "rendering": "9a07…",
+      "target": "claude-code"
+    }
+  }
+}
+```
+
+Each hash is 64 lowercase hexadecimal characters; they are cut short here. A role's id is lowercase words joined by
+hyphens, starting with a letter, and its version a whole number from 1.
+
 ## What it leaves out
 
 The run model holds no money, no tokens and no provider. It holds what a person sees. A product keeps the rest, and
