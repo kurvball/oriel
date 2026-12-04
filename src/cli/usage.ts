@@ -79,7 +79,10 @@ export const COMMANDS: Command[] = [
 
 export const EXIT_CODES: { code: number; says: string }[] = [
   { code: 0, says: 'The command did what it was asked.' },
-  { code: 1, says: "The transcript doesn't exist, or holds no JSON lines." },
+  {
+    code: 1,
+    says: "It couldn't do it: the transcript doesn't exist or holds no JSON lines, no component has that name, or init can't set Oriel up in that app (no package.json, no React 19, or a path outside the app).",
+  },
   { code: 2, says: 'The command or an option is wrong.' },
 ];
 

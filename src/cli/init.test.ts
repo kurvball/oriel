@@ -55,7 +55,8 @@ describe('oriel init', () => {
       ['src/components/oriel/FirstThread.tsx', 'write'],
       ['src/components/oriel/first-thread.json', 'write'],
     ]);
-    expect(read(root, 'src/app.css').split('\n').slice(0, 5)).toEqual([
+    expect(read(root, 'src/app.css').split('\n').slice(0, 6)).toEqual([
+      '@layer theme, base, oriel, components, utilities;',
       '@import "tailwindcss";',
       '@import "tw-animate-css";',
       "@import '@kurvball/oriel/styles.css';",
@@ -63,7 +64,8 @@ describe('oriel init', () => {
       "@import './oriel-theme.css';",
     ]);
     const theme = read(root, 'src/oriel-theme.css');
-    expect(theme).toMatch(/^\.dark \{\n {2}--oriel-working: /m);
+    expect(theme).toMatch(/^:root, \[data-theme='light'\] \{\n {2}--oriel-font-sans: /m);
+    expect(theme).toMatch(/^\.dark, \[data-theme='dark'\] \{\n {2}--oriel-working: /m);
     expect(theme).not.toContain('prefers-color-scheme');
     expect(theme).not.toContain('--oriel-space-');
     expect(told.next[0]).toBe(
@@ -121,6 +123,97 @@ describe('oriel init', () => {
     expect(read(root, 'src/oriel-theme.css')).toBe(':root {}\n');
     main(['init', '--dir', root, '--force']);
     expect(read(root, 'src/oriel-theme.css')).toContain('--oriel-working');
+  });
+
+  it('puts its import after a use client directive, keeps CRLF, and remembers the entry on a second run', () => {
+    const root = app({
+      'package.json': manifest({ react: '^19.0.0' }),
+      'src/main.tsx': "'use client';\r\n\r\nexport {};\r\n",
+    });
+    main(['init', '--dir', root]);
+    expect(read(root, 'src/main.tsx')).toBe("'use client';\r\nimport './oriel.css';\r\n\r\nexport {};\r\n");
+    const again = JSON.parse(main(['init', '--dir', root, '--json']).out) as {
+      files: { path: string; change: string }[];
+    };
+    expect(again.files.find((file) => file.path === 'src/main.tsx')?.change).toBe('keep');
+    const bare = app({ 'package.json': manifest({ react: '^19.0.0' }) });
+    main(['init', '--dir', bare]);
+    expect(main(['init', '--dir', bare]).out).toContain('Import oriel.css once, where your app starts.');
+  });
+
+  it('finds the CSS that already imports Oriel, and the components folder from tsconfig paths', () => {
+    const root = app({
+      'package.json': manifest({ react: '^18.3.0 || ^19.0.0' }),
+      'components.json': JSON.stringify({ aliases: { components: '~/components' } }),
+      'tsconfig.json': '{\n  // paths\n  "compilerOptions": { "paths": { "~/*": ["./app/*"] }, },\n}\n',
+      'app/styles/site.css': 'body {}\n',
+    });
+    main(['init', '--dir', root, '--css', join(root, 'app/styles/site.css')]);
+    const again = JSON.parse(main(['init', '--dir', root, '--json']).out) as {
+      files: { path: string; change: string }[];
+    };
+    expect(again.files.map((file) => [file.path, file.change])).toEqual([
+      ['app/styles/oriel-theme.css', 'keep'],
+      ['app/styles/site.css', 'keep'],
+      ['app/components/oriel/FirstThread.tsx', 'keep'],
+      ['app/components/oriel/first-thread.json', 'keep'],
+    ]);
+  });
+
+  it('reads React from node_modules first, and lets ranges that allow 19 through', () => {
+    const installed = app({
+      'package.json': manifest({ react: '^19.0.0' }),
+      'node_modules/react/package.json': JSON.stringify({ version: '18.3.1' }),
+    });
+    expect(main(['init', '--dir', installed])).toMatchObject({
+      code: 1,
+      err: expect.stringContaining('React 18.3.1'),
+    });
+    for (const range of ['>=18', 'catalog:', 'latest'])
+      expect(
+        main(['init', '--dir', app({ 'package.json': manifest({ react: range }) }), '--dry-run']).code,
+      ).toBe(0);
+    const peer = app({ 'package.json': JSON.stringify({ name: 'kit', peerDependencies: { react: '^19' } }) });
+    expect(main(['init', '--dir', peer, '--dry-run']).code).toBe(0);
+  });
+
+  it('never writes outside the app, and stops cleanly when it can’t write', () => {
+    const root = app({
+      'package.json': manifest({ react: '^19.0.0' }),
+      'src/index.css': 'body {}\n',
+    });
+    expect(main(['init', '--dir', root, '--css', '../elsewhere.css'])).toMatchObject({
+      code: 1,
+      err: expect.stringContaining('outside the app'),
+    });
+    expect(main(['init', '--dir', root, '--components', '/tmp/x'])).toMatchObject({
+      code: 1,
+      err: expect.stringContaining('outside the app'),
+    });
+    expect(main(['init', '--dir', root, '--css', 'src/indx.css'])).toMatchObject({
+      code: 1,
+      err: expect.stringContaining("doesn't exist"),
+    });
+    expect(main(['init', '--dir', root, '--css', 'src'])).toMatchObject({
+      code: 1,
+      err: expect.stringContaining('is a folder'),
+    });
+    const monorepo = app({
+      'apps/web/package.json': manifest({ react: '^19.0.0' }),
+      'apps/web/components.json': JSON.stringify({ tailwind: { css: '../../packages/ui/globals.css' } }),
+      'packages/ui/globals.css': '@import "tailwindcss";\n',
+    });
+    expect(main(['init', '--dir', join(monorepo, 'apps/web')])).toMatchObject({
+      code: 1,
+      err: expect.stringContaining('outside the app'),
+    });
+    expect(read(monorepo, 'packages/ui/globals.css')).toBe('@import "tailwindcss";\n');
+    writeFileSync(join(root, 'src/components'), 'a file where a folder goes');
+    const stopped = main(['init', '--dir', root]);
+    expect(stopped.code).toBe(1);
+    expect(stopped.err).toMatch(
+      /^oriel init stopped: .+ It had written src\/oriel-theme\.css and src\/index\.css before it stopped\.\n$/,
+    );
   });
 
   it('refuses an app it can’t set up, and options it doesn’t know', () => {

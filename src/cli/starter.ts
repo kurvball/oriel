@@ -118,7 +118,7 @@ const OWN = /^--oriel-(?!space-|radius-|text-|line-|target-)[a-z0-9-]+$/;
 export function tokensIn(text: string, header: string): [string, string][] {
   const lines = text.split('\n');
   const start = lines.findIndex((line) => line.trim() === header);
-  if (start === -1) return [];
+  if (start === -1) throw new Error(`Oriel's tokens.css has no ${header} block`);
   const indent = /^\s*/.exec(lines[start]!)![0];
   const found: [string, string][] = [];
   for (const line of lines.slice(start + 1)) {
@@ -139,9 +139,9 @@ export function themeFile(tokens: string, classDark: boolean): string {
   const light = tokensIn(tokens, ':root {');
   const dark = tokensIn(tokens, "[data-theme='dark'] {");
   const lines = classDark
-    ? [...block(':root', light), '', ...block('.dark', dark)]
+    ? [...block(":root, [data-theme='light']", light), '', ...block(".dark, [data-theme='dark']", dark)]
     : [
-        ...block(':root', light),
+        ...block(":root, [data-theme='light']", light),
         '',
         '@media (prefers-color-scheme: dark) {',
         ...block(":root:not([data-theme='light'])", dark, '  '),

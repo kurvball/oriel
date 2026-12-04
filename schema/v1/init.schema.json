@@ -12,8 +12,8 @@
       "type": "object",
       "description": "What it found in the app.",
       "properties": {
-        "name": { "type": "string", "description": "The app's name from its package.json." },
-        "react": { "type": "string", "description": "The app's react version range." },
+        "name": { "type": "string", "description": "The app's name from its package.json, or \"this app\" when it has none." },
+        "react": { "type": "string", "description": "The React version installed, else the app's react version range." },
         "tailwind": { "type": "boolean", "description": "Tailwind 4 is a dependency." },
         "shadcn": { "type": "boolean", "description": "A shadcn components.json is at the root." },
         "next": { "type": "boolean", "description": "Next.js is a dependency." }

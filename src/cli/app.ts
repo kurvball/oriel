@@ -1,14 +1,16 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, normalize } from 'node:path';
 
 export interface App {
   root: string;
   name: string;
   react: string | null;
+  installed: string | null;
   tailwind: boolean;
   shadcn: boolean;
   next: boolean;
   css: string | null;
+  named: boolean;
   entry: string | null;
   components: string;
 }
@@ -17,6 +19,7 @@ interface Manifest {
   name?: string;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
 }
 
 interface Shadcn {
@@ -29,73 +32,156 @@ const CSS = [
   'src/styles.css',
   'src/style.css',
   'src/globals.css',
+  'src/styles/globals.css',
+  'src/app.css',
   'src/app/globals.css',
   'app/globals.css',
+  'app/app.css',
   'styles/globals.css',
   'src/App.css',
+  'src/oriel.css',
+  'oriel.css',
 ];
 
 const ENTRIES = [
   'src/main.tsx',
   'src/main.jsx',
   'src/main.ts',
+  'src/main.js',
   'src/index.tsx',
   'src/index.jsx',
+  'src/index.ts',
+  'src/index.js',
   'src/app/layout.tsx',
+  'src/app/layout.jsx',
+  'src/app/layout.js',
   'app/layout.tsx',
+  'app/layout.jsx',
+  'app/layout.js',
+  'app/root.tsx',
+  'app/root.jsx',
   'src/pages/_app.tsx',
+  'src/pages/_app.jsx',
   'pages/_app.tsx',
+  'pages/_app.jsx',
 ];
 
 export const TAILWIND = /@import\s+['"]tailwindcss['"]/;
 
+export const ORIEL = /@import\s+(url\()?['"]@kurvball\/oriel\/styles\.css['"]/;
+
 const read = (file: string): string | null => (existsSync(file) ? readFileSync(file, 'utf8') : null);
 
-export const majorOf = (range: string): number | null => {
-  const found = /(\d+)/.exec(range);
+export const majorOf = (version: string): number | null => {
+  const found = /(\d+)/.exec(version);
   return found ? Number(found[1]) : null;
 };
 
-function readJson<T>(file: string): T | null {
+export function allows(range: string, major: number): boolean {
+  return range.split('||').some((each) => {
+    const first = majorOf(each);
+    return first === null || /^\s*>/.test(each) || first >= major;
+  });
+}
+
+const loose = (text: string): string =>
+  text
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[\s,{[])\/\/.*$/gm, '$1')
+    .replace(/,(\s*[}\]])/g, '$1');
+
+function readJson<T>(file: string, lenient = false): T | null | 'invalid' {
   const text = read(file);
   if (text === null) return null;
   try {
-    return JSON.parse(text) as T;
+    return JSON.parse(lenient ? loose(text) : text) as T;
   } catch {
-    return null;
+    return 'invalid';
   }
+}
+
+function installedVersion(root: string, name: string): string | null {
+  for (let folder = root; ; folder = dirname(folder)) {
+    const found = readJson<{ version?: string }>(join(folder, 'node_modules', name, 'package.json'));
+    if (found && found !== 'invalid' && found.version) return found.version;
+    if (dirname(folder) === folder) return null;
+  }
+}
+
+function aliased(root: string, alias: string): string | null {
+  for (const name of ['tsconfig.json', 'tsconfig.app.json', 'jsconfig.json']) {
+    const config = readJson<{ compilerOptions?: { paths?: Record<string, string[]> } }>(
+      join(root, name),
+      true,
+    );
+    if (!config || config === 'invalid') continue;
+    for (const [key, targets] of Object.entries(config.compilerOptions?.paths ?? {})) {
+      const target = targets[0];
+      if (!key.endsWith('/*') || !target?.endsWith('/*') || !alias.startsWith(key.slice(0, -1))) continue;
+      return normalize(join(target.slice(0, -1), alias.slice(key.length - 1)));
+    }
+  }
+  return null;
+}
+
+function cssUnder(root: string, folder: string, depth: number): string[] {
+  if (depth < 0 || !existsSync(join(root, folder))) return [];
+  return readdirSync(join(root, folder), { withFileTypes: true }).flatMap((entry) => {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : cssUnder(root, path, depth - 1);
+    return entry.name.endsWith('.css') ? [path] : [];
+  });
 }
 
 function componentsOf(root: string, alias: string | undefined): string {
   const inSrc = existsSync(join(root, 'src'));
+  const mapped = alias ? aliased(root, alias) : null;
+  if (mapped) return join(mapped, 'oriel');
   if (alias && /^[@~]\//.test(alias)) return join(inSrc ? 'src' : '', alias.slice(2), 'oriel');
   return join(inSrc ? 'src' : '', 'components', 'oriel');
 }
 
 export function readApp(root: string): App | string {
   const manifest = readJson<Manifest>(join(root, 'package.json'));
-  if (!manifest) return `No package.json in ${root}: run oriel init at your app's root, or pass --dir.`;
-  const dependencies = { ...manifest.devDependencies, ...manifest.dependencies };
+  if (manifest === null)
+    return `No package.json in ${root}: run oriel init at your app's root, or pass --dir.`;
+  if (manifest === 'invalid') return `The package.json in ${root} isn't valid JSON.`;
+  const dependencies = {
+    ...manifest.peerDependencies,
+    ...manifest.devDependencies,
+    ...manifest.dependencies,
+  };
   const has = (name: string): boolean => name in dependencies;
   const shadcn = readJson<Shadcn>(join(root, 'components.json'));
-  const tailwindMajor = majorOf(dependencies.tailwindcss ?? '');
-  const tailwind =
-    (tailwindMajor !== null && tailwindMajor >= 4) || has('@tailwindcss/vite') || has('@tailwindcss/postcss');
-  const named = shadcn?.tailwind?.css;
+  const config = shadcn && shadcn !== 'invalid' ? shadcn : null;
+  const tailwindInstalled = installedVersion(root, 'tailwindcss');
+  const tailwindRange = dependencies.tailwindcss;
+  const tailwind = tailwindInstalled
+    ? (majorOf(tailwindInstalled) ?? 0) >= 4
+    : (tailwindRange !== undefined && majorOf(tailwindRange) !== null && allows(tailwindRange, 4)) ||
+      ['@tailwindcss/vite', '@tailwindcss/postcss', '@tailwindcss/cli'].some(has);
   const existing = CSS.filter((file) => existsSync(join(root, file)));
+  const named =
+    config?.tailwind?.css && existsSync(join(root, config.tailwind.css)) ? config.tailwind.css : undefined;
   const css =
-    named && existsSync(join(root, named))
-      ? named
-      : (existing.find((file) => TAILWIND.test(read(join(root, file)) ?? '')) ?? existing[0] ?? null);
+    ['src', 'app', 'styles']
+      .flatMap((folder) => cssUnder(root, folder, 3))
+      .find((file) => ORIEL.test(read(join(root, file)) ?? '')) ??
+    named ??
+    existing.find((file) => TAILWIND.test(read(join(root, file)) ?? '')) ??
+    existing.find((file) => !/(^|\/)oriel\.css$/.test(file)) ??
+    null;
   return {
     root,
     name: manifest.name ?? 'this app',
     react: dependencies.react ?? null,
+    installed: installedVersion(root, 'react'),
     tailwind,
-    shadcn: shadcn !== null,
+    shadcn: config !== null,
     next: has('next'),
     css,
+    named: css !== null && css === named,
     entry: ENTRIES.find((file) => existsSync(join(root, file))) ?? null,
-    components: componentsOf(root, shadcn?.aliases?.components),
+    components: componentsOf(root, config?.aliases?.components),
   };
 }
