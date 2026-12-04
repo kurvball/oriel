@@ -87,7 +87,7 @@
     "browsers": "node scripts/browsers.ts"
   },
   "dependencies": {
-    "@kurvball/acta": "file:vendor/kurvball-acta-0.4.0.tgz",
+    "@kurvball/acta": "file:vendor/kurvball-acta-1.0.0.tgz",
     "hast-util-to-jsx-runtime": "2.3.7",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-gfm": "3.1.0",
