@@ -49,7 +49,7 @@ export const COMMANDS: Command[] = [
   {
     name: 'init',
     args: '',
-    says: "Sets Oriel up in a React 19 app, run at its root: imports Oriel's stylesheet into the app's CSS (and its Tailwind theme with Tailwind 4), writes oriel-theme.css with Oriel's colours and fonts to change, and writes a first component, FirstThread, with the recording it replays. It only adds lines and never replaces a file.",
+    says: "Sets Oriel up in a React 19 app, run at its root: imports Oriel's stylesheet into the app's CSS (and its Tailwind theme with Tailwind 4), writes oriel-theme.css with Oriel's colours and fonts to change, and writes a first component, FirstThread, with the recording it replays. It only adds lines, never replaces a file, and changes nothing that leads outside the app's folder, through a symbolic link or otherwise.",
     options: [
       { flag: '--dir', value: '<path>', says: "The app's root, if not the current folder." },
       {

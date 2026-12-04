@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path';
 
 export interface App {
   root: string;
@@ -90,6 +90,29 @@ export function allows(range: string, major: number): boolean {
 export function inside(root: string, path: string): string | null {
   const within = relative(root, resolve(root, path));
   return within === '..' || within.startsWith(`..${sep}`) || isAbsolute(within) ? null : within;
+}
+
+const isLink = (path: string): boolean => {
+  try {
+    return lstatSync(path).isSymbolicLink();
+  } catch {
+    return false;
+  }
+};
+
+export function realOf(path: string, rest: string[] = []): string | null {
+  try {
+    return join(realpathSync(path), ...rest);
+  } catch {
+    if (isLink(path) || dirname(path) === path) return null;
+    return realOf(dirname(path), [basename(path), ...rest]);
+  }
+}
+
+export function escapes(root: string, path: string): boolean {
+  const real = realOf(resolve(root, path));
+  const realRoot = realOf(root);
+  return real === null || realRoot === null || inside(realRoot, real) === null;
 }
 
 const loose = (text: string): string =>
