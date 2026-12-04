@@ -287,3 +287,32 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+.side-grid {
+  display: grid;
+  grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.4fr);
+  gap: var(--oriel-space-5);
+  align-items: start;
+}
+
+.side-docs {
+  padding-inline-start: var(--oriel-space-5);
+  border-inline-start: 1px solid var(--border);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--oriel-space-2);
+  margin-bottom: var(--oriel-space-4);
+}
+
+@media (max-width: 56rem) {
+  .side-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .side-docs {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}
