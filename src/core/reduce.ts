@@ -1,5 +1,5 @@
 import type { Recording, RunEvent } from './events.ts';
-import { emptyModel, isSettled, type Step, type Turn, type ViewModel } from './model.ts';
+import { emptyModel, isSettled, type Ask, type Step, type Turn, type ViewModel } from './model.ts';
 
 const replaceWhere = <T extends { id: string }>(items: T[], id: string, change: (item: T) => T): T[] => {
   const at = items.findIndex((item) => item.id === id);
@@ -119,8 +119,11 @@ function apply(model: ViewModel, event: RunEvent): ViewModel {
         })),
       };
     case 'ask.opened': {
-      if (has(model.asks, event.ask.id)) return model;
-      return { ...model, asks: [...model.asks, { ...event.ask, state: 'open', asked: event.at }] };
+      const ask: Ask = { ...event.ask, state: 'open', asked: event.at };
+      const known = model.asks.find((each) => each.id === event.ask.id);
+      if (!known) return { ...model, asks: [...model.asks, ask] };
+      if (known.state === 'open') return model;
+      return { ...model, asks: replaceWhere(model.asks, known.id, () => ask) };
     }
     case 'ask.closed':
       return {

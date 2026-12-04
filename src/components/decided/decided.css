@@ -32,4 +32,21 @@
   [data-slot='decided'][data-outcome='withdrawn'] [data-slot='decided-says'] {
     text-decoration: line-through;
   }
+
+  [data-slot='decided'][data-outcome='open'] [data-slot='decided-mark'] {
+    border: 1px solid var(--oriel-waiting);
+    background: transparent;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='decided-mark'] {
+      border: 1px solid CanvasText;
+      background: CanvasText;
+    }
+
+    [data-slot='decided'][data-outcome='withdrawn'] [data-slot='decided-mark'],
+    [data-slot='decided'][data-outcome='open'] [data-slot='decided-mark'] {
+      background: Canvas;
+    }
+  }
 }

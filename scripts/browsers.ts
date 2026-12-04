@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, webkit, type Browser, type BrowserType } from 'playwright-core';
+import { chromium, webkit, type Browser, type BrowserType, type Page } from 'playwright-core';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'playground/dist');
@@ -98,6 +98,39 @@ const PASSES: Pass[] = [
   },
 ];
 
+async function selectionAsk(page: Page, base: string, where: string): Promise<string[]> {
+  const problems: string[] = [];
+  const said = (problem: string) => problems.push(`${where} SelectionAsk · Selecting: ${problem}`);
+  await page.goto(`${base}#/c/selection-ask/selecting`);
+  const words = page.locator('[data-slot="selection-ask"] > p').first();
+  await words.waitFor();
+  const box = await words.boundingBox();
+  if (!box) return [...problems, `${where} SelectionAsk · Selecting: the words have no box`];
+  const popup = page.locator('[data-slot="selection-ask-popup"]');
+  await page.mouse.move(box.x + 2, box.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + 8, { steps: 6 });
+  if (await popup.isVisible()) said('it opened before the pointer let go');
+  await page.mouse.up();
+  const field = page.getByRole('textbox', { name: 'Your question about the selected words' });
+  try {
+    await field.waitFor({ timeout: 3000 });
+  } catch {
+    said('it did not open after a selection');
+    return problems;
+  }
+  await field.click();
+  await field.fill('Why does it never retry?');
+  if (!(await field.isVisible())) said('it closed when the person clicked its field');
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  try {
+    await popup.waitFor({ state: 'hidden', timeout: 3000 });
+  } catch {
+    said('it stayed open after the question was sent');
+  }
+  return problems;
+}
+
 async function check(engine: BrowserType, base: string, all: Route[], axe: string): Promise<string[]> {
   const problems: string[] = [];
   const browser: Browser = await engine.launch();
@@ -149,6 +182,7 @@ async function check(engine: BrowserType, base: string, all: Route[], axe: strin
         for (const message of refused) problems.push(`${where}: policy: ${message}`);
         for (const message of said) problems.push(`${where}: console: ${message}`);
       }
+      if (pass.name === 'light') problems.push(...(await selectionAsk(page, base, engine.name())));
       await context.close();
     }
   } finally {

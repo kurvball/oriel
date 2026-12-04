@@ -5,8 +5,7 @@
     gap: var(--oriel-space-4);
   }
 
-  [data-slot='ask-list-summary'],
-  [data-slot='ask-list-empty'] {
+  [data-slot='ask-list-summary'] {
     margin: 0;
     color: var(--muted-foreground);
   }

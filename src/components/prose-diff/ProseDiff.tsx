@@ -23,7 +23,8 @@ export interface ProseDiffProps {
 }
 
 function Part({ part, words }: { part: DiffPart; words: ProseDiffWords }) {
-  if (part.kind === 'same') return <>{part.text}</>;
+  if (part.kind === 'same' || (part.kind === 'inserted' && part.text.trim() === '')) return <>{part.text}</>;
+  if (part.text.trim() === '') return null;
   if (part.kind === 'inserted') {
     return (
       <ins data-slot="prose-diff-inserted">

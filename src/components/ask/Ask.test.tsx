@@ -53,7 +53,7 @@ describe('Ask', () => {
         }}
       />,
     );
-    expect(screen.getByText('You answered: After payment')).toBeTruthy();
+    expect(screen.getByText('Robin answered: After payment')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
     rerender(<Ask ask={{ ...PERMISSION, state: 'withdrawn' }} />);
     expect(screen.getByText('This was withdrawn: nothing waits on it now.')).toBeTruthy();

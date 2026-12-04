@@ -13,37 +13,39 @@ Import them from `@kurvball/oriel`, except `SelectionAsk`, from `@kurvball/oriel
 
 <Since v="unreleased" />
 
-An agent's ask as a card: who asks, what waiting costs, how long it has waited, what it says, a risk line, the exact command, and the answers as buttons, the agent's pick first. "Something else" opens a field for an answer in words. An ask never takes focus: it is an article that announces nothing, and the person goes to it.
+An agent's ask as a card: who asks, what waiting costs, how long it has waited, what it says, a risk line, the exact command, and the answers as buttons, the agent's pick first. "Something else" opens a field for an answer in words. An ask never takes focus on its own. Its article takes `ref` and `tabIndex="-1"`, so an app can move focus to it when the person opens it, as the playground's Inbox does. "Something else" moves focus into its field.
 
 ```tsx title="Ask.tsx"
 <Ask ask={ask} onAnswer={(answer) => send(ask.id, answer)} />
 ```
 
-| Prop        | Type                          | Default        | Added in                 | What it does                                               |
-| ----------- | ----------------------------- | -------------- | ------------------------ | ---------------------------------------------------------- |
-| `ask`       | `Ask`                         | none: required | <Since v="unreleased" /> | The ask, from the run model                                |
-| `onAnswer`  | `(answer: AskAnswer) => void` | none           | <Since v="unreleased" /> | Called with `{ choice }` or `{ text }`                     |
-| `otherOpen` | boolean                       | closed         | <Since v="unreleased" /> | Holds the field for an answer in words open, as stories do |
-| `now`       | epoch ms                      | the clock      | <Since v="unreleased" /> | Freezes the time                                           |
-| `words`     | `Partial<AskWords>`           | `ASK_WORDS`    | <Since v="unreleased" /> | The words it shows                                         |
+| Prop                | Type                          | Default        | Added in                 | What it does                                               |
+| ------------------- | ----------------------------- | -------------- | ------------------------ | ---------------------------------------------------------- |
+| `ask`               | `Ask`                         | none: required | <Since v="unreleased" /> | The ask, from the run model                                |
+| `onAnswer`          | `(answer: AskAnswer) => void` | none           | <Since v="unreleased" /> | Called with `{ choice }` or `{ text }`                     |
+| `otherOpen`         | boolean                       | closed         | <Since v="unreleased" /> | Holds the field for an answer in words open, as stories do |
+| `onOtherOpenChange` | `(open: boolean) => void`     | none           | <Since v="unreleased" /> | Called when "Something else" opens or closes the field     |
+| `ref`               | `Ref<HTMLElement>`            | none           | <Since v="unreleased" /> | The article, to move focus to                              |
+| `now`               | epoch ms                      | the clock      | <Since v="unreleased" /> | Freezes the time                                           |
+| `words`             | `Partial<AskWords>`           | `ASK_WORDS`    | <Since v="unreleased" /> | The words it shows                                         |
 
-| Word         | Default                                        |
-| ------------ | ---------------------------------------------- |
-| `risk`       | `Risk`                                         |
-| `command`    | `The exact command`                            |
-| `other`      | `Something else`                               |
-| `otherLabel` | `Your answer, in your words`                   |
-| `send`       | `Send`                                         |
-| `empty`      | `Write your answer first.`                     |
-| `waited`     | `` (time) => `waiting ${time}` ``              |
-| `answered`   | `` (answer) => `You answered: ${answer}` ``    |
-| `withdrawn`  | `This was withdrawn: nothing waits on it now.` |
+| Word         | Default                                           |
+| ------------ | ------------------------------------------------- |
+| `risk`       | `Risk`                                            |
+| `command`    | `The exact command`                               |
+| `other`      | `Something else`                                  |
+| `otherLabel` | `Your answer, in your words`                      |
+| `send`       | `Send`                                            |
+| `empty`      | `Write your answer first.`                        |
+| `waited`     | `` (time) => `waiting ${time}` ``                 |
+| `answered`   | `` (answer, by) => `${by} answered: ${answer}` `` |
+| `withdrawn`  | `This was withdrawn: nothing waits on it now.`    |
 
 ## `AskRow`
 
 <Since v="unreleased" />
 
-An ask in one line: what waiting costs, who asks, which run, its first sentence, how long it has waited, and one button: the pick. The sentence opens the whole ask.
+An ask in one line: what waiting costs, who asks, which run, its first sentence, how long it has waited, and the pick as a button. An ask with a risk or a command shows no pick in its row: the person opens it and reads them first. The sentence opens the whole ask, as a native button, never the host's `Button`, since it reads as a line of text.
 
 ```tsx title="AskRow.tsx"
 <AskRow ask={ask} run={run.title} onOpen={open} onAnswer={answer} />
@@ -58,16 +60,17 @@ An ask in one line: what waiting costs, who asks, which run, its first sentence,
 | `onAnswer` | `(answer: AskAnswer) => void` | none            | <Since v="unreleased" /> | Shows the pick as a button                     |
 | `words`    | `Partial<AskRowWords>`        | `ASK_ROW_WORDS` | <Since v="unreleased" /> | The words it shows                             |
 
-| Word       | Default                                 |
-| ---------- | --------------------------------------- |
-| `open`     | `` (from) => `Open ${from}'s ask` ``    |
-| `answered` | `` (answer) => `Answered: ${answer}` `` |
+| Word        | Default                                 |
+| ----------- | --------------------------------------- |
+| `open`      | `` (from) => `Open ${from}'s ask` ``    |
+| `answered`  | `` (answer) => `Answered: ${answer}` `` |
+| `withdrawn` | `Withdrawn`                             |
 
 ## `AskList`
 
 <Since v="unreleased" />
 
-Open asks gathered across runs, grouped by what waiting costs: blocked on you, going ahead, and your call, oldest first in each, with a count of each above. Each group says what its waiting costs.
+Open asks gathered across runs, grouped by what waiting costs: blocked on you, going ahead, and your call, oldest first in each, with a count of each above. Each group says what its waiting costs. The count is a polite status, so a new ask is announced; answering from a row moves focus to the list, not to the page.
 
 ```tsx title="AskList.tsx"
 <AskList asks={model.asks} runs={model.runs} onOpen={open} onAnswer={answer} />
@@ -80,6 +83,7 @@ Open asks gathered across runs, grouped by what waiting costs: blocked on you, g
 | `now`      | epoch ms                                  | the clock        | <Since v="unreleased" /> | Freezes the time                   |
 | `onOpen`   | `(id: string) => void`                    | none             | <Since v="unreleased" /> | Opens an ask from its row          |
 | `onAnswer` | `(id: string, answer: AskAnswer) => void` | none             | <Since v="unreleased" /> | Answers an ask from its row        |
+| `level`    | `2` to `6`                                | `3`              | <Since v="unreleased" /> | The level of each group's heading  |
 | `words`    | `Partial<AskListWords>`                   | `ASK_LIST_WORDS` | <Since v="unreleased" /> | The words it shows                 |
 
 | Word       | Default                                                        |
@@ -94,7 +98,7 @@ Open asks gathered across runs, grouped by what waiting costs: blocked on you, g
 
 <Since v="unreleased" />
 
-An answered or withdrawn ask, in one line: approved, declined or answered (from the choice's intent), what was asked, the answer, who gave it, and Change while it can be undone.
+An answered or withdrawn ask, in one line: approved, declined or answered (from the choice's intent), what was asked, the answer, who gave it, and Change while it can be undone. Change is described by what was asked. An ask still open says it isn't decided yet.
 
 ```tsx title="Decided.tsx"
 <Decided ask={ask} onChange={reopen} />
@@ -112,6 +116,7 @@ An answered or withdrawn ask, in one line: approved, declined or answered (from 
 | `declined`  | `Declined`                 |
 | `answered`  | `Answered`                 |
 | `withdrawn` | `Withdrawn`                |
+| `open`      | `Not decided yet`          |
 | `by`        | `` (who) => `by ${who}` `` |
 | `change`    | `Change`                   |
 
@@ -119,7 +124,7 @@ An answered or withdrawn ask, in one line: approved, declined or answered (from 
 
 <Since v="unreleased" />
 
-Wraps text so a person can select words in it and ask about them: a popover anchored to the selection quotes it and takes a question. Import it from `@kurvball/oriel/selection-ask`: it needs `@base-ui/react` installed beside Oriel, and the main entry never loads it. Its popover renders into the host's `portal`.
+Wraps text so a person can select words in it and ask about them: a popover anchored to the selection quotes it and takes a question. Import it from `@kurvball/oriel/selection-ask`: it needs `@base-ui/react` installed beside Oriel, and the main entry never loads it. It opens once the person lets go of the pointer, or as a keyboard selection changes, and follows the words as the page scrolls. It holds the selection while the person types in it. Its popover renders right after the text, so Tab reaches it, or into the host's `portal`, and a polite status says it opened.
 
 ```tsx title="Reply.tsx"
 import { SelectionAsk } from '@kurvball/oriel/selection-ask';
@@ -129,17 +134,20 @@ import { SelectionAsk } from '@kurvball/oriel/selection-ask';
 </SelectionAsk>;
 ```
 
-| Prop        | Type                                       | Default                | Added in                 | What it does                                    |
-| ----------- | ------------------------------------------ | ---------------------- | ------------------------ | ----------------------------------------------- |
-| `children`  | `ReactNode`                                | none: required         | <Since v="unreleased" /> | The text a person selects in                    |
-| `selection` | `{ text, rect }` or `null`                 | the person's selection | <Since v="unreleased" /> | Holds a selection, as stories do                |
-| `onAsk`     | `(text: string, question: string) => void` | none: required         | <Since v="unreleased" /> | Called with the selected words and the question |
-| `words`     | `Partial<SelectionAskWords>`               | `SELECTION_ASK_WORDS`  | <Since v="unreleased" /> | The words it shows                              |
+| Prop        | Type                                       | Default                | Added in                 | What it does                                                       |
+| ----------- | ------------------------------------------ | ---------------------- | ------------------------ | ------------------------------------------------------------------ |
+| `children`  | `ReactNode`                                | none: required         | <Since v="unreleased" /> | The text a person selects in                                       |
+| `selection` | `{ text, rect }` or `null`                 | the person's selection | <Since v="unreleased" /> | Holds a selection, as stories do                                   |
+| `onAsk`     | `(text: string, question: string) => void` | none: required         | <Since v="unreleased" /> | Called with the selected words and the question                    |
+| `onClose`   | `() => void`                               | none                   | <Since v="unreleased" /> | Called when it closes: Escape, a click outside, or a question sent |
+| `words`     | `Partial<SelectionAskWords>`               | `SELECTION_ASK_WORDS`  | <Since v="unreleased" /> | The words it shows                                                 |
 
-| Word          | Default                                            |
-| ------------- | -------------------------------------------------- |
-| `ask`         | `Ask about this`                                   |
-| `label`       | `Your question about the selected words`           |
-| `placeholder` | `What do you want to know?`                        |
-| `send`        | `Ask`                                              |
-| `quote`       | `` (text) => `“${text}”` ``, cut at 120 characters |
+| Word          | Default                                                                      |
+| ------------- | ---------------------------------------------------------------------------- |
+| `ask`         | `Ask about this`                                                             |
+| `label`       | `Your question about the selected words`                                     |
+| `placeholder` | `What do you want to know?`                                                  |
+| `send`        | `Ask`                                                                        |
+| `empty`       | `Write your question first.`                                                 |
+| `opened`      | `You can ask about the selected words: the question field follows the text.` |
+| `quote`       | `` (text) => `“${text}”` ``, cut at 120 characters                           |

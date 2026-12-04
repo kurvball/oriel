@@ -45,4 +45,14 @@
   [data-slot='ask-row-answer'] {
     color: var(--muted-foreground);
   }
+
+  @media (forced-colors: active) {
+    [data-slot='ask-row'] {
+      border-color: CanvasText;
+    }
+
+    button[data-slot='ask-row-says'] {
+      color: LinkText;
+    }
+  }
 }

@@ -9,11 +9,13 @@ import { useWords } from '../../primitives/words.tsx';
 export interface AskRowWords {
   open: (from: string) => string;
   answered: (answer: string) => string;
+  withdrawn: string;
 }
 
 export const ASK_ROW_WORDS: AskRowWords = {
   open: (from) => `Open ${from}'s ask`,
   answered: (answer) => `Answered: ${answer}`,
+  withdrawn: 'Withdrawn',
 };
 
 export interface AskRowProps {
@@ -25,12 +27,39 @@ export interface AskRowProps {
   words?: Partial<AskRowWords>;
 }
 
-const firstSentence = (text: string): string => /^.*?[.!?](?=\s|$)/s.exec(text)?.[0] ?? text;
+const SHORT = new Set([
+  'e.g',
+  'i.e',
+  'etc',
+  'vs',
+  'cf',
+  'approx',
+  'mr',
+  'mrs',
+  'ms',
+  'dr',
+  'st',
+  'no',
+  'fig',
+]);
+
+export function firstSentence(text: string): string {
+  for (const end of text.matchAll(/[.!?](?=\s|$)/g)) {
+    const at = end.index;
+    const word = /(\S+)$/.exec(text.slice(0, at))?.[1] ?? '';
+    const next = /^\s*(\S)/.exec(text.slice(at + 1))?.[1];
+    const short = end[0] === '.' && (SHORT.has(word.toLowerCase()) || /^\p{L}$/u.test(word));
+    if (!short && (next === undefined || !/\p{Ll}/u.test(next))) return text.slice(0, at + 1);
+  }
+  return text;
+}
 
 export function AskRow({ ask, run, now, onOpen, onAnswer, words }: AskRowProps) {
   const said = useWords('AskRow', ASK_ROW_WORDS, words);
   const pick = ask.choices[0];
   const live = ask.state === 'open';
+  const quick = live && pick && onAnswer && !ask.risk && !ask.command;
+  const says = firstSentence(ask.says);
   return (
     <div data-slot="ask-row" data-state={ask.state} data-waiting={ask.waiting}>
       <StatusWord status={live ? ask.waiting : ask.state === 'answered' ? 'done' : 'stopped'} />
@@ -40,20 +69,20 @@ export function AskRow({ ask, run, now, onOpen, onAnswer, words }: AskRowProps) 
         <button
           type="button"
           data-slot="ask-row-says"
-          aria-label={`${said.open(ask.from)}: ${firstSentence(ask.says)}`}
+          aria-label={`${said.open(ask.from)}: ${says}`}
           onClick={() => onOpen(ask.id)}
         >
-          {firstSentence(ask.says)}
+          {says}
         </button>
       ) : (
-        <span data-slot="ask-row-says">{firstSentence(ask.says)}</span>
+        <span data-slot="ask-row-says">{says}</span>
       )}
-      {live ? (
-        <Elapsed from={ask.asked} now={now} />
-      ) : (
+      {live && <Elapsed from={ask.asked} now={now} />}
+      {ask.state === 'answered' && (
         <span data-slot="ask-row-answer">{said.answered(answerOf(ask) ?? '')}</span>
       )}
-      {live && pick && onAnswer && (
+      {ask.state === 'withdrawn' && <span data-slot="ask-row-answer">{said.withdrawn}</span>}
+      {quick && (
         <OrielButton
           slot="ask-row-pick"
           look="primary"

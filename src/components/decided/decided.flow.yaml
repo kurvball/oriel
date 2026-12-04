@@ -1,0 +1,7 @@
+name: A person changes a decision
+piece: src/components/decided/Decided.stories.tsx#Approved
+steps:
+  - click: Change
+    role: button
+  - snapshot: Change
+    role: button

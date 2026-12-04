@@ -1,6 +1,6 @@
 import { Ask, AskList, Decided, PhaseTrack, RunRow, type AskAnswer } from '@kurvball/oriel';
-import { combine, reduce, replay, span, type Ask as AskData, type Recording } from '@kurvball/oriel/core';
-import { useState } from 'react';
+import { combine, reduce, replay, span, type Recording } from '@kurvball/oriel/core';
+import { useRef, useState } from 'react';
 import asks from '../../recordings/asks.json' with { type: 'json' };
 import trouble from '../../recordings/trouble.json' with { type: 'json' };
 import { HAND_WRITTEN } from './events.ts';
@@ -8,6 +8,7 @@ import { HAND_WRITTEN } from './events.ts';
 const ALL = combine(asks as Recording, trouble as Recording, HAND_WRITTEN);
 const NOW = span(ALL)!.to + 60_000;
 const START = replay(ALL);
+const AT = new Date(NOW).toISOString();
 
 const PHASES = [
   { id: 'p1', label: 'Index the orders', state: 'done' as const },
@@ -15,28 +16,32 @@ const PHASES = [
   { id: 'p3', label: 'Search as you type', state: 'next' as const },
 ];
 
+const focus = (element: HTMLElement | null) => element?.focus();
+
 export function InboxScreen() {
   const [model, setModel] = useState(START);
   const [open, setOpen] = useState<string | null>(null);
+  const waitingHeading = useRef<HTMLHeadingElement>(null);
   const answer = (id: string, given: AskAnswer) => {
     setModel((before) =>
       reduce(before, {
         type: 'ask.closed',
-        at: new Date(NOW).toISOString(),
+        at: AT,
         ask: id,
         state: 'answered',
         answer: { ...given, by: 'You' },
       }),
     );
+    if (open === id) waitingHeading.current?.focus();
     setOpen(null);
   };
   const reopen = (id: string) =>
-    setModel((before) => ({
-      ...before,
-      asks: before.asks.map((each) =>
-        each.id === id ? ({ ...each, state: 'open', answer: undefined } as AskData) : each,
-      ),
-    }));
+    setModel((before) => {
+      const known = before.asks.find((each) => each.id === id);
+      if (!known) return before;
+      const { state: _state, answer: _answer, asked: _asked, ...ask } = known;
+      return reduce(before, { type: 'ask.opened', at: AT, ask });
+    });
   const selected = model.asks.find((each) => each.id === open && each.state === 'open');
   const waitingOf = (run: string) =>
     model.asks.find((each) => each.run === run && each.state === 'open')?.waiting;
@@ -49,7 +54,8 @@ export function InboxScreen() {
         read it.
       </p>
       <div className="inbox-grid">
-        <nav aria-label="Runs" className="inbox-runs">
+        <section aria-labelledby="inbox-runs" className="inbox-runs">
+          <h2 id="inbox-runs">Runs</h2>
           <ul>
             {model.runs
               .filter((run) => !run.parent)
@@ -63,26 +69,38 @@ export function InboxScreen() {
                 </li>
               ))}
           </ul>
-        </nav>
+        </section>
         <section className="inbox-main" aria-labelledby="inbox-asks">
-          <h2 id="inbox-asks">Waiting on you</h2>
+          <h2 id="inbox-asks" ref={waitingHeading} tabIndex={-1}>
+            Waiting on you
+          </h2>
           <div className="inbox-track">
             <PhaseTrack phases={PHASES} />
           </div>
           <AskList asks={model.asks} runs={model.runs} now={NOW} onOpen={setOpen} onAnswer={answer} />
           {selected && (
             <div className="inbox-open">
-              <Ask ask={selected} now={NOW} onAnswer={(given) => answer(selected.id, given)} />
+              <Ask
+                key={selected.id}
+                ask={selected}
+                now={NOW}
+                ref={focus}
+                onAnswer={(given) => answer(selected.id, given)}
+              />
             </div>
           )}
-          <h2>Decided</h2>
-          <ul className="inbox-decided">
-            {decided.map((each) => (
-              <li key={each.id}>
-                <Decided ask={each} onChange={each.state === 'answered' ? reopen : undefined} />
-              </li>
-            ))}
-          </ul>
+          {decided.length > 0 && (
+            <>
+              <h2>Decided</h2>
+              <ul className="inbox-decided">
+                {decided.map((each) => (
+                  <li key={each.id}>
+                    <Decided ask={each} onChange={each.state === 'answered' ? reopen : undefined} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </section>
       </div>
     </article>

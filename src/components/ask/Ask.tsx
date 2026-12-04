@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type Ref } from 'react';
 import type { Ask as AskData } from '../../core/index.ts';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { CodeBlock } from '../code-block/index.ts';
@@ -14,7 +14,7 @@ export interface AskWords {
   send: string;
   empty: string;
   waited: (time: string) => string;
-  answered: (answer: string) => string;
+  answered: (answer: string, by: string) => string;
   withdrawn: string;
 }
 
@@ -26,7 +26,7 @@ export const ASK_WORDS: AskWords = {
   send: 'Send',
   empty: 'Write your answer first.',
   waited: (time) => `waiting ${time}`,
-  answered: (answer) => `You answered: ${answer}`,
+  answered: (answer, by) => `${by} answered: ${answer}`,
   withdrawn: 'This was withdrawn: nothing waits on it now.',
 };
 
@@ -39,7 +39,9 @@ export interface AskProps {
   ask: AskData;
   onAnswer?: (answer: AskAnswer) => void;
   otherOpen?: boolean;
+  onOtherOpenChange?: (open: boolean) => void;
   now?: number;
+  ref?: Ref<HTMLElement>;
   words?: Partial<AskWords>;
 }
 
@@ -49,16 +51,31 @@ export function answerOf(ask: AskData): string | undefined {
   return ask.choices.find((choice) => choice.id === ask.answer?.choice)?.label ?? ask.answer.choice;
 }
 
-export function Ask({ ask, onAnswer, otherOpen, now, words }: AskProps) {
+const focusField = (field: HTMLTextAreaElement | null) => field?.focus();
+
+export function Ask({ ask, onAnswer, otherOpen, onOtherOpenChange, now, ref, words }: AskProps) {
   const said = useWords('Ask', ASK_WORDS, words);
   const titleId = useId();
   const fieldId = useId();
   const [openHere, setOpen] = useState(false);
   const [text, setText] = useState('');
+  const [opened, setOpened] = useState(false);
   const open = otherOpen ?? openHere;
+  const toggle = () => {
+    setOpen(!open);
+    setOpened(!open);
+    onOtherOpenChange?.(!open);
+  };
   const live = ask.state === 'open';
   return (
-    <article data-slot="ask" data-state={ask.state} data-waiting={ask.waiting} aria-labelledby={titleId}>
+    <article
+      data-slot="ask"
+      data-state={ask.state}
+      data-waiting={ask.waiting}
+      aria-labelledby={titleId}
+      ref={ref}
+      tabIndex={-1}
+    >
       <header data-slot="ask-header">
         <span data-slot="ask-from" id={titleId}>
           {ask.from}
@@ -96,7 +113,7 @@ export function Ask({ ask, onAnswer, otherOpen, now, words }: AskProps) {
               look="quiet"
               aria-expanded={open}
               aria-controls={fieldId}
-              onClick={() => setOpen(!open)}
+              onClick={toggle}
             >
               {said.other}
             </OrielButton>
@@ -119,6 +136,7 @@ export function Ask({ ask, onAnswer, otherOpen, now, words }: AskProps) {
             data-slot="ask-field-input"
             id={`${fieldId}-text`}
             rows={2}
+            ref={opened ? focusField : undefined}
             value={text}
             onChange={(event) => setText(event.target.value)}
           />
@@ -132,7 +150,9 @@ export function Ask({ ask, onAnswer, otherOpen, now, words }: AskProps) {
           </OrielButton>
         </form>
       )}
-      {ask.state === 'answered' && <p data-slot="ask-outcome">{said.answered(answerOf(ask) ?? '')}</p>}
+      {ask.state === 'answered' && (
+        <p data-slot="ask-outcome">{said.answered(answerOf(ask) ?? '', ask.answer?.by ?? '')}</p>
+      )}
       {ask.state === 'withdrawn' && <p data-slot="ask-outcome">{said.withdrawn}</p>}
     </article>
   );

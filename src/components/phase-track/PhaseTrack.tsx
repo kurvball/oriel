@@ -12,13 +12,13 @@ export interface Phase {
 export interface PhaseTrackWords {
   label: string;
   states: Record<PhaseState, string>;
-  where: (at: number, count: number, label: string) => string;
+  where: (at: number, count: number, label: string, state: PhaseState) => string;
 }
 
 export const PHASE_TRACK_WORDS: PhaseTrackWords = {
   label: 'Phases',
   states: { done: 'Done', now: 'Now', next: 'Next', held: 'Held' },
-  where: (at, count, label) => `Phase ${at} of ${count}: ${label}`,
+  where: (at, count, label, state) => `Phase ${at} of ${count}: ${label}${state === 'held' ? ', held' : ''}`,
 };
 
 export interface PhaseTrackProps {
@@ -47,7 +47,9 @@ export function PhaseTrack({ phases, words }: PhaseTrackProps) {
         ))}
       </ol>
       {current !== -1 && (
-        <p data-slot="phase-track-where">{said.where(current + 1, phases.length, phases[current]!.label)}</p>
+        <p data-slot="phase-track-where">
+          {said.where(current + 1, phases.length, phases[current]!.label, phases[current]!.state)}
+        </p>
       )}
     </div>
   );

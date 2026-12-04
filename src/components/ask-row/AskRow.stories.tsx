@@ -33,3 +33,5 @@ export const Answered = {
     },
   },
 };
+
+export const Withdrawn = { args: { ask: { ...PERMISSION, state: 'withdrawn' } } };

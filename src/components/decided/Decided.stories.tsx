@@ -29,3 +29,5 @@ export const AnsweredInWords = {
 };
 
 export const Withdrawn = { args: { ask: { ...PERMISSION, state: 'withdrawn' } } };
+
+export const NotDecidedYet = { args: { ask: PERMISSION } };

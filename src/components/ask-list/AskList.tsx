@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef, type RefObject } from 'react';
 import { ASK_WAITING, type Ask as AskData, type AskWaiting, type Run } from '../../core/index.ts';
 import type { AskAnswer } from '../ask/index.ts';
 import { AskRow } from '../ask-row/index.ts';
@@ -37,6 +37,7 @@ export interface AskListProps {
   now?: number;
   onOpen?: (id: string) => void;
   onAnswer?: (id: string, answer: AskAnswer) => void;
+  level?: 2 | 3 | 4 | 5 | 6;
   words?: Partial<AskListWords>;
 }
 
@@ -45,19 +46,22 @@ function Group({
   asks,
   props,
   words,
+  list,
 }: {
   waiting: AskWaiting;
   asks: AskData[];
   props: AskListProps;
   words: AskListWords;
+  list: RefObject<HTMLDivElement | null>;
 }) {
   const headingId = useId();
+  const Heading = `h${props.level ?? 3}` as const;
   const title = (run: string) => props.runs?.find((each) => each.id === run)?.title;
   return (
     <section data-slot="ask-list-group" data-waiting={waiting} aria-labelledby={headingId}>
-      <h3 data-slot="ask-list-heading" id={headingId}>
+      <Heading data-slot="ask-list-heading" id={headingId}>
         {words.groups[waiting]} <span data-slot="ask-list-count">{asks.length}</span>
-      </h3>
+      </Heading>
       <p data-slot="ask-list-explains">{words.explains[waiting]}</p>
       <ul data-slot="ask-list-items">
         {asks.map((ask) => (
@@ -67,7 +71,14 @@ function Group({
               run={title(ask.run)}
               now={props.now}
               onOpen={props.onOpen}
-              onAnswer={props.onAnswer ? (answer) => props.onAnswer?.(ask.id, answer) : undefined}
+              onAnswer={
+                props.onAnswer
+                  ? (answer) => {
+                      list.current?.focus();
+                      props.onAnswer?.(ask.id, answer);
+                    }
+                  : undefined
+              }
             />
           </li>
         ))}
@@ -78,6 +89,7 @@ function Group({
 
 export function AskList(props: AskListProps) {
   const said = useWords('AskList', ASK_LIST_WORDS, props.words);
+  const list = useRef<HTMLDivElement>(null);
   const open = props.asks
     .filter((ask) => ask.state === 'open')
     .sort((a, b) => Date.parse(a.asked) - Date.parse(b.asked));
@@ -85,23 +97,20 @@ export function AskList(props: AskListProps) {
     ASK_WAITING.map((waiting) => [waiting, open.filter((ask) => ask.waiting === waiting).length]),
   ) as Record<AskWaiting, number>;
   return (
-    <div data-slot="ask-list" role="region" aria-label={said.label}>
-      {open.length === 0 ? (
-        <p data-slot="ask-list-empty">{said.empty}</p>
-      ) : (
-        <>
-          <p data-slot="ask-list-summary">{said.count(counts)}</p>
-          {ASK_WAITING.filter((waiting) => counts[waiting] > 0).map((waiting) => (
-            <Group
-              key={waiting}
-              waiting={waiting}
-              asks={open.filter((ask) => ask.waiting === waiting)}
-              props={props}
-              words={said}
-            />
-          ))}
-        </>
-      )}
+    <div data-slot="ask-list" role="region" aria-label={said.label} ref={list} tabIndex={-1}>
+      <p data-slot="ask-list-summary" role="status" data-empty={open.length === 0 || undefined}>
+        {open.length === 0 ? said.empty : said.count(counts)}
+      </p>
+      {ASK_WAITING.filter((waiting) => counts[waiting] > 0).map((waiting) => (
+        <Group
+          key={waiting}
+          waiting={waiting}
+          asks={open.filter((ask) => ask.waiting === waiting)}
+          props={props}
+          words={said}
+          list={list}
+        />
+      ))}
     </div>
   );
 }

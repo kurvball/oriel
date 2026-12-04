@@ -166,6 +166,42 @@ describe('diffWords and diffParagraphs', () => {
     ]);
   });
 
+  it('joins a rewritten run of words into one removal and one addition', () => {
+    expect(diffWords('Ship it on Monday.', 'Ship it after the review.')).toEqual([
+      { kind: 'same', text: 'Ship it ' },
+      { kind: 'deleted', text: 'on Monday.' },
+      { kind: 'inserted', text: 'after the review.' },
+    ]);
+    expect(diffWords('one two', 'one three two')).toEqual([
+      { kind: 'same', text: 'one ' },
+      { kind: 'inserted', text: 'three ' },
+      { kind: 'same', text: 'two' },
+    ]);
+  });
+
+  it('pairs a changed paragraph with the one like it, not the first one free', () => {
+    const parts = diffParagraphs(
+      'The invoice flow never retries a payment.',
+      'A new opening paragraph.\n\nThe invoice flow never retries a failed payment.',
+    );
+    expect(parts.map((paragraph) => paragraph.map((part) => part.kind).join(','))).toEqual([
+      'inserted',
+      'same,inserted,same',
+    ]);
+  });
+
+  it('ignores line endings and blank edges, and caps the paragraph table', () => {
+    expect(diffParagraphs('One.\r\n\r\nTwo.\n', 'One.\n\nTwo.')).toEqual([
+      [{ kind: 'same', text: 'One.' }],
+      [{ kind: 'same', text: 'Two.' }],
+    ]);
+    const start = performance.now();
+    const many = (word: string) => Array.from({ length: 600 }, (_, at) => `${word} ${at}`).join('\n\n');
+    const parts = diffParagraphs(many('before'), many('after'));
+    expect(parts).toHaveLength(1200);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it('gives up word by word on very long changes, rather than take long', () => {
     const start = performance.now();
     const parts = diffWords('a '.repeat(3000), 'b '.repeat(3000));

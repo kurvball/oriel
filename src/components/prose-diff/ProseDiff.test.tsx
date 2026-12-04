@@ -22,4 +22,11 @@ describe('ProseDiff', () => {
       'Removed: checkout.',
     ]);
   });
+
+  it('says a rewritten run once, and never says a lone space', () => {
+    const { container } = render(<ProseDiff before="Ship it on Monday." after="Ship it after the review." />);
+    expect(container.textContent).toBe('Ship it Removed: on Monday.Added: after the review.');
+    const spaced = render(<ProseDiff before="one two" after="one  two" />);
+    expect(spaced.container.querySelectorAll('ins, del')).toHaveLength(0);
+  });
 });

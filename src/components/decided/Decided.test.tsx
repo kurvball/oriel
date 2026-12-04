@@ -27,4 +27,21 @@ describe('Decided', () => {
     expect(screen.getByText('Withdrawn')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it('describes Change by the ask it changes, and never calls an open ask answered', () => {
+    const at = '2026-01-15T11:59:00Z';
+    const { rerender } = render(
+      <Decided
+        ask={{ ...PERMISSION, state: 'answered', answer: { choice: 'allow', by: 'Robin', at } }}
+        onChange={vi.fn()}
+      />,
+    );
+    const change = screen.getByRole('button', { name: 'Change' });
+    expect(document.getElementById(change.getAttribute('aria-describedby')!)?.textContent).toBe(
+      PERMISSION.says,
+    );
+    rerender(<Decided ask={PERMISSION} />);
+    expect(screen.getByText('Not decided yet')).toBeTruthy();
+    expect(screen.queryByText('Answered')).toBeNull();
+  });
 });

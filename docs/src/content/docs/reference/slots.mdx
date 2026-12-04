@@ -17,9 +17,20 @@ own CSS to style Oriel without its stylesheet, or on top of it:
 
 Slots and attributes are public API. Renaming or removing one is a major release.
 
-Oriel sets one style inline, without its stylesheet: the regions that only speak to screen readers
-(`thread-announce`, `code-block-status`, `state-view-status`, `failure-status`) are visually hidden by a `style`
-attribute set through the DOM, which a `style-src 'self'` policy allows.
+Oriel sets no style inline. Text that speaks only to screen readers (`thread-announce`, `code-block-status`,
+`state-view-status`, `failure-status`, `selection-ask-status`) carries `data-oriel-hidden`, and Oriel's stylesheet hides
+it visually. An app that leaves the stylesheet out hides it with its own rule:
+
+```css title="app.css"
+[data-oriel-hidden] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+```
 
 ## Buttons
 
@@ -228,13 +239,13 @@ button that can't be used yet has `aria-disabled="true"`, stays focusable, and i
 
 <Since v="unreleased" />
 
-| Slot                 | Element  | What it holds                                                               |
-| -------------------- | -------- | --------------------------------------------------------------------------- |
-| `run-row`            | `div`    | The row. `data-state`, `data-selected`, and `--oriel-depth` for its indent. |
-| `run-row-button`     | `button` | The row as a button, with `onSelect`                                        |
-| `run-row-body`       | `div`    | The row without `onSelect`                                                  |
-| `run-row-title`      | `span`   | The run's title                                                             |
-| `run-row-sub-agents` | `span`   | How many sub-agents                                                         |
+| Slot                 | Element  | What it holds                                                            |
+| -------------------- | -------- | ------------------------------------------------------------------------ |
+| `run-row`            | `div`    | The row. `data-state`, `data-selected`, and `data-depth` for its indent. |
+| `run-row-button`     | `button` | The row as a button, with `onSelect`                                     |
+| `run-row-body`       | `div`    | The row without `onSelect`                                               |
+| `run-row-title`      | `span`   | The run's title                                                          |
+| `run-row-sub-agents` | `span`   | How many sub-agents                                                      |
 
 ## `Ask`
 
@@ -275,30 +286,29 @@ button that can't be used yet has `aria-disabled="true"`, stays focusable, and i
 
 <Since v="unreleased" />
 
-| Slot                | Element   | What it holds                |
-| ------------------- | --------- | ---------------------------- |
-| `ask-list`          | `div`     | The list, a region           |
-| `ask-list-summary`  | `p`       | The count of each group      |
-| `ask-list-empty`    | `p`       | The words when nothing waits |
-| `ask-list-group`    | `section` | One group. `data-waiting`.   |
-| `ask-list-heading`  | `h3`      | Its name and count           |
-| `ask-list-count`    | `span`    | Its count                    |
-| `ask-list-explains` | `p`       | What its waiting costs       |
-| `ask-list-items`    | `ul`      | Its rows                     |
+| Slot                | Element   | What it holds                                                                                                  |
+| ------------------- | --------- | -------------------------------------------------------------------------------------------------------------- |
+| `ask-list`          | `div`     | The list, a region                                                                                             |
+| `ask-list-summary`  | `p`       | The count of each group, or the words when nothing waits, as a polite status. `data-empty` when nothing waits. |
+| `ask-list-group`    | `section` | One group. `data-waiting`.                                                                                     |
+| `ask-list-heading`  | `h3`      | Its name and count                                                                                             |
+| `ask-list-count`    | `span`    | Its count                                                                                                      |
+| `ask-list-explains` | `p`       | What its waiting costs                                                                                         |
+| `ask-list-items`    | `ul`      | Its rows                                                                                                       |
 
 ## `Decided`
 
 <Since v="unreleased" />
 
-| Slot              | Element  | What it holds                                                                |
-| ----------------- | -------- | ---------------------------------------------------------------------------- |
-| `decided`         | `div`    | The line. `data-outcome`: `approved`, `declined`, `answered` or `withdrawn`. |
-| `decided-mark`    | `span`   | Its mark, hidden from screen readers                                         |
-| `decided-outcome` | `span`   | The outcome, in a word                                                       |
-| `decided-says`    | `span`   | What was asked                                                               |
-| `decided-answer`  | `span`   | The answer                                                                   |
-| `decided-by`      | `span`   | Who answered                                                                 |
-| `decided-change`  | `button` | Change                                                                       |
+| Slot              | Element  | What it holds                                                                        |
+| ----------------- | -------- | ------------------------------------------------------------------------------------ |
+| `decided`         | `div`    | The line. `data-outcome`: `approved`, `declined`, `answered`, `withdrawn` or `open`. |
+| `decided-mark`    | `span`   | Its mark, hidden from screen readers                                                 |
+| `decided-outcome` | `span`   | The outcome, in a word                                                               |
+| `decided-says`    | `span`   | What was asked                                                                       |
+| `decided-answer`  | `span`   | The answer                                                                           |
+| `decided-by`      | `span`   | Who answered                                                                         |
+| `decided-change`  | `button` | Change                                                                               |
 
 ## `ProseDiff`
 
@@ -317,13 +327,14 @@ button that can't be used yet has `aria-disabled="true"`, stays focusable, and i
 
 <Since v="unreleased" />
 
-| Slot                  | Element  | What it holds                              |
-| --------------------- | -------- | ------------------------------------------ |
-| `selection-ask`       | `div`    | The text it wraps                          |
-| `selection-ask-popup` | `div`    | The popover, rendered in the host's portal |
-| `selection-ask-title` | `h2`     | Ask about this                             |
-| `selection-ask-quote` | `p`      | The selected words                         |
-| `selection-ask-form`  | `form`   | The question                               |
-| `selection-ask-label` | `label`  | Its label                                  |
-| `selection-ask-input` | `input`  | Its text                                   |
-| `selection-ask-send`  | `button` | Ask                                        |
+| Slot                   | Element  | What it holds                                          |
+| ---------------------- | -------- | ------------------------------------------------------ |
+| `selection-ask`        | `div`    | The text it wraps                                      |
+| `selection-ask-popup`  | `div`    | The popover, rendered in the host's portal             |
+| `selection-ask-title`  | `h2`     | Ask about this                                         |
+| `selection-ask-quote`  | `p`      | The selected words                                     |
+| `selection-ask-form`   | `form`   | The question                                           |
+| `selection-ask-label`  | `label`  | Its label                                              |
+| `selection-ask-input`  | `input`  | Its text                                               |
+| `selection-ask-send`   | `button` | Ask                                                    |
+| `selection-ask-status` | `span`   | The polite status that says it opened, visually hidden |

@@ -21,7 +21,7 @@ describe('PhaseTrack', () => {
     );
     const items = screen.getAllByRole('listitem');
     expect(items.map((item) => item.getAttribute('aria-current'))).toEqual([null, 'step', null]);
-    expect(screen.getByText('Phase 2 of 3: Build')).toBeTruthy();
+    expect(screen.getByText('Phase 2 of 3: Build, held')).toBeTruthy();
     expect(screen.getByRole('list', { name: 'Phases' })).toBeTruthy();
   });
 });

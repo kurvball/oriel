@@ -72,4 +72,14 @@
     color: var(--muted-foreground);
     font-size: var(--oriel-text-sm);
   }
+
+  @media (forced-colors: active) {
+    [data-slot='ask'] {
+      border-color: CanvasText;
+    }
+
+    [data-slot='ask'][data-waiting='blocked'][data-state='open'] {
+      border-width: 2px;
+    }
+  }
 }

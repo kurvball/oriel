@@ -66,17 +66,17 @@ The phases of a piece of work as a track: done, now, next, or held at a gate (da
 | `phases` | `{ id, label, state }[]`   | none: required      | <Since v="unreleased" /> | The phases, in order; `state` is `done`, `now`, `next` or `held` |
 | `words`  | `Partial<PhaseTrackWords>` | `PHASE_TRACK_WORDS` | <Since v="unreleased" /> | The words it shows                                               |
 
-| Word     | Default                                                         |
-| -------- | --------------------------------------------------------------- |
-| `label`  | `Phases`                                                        |
-| `states` | `Done`, `Now`, `Next`, `Held`                                   |
-| `where`  | `` (at, count, label) => `Phase ${at} of ${count}: ${label}` `` |
+| Word     | Default                                                                                                     |
+| -------- | ----------------------------------------------------------------------------------------------------------- |
+| `label`  | `Phases`                                                                                                    |
+| `states` | `Done`, `Now`, `Next`, `Held`                                                                               |
+| `where`  | `` (at, count, label, state) => `Phase ${at} of ${count}: ${label}, held` ``, without `, held` unless it is |
 
 ## `RunRow`
 
 <Since v="unreleased" />
 
-A run in one line: its title, its status word (what waiting costs, when it waits on a person), how long it has run, and how many sub-agents it has. Indented by its depth, and a button when you give it `onSelect`.
+A run in one line: its title, its status word (what waiting costs, when it waits on a person), how long it has run, and how many sub-agents it has. Indented by its depth, and a button when you give it `onSelect`: a native button, never the host's `Button`, since it holds a whole row.
 
 ```tsx title="RunRow.tsx"
 <RunRow run={run} waiting="blocked" selected={run.id === open} onSelect={setOpen} />

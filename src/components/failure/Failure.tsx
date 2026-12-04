@@ -2,7 +2,6 @@ import { useId, type ReactNode } from 'react';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { useWords } from '../../primitives/words.tsx';
 import { useMountedText } from '../../primitives/useMountedText.ts';
-import { HIDDEN } from '../../primitives/hidden.ts';
 
 export const FAILURE_KINDS = ['transient', 'deterministic', 'stopped', 'limit'] as const;
 export type FailureKind = (typeof FAILURE_KINDS)[number];
@@ -57,7 +56,7 @@ export function Failure({ kind, reason, title, onRetry, actions, words }: Failur
       <p data-slot="failure-retry-note" data-helps={helps}>
         {helps ? said.retryHelps : said.retryWontHelp}
       </p>
-      <p data-slot="failure-status" style={HIDDEN} role="status">
+      <p data-slot="failure-status" data-oriel-hidden="" role="status">
         {announced}
       </p>
       {((onRetry && helps) || actions) && (

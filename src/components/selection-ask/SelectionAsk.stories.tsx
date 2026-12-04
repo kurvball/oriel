@@ -16,6 +16,8 @@ export default {
 
 export const Closed = {};
 
+export const Selecting = { args: { selection: undefined } };
+
 export const Open = {
   args: {
     selection: {

@@ -1,0 +1,7 @@
+name: A person answers an ask from its row with the agent's pick
+piece: src/components/ask-row/AskRow.stories.tsx#GoingAhead
+steps:
+  - click: On the basket page
+    role: button
+  - snapshot: On the basket page
+    role: button

@@ -36,19 +36,18 @@ export function RunRow({
   const status = run.state === 'waiting' && waiting ? waiting : run.state;
   const parts = (
     <>
-      <span data-slot="run-row-title">{run.title}</span>
-      <StatusWord status={status} />
+      <span data-slot="run-row-title">{run.title}</span> <StatusWord status={status} />{' '}
       <Elapsed from={run.started} to={run.ended} now={now} />
-      {subAgents > 0 && <span data-slot="run-row-sub-agents">{said.subAgents(subAgents)}</span>}
+      {subAgents > 0 && (
+        <>
+          {' '}
+          <span data-slot="run-row-sub-agents">{said.subAgents(subAgents)}</span>
+        </>
+      )}
     </>
   );
   return (
-    <div
-      data-slot="run-row"
-      data-state={run.state}
-      data-selected={selected || undefined}
-      style={{ '--oriel-depth': depth } as Record<string, number>}
-    >
+    <div data-slot="run-row" data-state={run.state} data-selected={selected || undefined} data-depth={depth}>
       {onSelect ? (
         <button
           type="button"

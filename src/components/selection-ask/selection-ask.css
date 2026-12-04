@@ -46,4 +46,14 @@
     color: var(--foreground);
     font: inherit;
   }
+
+  @media (forced-colors: active) {
+    [data-slot='selection-ask-popup'] {
+      border-color: CanvasText;
+    }
+
+    [data-slot='selection-ask-input'] {
+      border-color: FieldText;
+    }
+  }
 }

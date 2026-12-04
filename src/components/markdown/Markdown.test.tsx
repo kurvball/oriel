@@ -141,6 +141,14 @@ describe('blocks that keep their meaning', () => {
     expect(safe.textContent?.match(/remember this thing/g)).toHaveLength(1);
   });
 
+  it('aligns table cells with an attribute, never an inline style', () => {
+    const { container } = render(
+      <Markdown profile="full" text={'| Item | Price |\n| :-- | --: |\n| Tea | 4 |'} />,
+    );
+    expect(container.querySelector('td:last-child')?.getAttribute('align')).toBe('right');
+    expect(container.querySelector('[style]')).toBeNull();
+  });
+
   it('keeps a loose list whole after a lead-in line', () => {
     expect(splitBlocks('Intro:\n- a\n\n- b\n\nAfter.')).toEqual(['Intro:\n- a\n\n- b', 'After.']);
   });
