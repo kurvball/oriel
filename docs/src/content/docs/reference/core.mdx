@@ -12,7 +12,7 @@ come from here too.
 
 ## Where the core comes from
 
-<Since v="unreleased" />
+<Since v="1.1.0" />
 
 The run model, its reducer, the readers and scrubbing are Acta's: the family's one record of an agent's run, private
 for now like Oriel, which Oriel carries inside its own package. `@kurvball/oriel/core` re-exports them under the names
@@ -238,7 +238,7 @@ const over = isSettled(run.state);
 
 ## `canonical`
 
-<Since v="unreleased" />
+<Since v="1.1.0" />
 
 `canonical(recording)` returns the form two runs of the same work share: structural ids, and no times, usage or source
 ids. `canonicalText(form)` writes it as one line of JSON with sorted keys, ready to compare, and `CANONICAL_VERSION`
