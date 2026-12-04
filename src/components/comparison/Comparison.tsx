@@ -34,7 +34,7 @@ export interface ComparisonWords {
 
 export const COMPARISON_WORDS: ComparisonWords = {
   mode: 'Compare as',
-  modes: { 'side-by-side': 'ComparisonSide by side', slider: 'Slider', overlay: 'Overlay' },
+  modes: { 'side-by-side': 'Side by side', slider: 'Slider', overlay: 'Overlay' },
   base: 'Base',
   head: 'Head',
   noBase: 'Not on the base',

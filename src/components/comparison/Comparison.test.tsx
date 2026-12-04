@@ -16,6 +16,11 @@ describe('Comparison', () => {
     const { container } = render(
       <Comparison base={shot('/base.png')} head={shot('/head.png')} onModeChange={onModeChange} />,
     );
+    expect(screen.getAllByRole('radio').map((each) => each.parentElement?.textContent)).toEqual([
+      'Side by side',
+      'Slider',
+      'Overlay',
+    ]);
     expect(screen.getAllByRole('img').map((each) => each.getAttribute('alt'))).toEqual([
       'The page at /base.png',
       'The page at /head.png',

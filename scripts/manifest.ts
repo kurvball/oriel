@@ -19,8 +19,9 @@ export const SLOT = /(?:data-slot="|\bslot="|'data-slot': ')([a-z][a-z-]*)["']/g
 const ATTRIBUTE = /\b(data-(?!slot\b|oriel-)[a-z][a-z-]*)=[{"]|'(data-(?!slot'|oriel-)[a-z][a-z-]*)':/g;
 
 const plain = (cell: string): string => {
-  const code = /^`+ ?([\s\S]*?) ?`+$/.exec(cell);
-  return code ? code[1]! : cell;
+  const code = /^(`+) ?([\s\S]*?) ?\1$/.exec(cell);
+  if (code && !code[2]!.includes(code[1]!)) return code[2]!;
+  return cell.replaceAll(/`([^`]+)`/g, '$1');
 };
 
 const sinceIn = (text: string): string => /<Since v="([^"]+)"/.exec(text)?.[1] ?? '';

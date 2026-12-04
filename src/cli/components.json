@@ -10,7 +10,7 @@
     "props": [
       {
         "name": "base",
-        "type": "ComparisonSide` or `null",
+        "type": "ComparisonSide or null",
         "default": null,
         "required": true,
         "since": "unreleased",
@@ -18,7 +18,7 @@
       },
       {
         "name": "head",
-        "type": "ComparisonSide` or `null",
+        "type": "ComparisonSide or null",
         "default": null,
         "required": true,
         "since": "unreleased",
@@ -34,7 +34,7 @@
       },
       {
         "name": "mode",
-        "type": "'side-by-side'`, `'slider'` or `'overlay'",
+        "type": "'side-by-side', 'slider' or 'overlay'",
         "default": "the mode chosen",
         "required": false,
         "since": "unreleased",
@@ -42,7 +42,7 @@
       },
       {
         "name": "defaultMode",
-        "type": "'side-by-side'`, `'slider'` or `'overlay'",
+        "type": "'side-by-side', 'slider' or 'overlay'",
         "default": "'side-by-side'",
         "required": false,
         "since": "unreleased",
@@ -120,7 +120,7 @@
       },
       {
         "name": "modes",
-        "default": "Side by side`, `Slider`, `Overlay"
+        "default": "Side by side, Slider, Overlay"
       },
       {
         "name": "base",
@@ -432,7 +432,7 @@
     "props": [
       {
         "name": "base",
-        "type": "string or `null`",
+        "type": "string or null",
         "default": null,
         "required": true,
         "since": "unreleased",
@@ -440,7 +440,7 @@
       },
       {
         "name": "head",
-        "type": "string or `null`",
+        "type": "string or null",
         "default": null,
         "required": true,
         "since": "unreleased",
@@ -556,7 +556,7 @@
       },
       {
         "name": "state",
-        "type": "'working'` or `'waiting'",
+        "type": "'working' or 'waiting'",
         "default": "'working'",
         "required": false,
         "since": "0.1.0",
@@ -667,7 +667,7 @@
       },
       {
         "name": "depth",
-        "type": "'full'` or `'quiet'",
+        "type": "'full' or 'quiet'",
         "default": "'full'",
         "required": false,
         "since": "0.2.0",
@@ -675,7 +675,7 @@
       },
       {
         "name": "markdown",
-        "type": "'safe'`, `'full'` or `false",
+        "type": "'safe', 'full' or false",
         "default": "'safe'",
         "required": false,
         "since": "0.2.0",
@@ -745,7 +745,7 @@
       },
       {
         "name": "said",
-        "default": "`` (speaker, text) => `${speaker}: ${text}` ``, cut at 600 characters"
+        "default": "` (speaker, text) => ${speaker}: ${text} `, cut at 600 characters"
       }
     ],
     "slots": [
@@ -799,7 +799,7 @@
       },
       {
         "name": "depth",
-        "type": "'full'` or `'quiet'",
+        "type": "'full' or 'quiet'",
         "default": "'full'",
         "required": false,
         "since": "0.2.0",
@@ -807,7 +807,7 @@
       },
       {
         "name": "markdown",
-        "type": "'safe'`, `'full'` or `false",
+        "type": "'safe', 'full' or false",
         "default": "'safe'",
         "required": false,
         "since": "0.2.0",
@@ -948,7 +948,7 @@
       },
       {
         "name": "markdown",
-        "type": "'safe'`, `'full'` or `false",
+        "type": "'safe', 'full' or false",
         "default": "'safe'",
         "required": false,
         "since": "0.2.0",
@@ -1014,7 +1014,7 @@
       },
       {
         "name": "profile",
-        "type": "'safe'` or `'full'",
+        "type": "'safe' or 'full'",
         "default": "'safe'",
         "required": false,
         "since": "0.2.0",
@@ -1044,7 +1044,7 @@
       },
       {
         "name": "alerts",
-        "default": "Note`, `Tip`, `Important`, `Warning`, `Caution"
+        "default": "Note, Tip, Important, Warning, Caution"
       },
       {
         "name": "taskDone",
@@ -1181,7 +1181,7 @@
       },
       {
         "name": "label",
-        "default": "(language) => `${language} code` ``, or `Code"
+        "default": "` (language) => ${language} code , or Code`"
       }
     ],
     "slots": [
@@ -1238,7 +1238,7 @@
       },
       {
         "name": "depth",
-        "type": "'full'` or `'quiet'",
+        "type": "'full' or 'quiet'",
         "default": "'full'",
         "required": false,
         "since": "0.2.0",
@@ -1348,7 +1348,7 @@
       },
       {
         "name": "states",
-        "default": "Running`, `Done`, `Failed`, `Refused"
+        "default": "Running, Done, Failed, Refused"
       },
       {
         "name": "output",
@@ -1633,7 +1633,7 @@
       },
       {
         "name": "kind",
-        "type": "'file'`, `'image'` or `'text'",
+        "type": "'file', 'image' or 'text'",
         "default": "'file'",
         "required": false,
         "since": "0.2.0",
@@ -1649,7 +1649,7 @@
       },
       {
         "name": "state",
-        "type": "'ready'`, `'uploading'` or `'failed'",
+        "type": "'ready', 'uploading' or 'failed'",
         "default": "'ready'",
         "required": false,
         "since": "0.2.0",
@@ -1699,7 +1699,7 @@
     "words": [
       {
         "name": "kinds",
-        "default": "File`, `Image`, `Text"
+        "default": "File, Image, Text"
       },
       {
         "name": "uploading",
@@ -1766,7 +1766,7 @@
     "props": [
       {
         "name": "kind",
-        "type": "one of `STATE_KINDS`",
+        "type": "one of STATE_KINDS",
         "default": null,
         "required": true,
         "since": "0.2.0",
@@ -1808,7 +1808,7 @@
     "words": [
       {
         "name": "titles",
-        "default": "one title for each kind, such as `You're offline`"
+        "default": "one title for each kind, such as You're offline"
       },
       {
         "name": "says",
@@ -1874,7 +1874,7 @@
     "props": [
       {
         "name": "kind",
-        "type": "'transient'`, `'deterministic'`, `'stopped'` or `'limit'",
+        "type": "'transient', 'deterministic', 'stopped' or 'limit'",
         "default": null,
         "required": true,
         "since": "0.2.0",
@@ -2298,7 +2298,7 @@
       },
       {
         "name": "level",
-        "type": "2` to `6",
+        "type": "2 to 6",
         "default": "3",
         "required": false,
         "since": "0.3.0",
@@ -2320,11 +2320,11 @@
       },
       {
         "name": "groups",
-        "default": "Blocked on you`, `Going ahead`, `Your call"
+        "default": "Blocked on you, Going ahead, Your call"
       },
       {
         "name": "explains",
-        "default": "one sentence per group, such as `Work stops until you answer.`"
+        "default": "one sentence per group, such as Work stops until you answer."
       },
       {
         "name": "count",
@@ -2485,7 +2485,7 @@
       },
       {
         "name": "selection",
-        "type": "{ text, rect }` or `null",
+        "type": "{ text, rect } or null",
         "default": "the person's selection",
         "required": false,
         "since": "0.3.0",
@@ -2543,7 +2543,7 @@
       },
       {
         "name": "quote",
-        "default": "`` (text) => `“${text}”` ``, cut at 120 characters"
+        "default": "` (text) => “${text}” `, cut at 120 characters"
       }
     ],
     "slots": [
@@ -2682,7 +2682,7 @@
       },
       {
         "name": "level",
-        "type": "1` or `2",
+        "type": "1 or 2",
         "default": "2",
         "required": false,
         "since": "1.0.0",
@@ -2690,7 +2690,7 @@
       },
       {
         "name": "markdown",
-        "type": "'safe'` or `'full'",
+        "type": "'safe' or 'full'",
         "default": "'full'",
         "required": false,
         "since": "1.0.0",
@@ -2724,7 +2724,7 @@
     "words": [
       {
         "name": "states",
-        "default": "Draft`, `Writing`, `Ready"
+        "default": "Draft, Writing, Ready"
       },
       {
         "name": "empty",
@@ -2794,7 +2794,7 @@
       },
       {
         "name": "level",
-        "type": "2`, `3` or `4",
+        "type": "2, 3 or 4",
         "default": "3",
         "required": false,
         "since": "1.0.0",
@@ -2802,7 +2802,7 @@
       },
       {
         "name": "markdown",
-        "type": "'safe'` or `'full'",
+        "type": "'safe' or 'full'",
         "default": "'full'",
         "required": false,
         "since": "1.0.0",
@@ -2897,7 +2897,7 @@
     "props": [
       {
         "name": "tone",
-        "type": "'note'`, `'tip'`, `'important'`, `'warning'` or `'caution'",
+        "type": "'note', 'tip', 'important', 'warning' or 'caution'",
         "default": "'note'",
         "required": false,
         "since": "1.0.0",
@@ -2931,7 +2931,7 @@
     "words": [
       {
         "name": "tones",
-        "default": "Note`, `Tip`, `Important`, `Warning`, `Caution"
+        "default": "Note, Tip, Important, Warning, Caution"
       }
     ],
     "slots": [
@@ -3162,7 +3162,7 @@
       },
       {
         "name": "changes",
-        "default": "Added`, `Changed`, `Removed`, `Read"
+        "default": "Added, Changed, Removed, Read"
       },
       {
         "name": "empty",
@@ -3170,7 +3170,7 @@
       },
       {
         "name": "open",
-        "default": "`` (path, change) => `Open ${path}, ${change}` ``, the change in lowercase"
+        "default": "` (path, change) => Open ${path}, ${change} `, the change in lowercase"
       }
     ],
     "slots": [
@@ -3328,7 +3328,7 @@
       },
       {
         "name": "layout",
-        "type": "'tree'` or `'list'",
+        "type": "'tree' or 'list'",
         "default": "by width",
         "required": false,
         "since": "1.0.0",
@@ -3366,7 +3366,7 @@
       },
       {
         "name": "joins",
-        "default": "one line per quorum, such as `joins when every run beside it is done`"
+        "default": "one line per quorum, such as joins when every run beside it is done"
       }
     ],
     "slots": [
@@ -3436,7 +3436,7 @@
     "props": [
       {
         "name": "status",
-        "type": "a run state, or `blocked`, `going-ahead`, `your-call`",
+        "type": "a run state, or blocked, going-ahead, your-call",
         "default": null,
         "required": true,
         "since": "0.3.0",
@@ -3462,7 +3462,7 @@
     "words": [
       {
         "name": "statuses",
-        "default": "Working`, `Waiting on you`, `Done`, `Failed`, `Stopped`, `Blocked`, `Going ahead`, `Your call"
+        "default": "Working, Waiting on you, Done, Failed, Stopped, Blocked, Going ahead, Your call"
       }
     ],
     "slots": [
@@ -3610,11 +3610,11 @@
       },
       {
         "name": "states",
-        "default": "Done`, `Now`, `Next`, `Held"
+        "default": "Done, Now, Next, Held"
       },
       {
         "name": "where",
-        "default": "`` (at, count, label, state) => `Phase ${at} of ${count}: ${label}, held` ``, without `, held` unless it is"
+        "default": "` (at, count, label, state) => Phase ${at} of ${count}: ${label}, held , without , held` unless it is"
       }
     ],
     "slots": [
@@ -3670,7 +3670,7 @@
       },
       {
         "name": "waiting",
-        "type": "blocked`, `going-ahead` or `your-call",
+        "type": "blocked, going-ahead or your-call",
         "default": null,
         "required": false,
         "since": "0.3.0",
