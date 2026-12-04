@@ -6,19 +6,19 @@
     "record --compact": "0.1.0",
     "help": "0.1.0",
     "--version": "0.1.0",
-    "list": "unreleased",
-    "list --group": "unreleased",
-    "list --json": "unreleased",
-    "show": "unreleased",
-    "show --json": "unreleased",
-    "mcp": "unreleased"
+    "list": "1.3.0",
+    "list --group": "1.3.0",
+    "list --json": "1.3.0",
+    "show": "1.3.0",
+    "show --json": "1.3.0",
+    "mcp": "1.3.0"
   },
   "json": {
     "recording": "0.1.0",
     "view-model": "0.1.0",
     "field told": "1.0.0",
-    "list": "unreleased",
-    "show": "unreleased"
+    "list": "1.3.0",
+    "show": "1.3.0"
   },
   "tokens": {
     "*": "0.1.0",
