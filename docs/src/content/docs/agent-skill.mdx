@@ -1,0 +1,33 @@
+---
+title: Agent skill
+description: The skill Oriel ships for coding agents, which teaches an agent to build screens from the run model, and the llms.txt that holds the whole site as text.
+type: guides
+---
+
+import { Code } from '@astrojs/starlight/components';
+import skill from '../../../../skill/oriel/SKILL.md?raw';
+
+Oriel ships a skill for coding agents in its package, at `skill/oriel/SKILL.md`. Give it to an agent working in a
+project that uses Oriel, and the agent builds screens the way Oriel expects: from the run model, with words as props,
+through the host, styled by slot.
+
+The whole site is also text for an agent at [`llms.txt`](/llms.txt), with the complete text in
+[`llms-full.txt`](/llms-full.txt) and a shorter one in [`llms-small.txt`](/llms-small.txt).
+
+## Give the skill to Claude Code
+
+Copy it where Claude Code finds a project's skills:
+
+```bash title="Terminal"
+mkdir -p .claude/skills/oriel
+cp node_modules/@kurvball/oriel/skill/oriel/SKILL.md .claude/skills/oriel/
+```
+
+Copy it again after an upgrade, so it names what that version has.
+
+## What it says
+
+The skill opens with its name and the description an agent matches a task against, then says which component fits
+which moment, and the rules a screen keeps:
+
+<Code code={skill} lang="markdown" title="skill/oriel/SKILL.md" />

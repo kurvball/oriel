@@ -1,0 +1,51 @@
+---
+title: Put Oriel in your app's language
+description: Give every component its words in another language, or in your product's own voice, once for the whole app.
+type: recipes
+---
+
+Give Oriel its words once, at the root, with `WordsProvider`. Each key is a component's name, and each value holds the
+words to change. Words you leave out keep their English default.
+
+Write the words in a file of their own, typed by each component's words:
+
+```tsx title="src/words.ts"
+import type { ComposerWords, StepsWords, ThreadWords } from '@kurvball/oriel';
+
+export const FRENCH = {
+  Thread: { empty: 'Rien pour l’instant.', jump: 'Aller au plus récent' } satisfies Partial<ThreadWords>,
+  Composer: {
+    placeholder: 'Écrivez à Claude',
+    send: 'Envoyer',
+    stop: 'Arrêter',
+  } satisfies Partial<ComposerWords>,
+  Steps: {
+    stop: 'Arrêter',
+    count: (count) => `${count} ${count === 1 ? 'étape' : 'étapes'}`,
+  } satisfies Partial<StepsWords>,
+};
+```
+
+Then wrap the app in the provider:
+
+```tsx title="src/main.tsx"
+import { WordsProvider } from '@kurvball/oriel';
+import { FRENCH } from './words.ts';
+
+root.render(
+  <WordsProvider words={FRENCH}>
+    <App />
+  </WordsProvider>,
+);
+```
+
+Every `Thread`, `Composer` and `Steps` in the app now speaks French, the ones inside other components included. A
+component's own `words` prop still wins, for one screen that needs other words.
+
+The words that count, such as `count` above, are functions, so each language says its own plurals. Each component's
+reference page lists its words and their defaults.
+
+## Related
+
+- [`WordsProvider`](/reference/hooks/#wordsprovider)
+- [Components](/reference/components/conversation/)

@@ -1,0 +1,36 @@
+---
+title: Propose a component
+description: Check whether a new component belongs in Oriel with the belongs test, then propose it with its anatomy and the stories it will ship.
+type: guides
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Propose a component, a slot or a variant your product needs, so it lands in Oriel for every product, with its stories.
+
+<Steps>
+
+1. **Look first.** Check whether a component, or a slot or variant of one, already covers the need. A new slot or
+   variant follows the same steps as a new component.
+
+2. **Apply the belongs test.** A component belongs in Oriel when all four hold:
+   - it draws the run model or a moment any agent product has, not one product's own concept;
+   - every visible word is a prop, with a plain English default;
+   - it takes the run model or plain props, never a product's own types or events;
+   - a second product could use it, or it closes one of Oriel's gaps.
+
+   If any fails, build it in your product from Oriel's hooks, tokens and slots.
+
+3. **Write the proposal.** Open the "Propose a component" form in the repository's issues. Give the need, the anatomy
+   (its slots, its states and its props), the stories it will ship, one per state, and where it came from.
+
+4. **Build it once it is accepted.** It lands with a story for each state, a playground page and its reach script,
+   Ashlar at zero, its reference entry, and a `minor` changeset.
+
+</Steps>
+
+A change to an existing component's slots or data attributes is a change to public API: the maintainer decides it.
+
+## Related
+
+- [Slots and styling](/concepts/slots-and-styling/)

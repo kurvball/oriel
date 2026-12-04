@@ -27,6 +27,7 @@ const llmsTxt = starlightLlmsTxt({
       paths: ['guides/**', 'recipes/**', 'examples/**'],
       description: 'guides, recipes and examples for one task each',
     },
+    { label: 'For agents', paths: ['agent-skill'], description: 'the skill Oriel ships for coding agents' },
     {
       label: 'Look up',
       paths: ['reference/**', 'upgrade/**', 'changelog'],
@@ -64,6 +65,7 @@ export default defineConfig({
           items: [
             { label: 'Overview', link: '/' },
             { label: 'Get started', link: '/get-started/' },
+            { label: 'Tutorial: build a conversation', link: '/tutorial/' },
           ],
         },
         {
@@ -84,6 +86,7 @@ export default defineConfig({
           items: [
             { label: 'Guides', items: [{ autogenerate: { directory: 'guides' } }] },
             { label: 'Recipes', items: [{ autogenerate: { directory: 'recipes' } }] },
+            { label: 'Examples', items: [{ autogenerate: { directory: 'examples' } }] },
           ],
         },
         {
@@ -107,9 +110,11 @@ export default defineConfig({
                 { label: 'Versions and releases', link: '/reference/versioning/' },
               ],
             },
+            { label: 'Upgrade guides', items: [{ label: 'Upgrade to 1.0', link: '/upgrade/v1/' }] },
             { label: 'Changelog', link: '/changelog/' },
           ],
         },
+        { label: 'For agents', items: [{ label: 'Agent skill', link: '/agent-skill/' }] },
       ],
     }),
   ],

@@ -1,0 +1,33 @@
+---
+title: A support desk on Oriel
+description: A made-up support desk app that draws its assistant's replies, the asks it raises across conversations, and the notes it writes.
+type: examples
+---
+
+Robin's support desk, a made-up app, answers customer questions with an agent. Each customer conversation is a run,
+the agent's draft replies are documents, and every refund it wants to give is an ask.
+
+## The setup
+
+The desk's server streams each reply as whole-text snapshots, so its client turns them into a turn with
+`fromSnapshots` and draws it at the quiet depth: one line says what the agent is doing, with Stop. A refund ask carries
+`waiting: 'blocked'`, a suggested reply carries `'your-call'`.
+
+```tsx title="apps/desk/src/Desk.tsx"
+<AskList asks={model.asks} runs={model.runs} onAnswer={answer} />
+<Thread turns={turnsOf(open)} depth="quiet" markdown="safe" />
+<Document doc={draftOf(open)} />
+```
+
+The desk keeps its own CSS: it leaves Oriel's stylesheet out and styles the slots, so the agent's replies look like
+the rest of the app.
+
+## What a person sees
+
+A support lead opens the desk and sees "2 blocked · 3 your call". The two refunds wait at the top, each with its amount
+in the risk line and **Approve the refund** as the pick. The suggested replies wait below, where nothing stops on them.
+
+## Related
+
+- [Adapt a snapshot stream](/guides/adapt-a-snapshot-stream/)
+- [Gather asks across runs](/guides/gather-asks-across-runs/)
