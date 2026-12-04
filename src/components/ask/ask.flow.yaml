@@ -5,5 +5,5 @@ steps:
     role: button
   - fill: Your answer, in your words
     with: Both, before payment and on the slip.
-  - snapshot: Ask
+  - snapshot: Send
     role: button
