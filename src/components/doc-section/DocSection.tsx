@@ -26,10 +26,12 @@ export interface DocSectionProps {
   level?: 2 | 3 | 4;
   markdown?: MarkdownProfile;
   showChange?: boolean;
+  onShowChangeChange?: (shown: boolean) => void;
+  onOpenRun?: (run: string) => void;
   words?: Partial<DocSectionWords>;
 }
 
-export const textOf = (blocks: Block[]): string =>
+const textOf = (blocks: Block[]): string =>
   blocks
     .map((block) => ('text' in block ? block.text : ''))
     .filter(Boolean)
@@ -39,10 +41,12 @@ function BlockView({
   block,
   markdown,
   streaming,
+  onOpenRun,
 }: {
   block: Block;
   markdown: MarkdownProfile;
   streaming: boolean;
+  onOpenRun?: (run: string) => void;
 }) {
   switch (block.kind) {
     case 'text':
@@ -54,7 +58,11 @@ function BlockView({
         </Callout>
       );
     case 'quote':
-      return <Quote source={block.source}>{block.text}</Quote>;
+      return (
+        <Quote source={block.source} run={block.run} onOpenRun={onOpenRun}>
+          {block.text}
+        </Quote>
+      );
     case 'figure':
       return <Figure alt={block.alt} src={block.src} caption={block.caption} />;
     case 'files':
@@ -66,7 +74,15 @@ function BlockView({
   }
 }
 
-export function DocSection({ section, level = 3, markdown = 'full', showChange, words }: DocSectionProps) {
+export function DocSection({
+  section,
+  level = 3,
+  markdown = 'full',
+  showChange,
+  onShowChangeChange,
+  onOpenRun,
+  words,
+}: DocSectionProps) {
   const said = useWords('DocSection', DOC_SECTION_WORDS, words);
   const headingId = useId();
   const changeId = useId();
@@ -96,6 +112,7 @@ export function DocSection({ section, level = 3, markdown = 'full', showChange, 
           block={block}
           markdown={markdown}
           streaming={writing && at === section.blocks.length - 1}
+          onOpenRun={onOpenRun}
         />
       ))}
       {changed && (
@@ -105,7 +122,10 @@ export function DocSection({ section, level = 3, markdown = 'full', showChange, 
             data-slot="doc-section-show-change"
             aria-expanded={open}
             aria-controls={changeId}
-            onClick={() => setOpen(!open)}
+            onClick={() => {
+              setOpen(!open);
+              onShowChangeChange?.(!open);
+            }}
           >
             {said.showChange}
           </button>

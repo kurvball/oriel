@@ -39,12 +39,30 @@ function stepOrder(model: Pick<ViewModel, 'turns'>): Map<string, number> {
   return order;
 }
 
+function parentsOf(runs: Run[]): Map<string, string> {
+  const named = new Map<string, string>();
+  const known = new Set(runs.map((run) => run.id));
+  for (const run of runs) if (run.parent && known.has(run.parent)) named.set(run.id, run.parent);
+  const loops = (id: string): boolean => {
+    const seen = new Set<string>();
+    for (let at = named.get(id); at !== undefined; at = named.get(at)) {
+      if (at === id) return true;
+      if (seen.has(at)) return false;
+      seen.add(at);
+    }
+    return false;
+  };
+  const parents = new Map<string, string>();
+  for (const [id, parent] of named) if (!loops(id)) parents.set(id, parent);
+  return parents;
+}
+
 export function runTree(model: Pick<ViewModel, 'runs' | 'turns'>): RunTreeLayout {
   const order = stepOrder(model);
-  const known = new Set(model.runs.map((run) => run.id));
+  const parents = parentsOf(model.runs);
   const byParent = new Map<string | undefined, Run[]>();
   for (const run of model.runs) {
-    const parent = run.parent && known.has(run.parent) ? run.parent : undefined;
+    const parent = parents.get(run.id);
     byParent.set(parent, [...(byParent.get(parent) ?? []), run]);
   }
   const rank = (run: Run): number =>
@@ -70,7 +88,8 @@ export function runTree(model: Pick<ViewModel, 'runs' | 'turns'>): RunTreeLayout
 
   const place = (run: Run, depth: number, lane: number) => {
     const node: TreeNode = { run: run.id, title: run.title, state: run.state, depth, lane, row };
-    if (run.parent && known.has(run.parent)) node.parent = run.parent;
+    const parent = parents.get(run.id);
+    if (parent) node.parent = parent;
     if (run.fork?.group) node.group = run.fork.group;
     if (run.fork?.reason) node.reason = run.fork.reason;
     if (run.join) node.quorum = run.join.quorum;

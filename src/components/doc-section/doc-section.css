@@ -42,4 +42,18 @@
     border-radius: var(--oriel-radius-md);
     background: var(--muted);
   }
+
+  @media (forced-colors: active) {
+    [data-slot='doc-section-state'] {
+      border-color: CanvasText;
+    }
+
+    [data-slot='doc-section-show-change'] {
+      color: LinkText;
+    }
+
+    [data-slot='doc-section-change'] {
+      border: 1px solid CanvasText;
+    }
+  }
 }

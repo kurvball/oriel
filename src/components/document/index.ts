@@ -1,1 +1,1 @@
-export { Document, DOCUMENT_WORDS, markdownOf, type DocumentProps, type DocumentWords } from './Document.tsx';
+export { Document, DOCUMENT_WORDS, type DocumentProps, type DocumentWords } from './Document.tsx';

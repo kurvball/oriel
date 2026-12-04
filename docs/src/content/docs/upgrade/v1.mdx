@@ -4,12 +4,14 @@ description: What changes for an app on Oriel 0.x when it moves to 1.0, and what
 type: upgrade
 ---
 
-Oriel 1.0 keeps every name and shape 0.3 has. It makes them a promise: from 1.0 on, an export, prop, word, slot, data
+Oriel 1.0 keeps every name and shape 0.3 has but one, a snapshot frame's `stage`. It makes them a promise: from 1.0 on, an export, prop, word, slot, data
 attribute, token or JSON field changes only in a major release, with a page here that says how to move.
 
 **Before you start:** the app runs on Oriel 0.2 or 0.3, and its tests pass.
 
 ## From 0.2
+
+Take the step from 0.3 below as well.
 
 1. **Hide screen-reader-only text, if you leave the stylesheet out.** Since 0.3, the regions that speak only to screen
    readers carry `data-oriel-hidden` instead of an inline style. Oriel's stylesheet hides them. An app that styles
@@ -19,8 +21,16 @@ attribute, token or JSON field changes only in a major release, with a page here
 
 ## From 0.3
 
-Nothing breaks. 1.0 adds the documents and runs components (`Document`, `DocSection`, `Callout`, `Quote`, `Figure`,
-`FileList`, `RunRoster` and `RunTree`) and `runTree` in the core.
+1. **Rename `stage` to `activity` in snapshot frames.** A frame passed to `fromSnapshots` names what the agent is doing
+   as `activity` now, the word the run model uses for it:
+
+   ```ts title="client/reply.ts"
+   frames.push({ at, text: snapshot.reply, activity: snapshot.status });
+   ```
+
+1.0 also adds the documents and runs components (`Document`, `DocSection`, `Callout`, `Quote`, `Figure`, `FileList`,
+`RunRoster` and `RunTree`), `runTree` and `markdownFromDoc` in the core, and a run's optional `told`, which says what
+the run was told without holding the text.
 
 ## Install 1.0
 

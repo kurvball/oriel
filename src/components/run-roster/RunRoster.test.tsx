@@ -18,5 +18,19 @@ describe('RunRoster', () => {
     ).toEqual(['0', '1', '2', '1']);
     expect(screen.getByText('Editing apps/web/basket/gift.tsx')).toBeTruthy();
     expect(screen.getByText('Blocked')).toBeTruthy();
+    expect(items[0]!.querySelectorAll(':scope > ul > li')).toHaveLength(2);
+  });
+
+  it('places runs whose parents loop, as roots', () => {
+    const run = { state: 'done' as const, started: '2026-01-15T12:00:00Z' };
+    render(
+      <RunRoster
+        runs={[
+          { ...run, id: 'a', title: 'A', parent: 'b' },
+          { ...run, id: 'b', title: 'B', parent: 'a' },
+        ]}
+      />,
+    );
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 });

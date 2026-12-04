@@ -27,4 +27,14 @@
     text-decoration: underline;
     cursor: pointer;
   }
+
+  @media (forced-colors: active) {
+    [data-slot='quote-text'] {
+      border-inline-start-color: CanvasText;
+    }
+
+    [data-slot='quote-run'] {
+      color: LinkText;
+    }
+  }
 }

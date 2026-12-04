@@ -1,4 +1,5 @@
-import type { AskWaiting, Run } from '../../core/index.ts';
+import { useMemo } from 'react';
+import { runTree, type AskWaiting, type Run, type TreeNode } from '../../core/index.ts';
 import { useWords } from '../../primitives/words.tsx';
 import { RunRow } from '../run-row/index.ts';
 
@@ -23,31 +24,32 @@ export interface RunRosterProps {
 
 export function RunRoster({ runs, waiting = {}, selected, now, onSelect, words }: RunRosterProps) {
   const said = useWords('RunRoster', RUN_ROSTER_WORDS, words);
-  const known = new Set(runs.map((run) => run.id));
-  const rootOf = (run: Run) => !run.parent || !known.has(run.parent);
-  const ordered: { run: Run; depth: number }[] = [];
-  const visit = (run: Run, depth: number) => {
-    ordered.push({ run, depth });
-    for (const child of runs.filter((each) => each.parent === run.id)) visit(child, depth + 1);
+  const tree = useMemo(() => runTree({ runs, turns: [] }), [runs]);
+  if (tree.nodes.length === 0) return <p data-slot="run-roster-empty">{said.empty}</p>;
+  const byId = new Map(runs.map((run) => [run.id, run]));
+  const childrenOf = (id: string | undefined) => tree.nodes.filter((node) => node.parent === id);
+  const item = (node: TreeNode) => {
+    const run = byId.get(node.run)!;
+    const kids = childrenOf(node.run);
+    return (
+      <li key={run.id} data-slot="run-roster-item" data-state={run.state}>
+        <RunRow
+          run={run}
+          depth={node.depth}
+          waiting={waiting[run.id]}
+          subAgents={kids.length}
+          selected={run.id === selected}
+          now={now}
+          onSelect={onSelect}
+        />
+        {run.activity && run.state === 'working' && <p data-slot="run-roster-activity">{run.activity}</p>}
+        {kids.length > 0 && <ul data-slot="run-roster-group">{kids.map(item)}</ul>}
+      </li>
+    );
   };
-  for (const run of runs.filter(rootOf)) visit(run, 0);
-  if (ordered.length === 0) return <p data-slot="run-roster-empty">{said.empty}</p>;
   return (
     <ul data-slot="run-roster" aria-label={said.label}>
-      {ordered.map(({ run, depth }) => (
-        <li key={run.id} data-slot="run-roster-item" data-state={run.state}>
-          <RunRow
-            run={run}
-            depth={depth}
-            waiting={waiting[run.id]}
-            subAgents={runs.filter((each) => each.parent === run.id).length}
-            selected={run.id === selected}
-            now={now}
-            onSelect={onSelect}
-          />
-          {run.activity && run.state === 'working' && <p data-slot="run-roster-activity">{run.activity}</p>}
-        </li>
-      ))}
+      {childrenOf(undefined).map(item)}
     </ul>
   );
 }

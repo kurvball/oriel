@@ -25,4 +25,10 @@
     color: var(--muted-foreground);
     font-size: var(--oriel-text-sm);
   }
+
+  @media (forced-colors: active) {
+    [data-slot='figure-blocked'] {
+      border-color: CanvasText;
+    }
+  }
 }

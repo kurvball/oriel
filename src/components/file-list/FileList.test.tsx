@@ -22,9 +22,9 @@ describe('FileList', () => {
         />
       </HostProvider>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Open a/b.ts' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open a/b.ts, changed' }));
     expect(openFile).toHaveBeenCalledWith('a/b.ts');
-    expect(screen.queryByRole('button', { name: 'Open a/gone.ts' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /gone/ })).toBeNull();
     expect(screen.getAllByRole('listitem')[1]?.textContent).toBe('Removed a/gone.ts');
   });
 });

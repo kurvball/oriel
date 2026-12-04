@@ -1,11 +1,16 @@
 @layer oriel {
-  [data-slot='run-roster'] {
+  [data-slot='run-roster'],
+  [data-slot='run-roster-group'] {
     display: flex;
     flex-direction: column;
     gap: var(--oriel-space-1);
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  [data-slot='run-roster-group'] {
+    margin-block-start: var(--oriel-space-1);
   }
 
   [data-slot='run-roster-activity'] {
@@ -17,5 +22,11 @@
 
   [data-slot='run-roster-empty'] {
     color: var(--muted-foreground);
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='run-roster-activity'] {
+      color: CanvasText;
+    }
   }
 }

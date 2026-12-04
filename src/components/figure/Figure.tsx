@@ -25,11 +25,7 @@ export function Figure({ alt, src, caption, children, words }: FigureProps) {
     children ?? (src && host.allowImage(src) ? <img data-slot="figure-image" src={src} alt={alt} /> : null);
   return (
     <figure data-slot="figure" data-blocked={shown === null || undefined}>
-      {shown ?? (
-        <p data-slot="figure-blocked" role="img" aria-label={alt}>
-          {said.blocked(alt)}
-        </p>
-      )}
+      {shown ?? <p data-slot="figure-blocked">{said.blocked(alt)}</p>}
       {caption && <figcaption data-slot="figure-caption">{caption}</figcaption>}
     </figure>
   );

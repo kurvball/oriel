@@ -20,12 +20,16 @@ const MAIN_RUN = MAIN.type === 'run.started' ? MAIN.run.id : '';
 
 const SNAPSHOTS = fromSnapshots(
   [
-    { at: new Date(RANGE.from).toISOString(), text: '', stage: 'Reading your notes' },
-    { at: new Date(RANGE.from + 4000).toISOString(), text: 'Three ideas', stage: 'Checking your sources…' },
+    { at: new Date(RANGE.from).toISOString(), text: '', activity: 'Reading your notes' },
+    {
+      at: new Date(RANGE.from + 4000).toISOString(),
+      text: 'Three ideas',
+      activity: 'Checking your sources…',
+    },
     {
       at: new Date(RANGE.from + 9000).toISOString(),
       text: 'Three ideas stand out in your notes.',
-      stage: 'Writing',
+      activity: 'Writing',
     },
     {
       at: new Date(RANGE.from + 14_000).toISOString(),

@@ -38,4 +38,10 @@
   [data-slot='document-empty'] {
     color: var(--muted-foreground);
   }
+
+  @media (forced-colors: active) {
+    [data-slot='document-header'] {
+      border-bottom-color: CanvasText;
+    }
+  }
 }

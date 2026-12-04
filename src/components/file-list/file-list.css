@@ -56,4 +56,14 @@
   [data-slot='file-list-empty'] {
     color: var(--muted-foreground);
   }
+
+  @media (forced-colors: active) {
+    [data-slot='file-list-open'] {
+      color: LinkText;
+    }
+
+    [data-slot='file-list-change'] {
+      color: CanvasText;
+    }
+  }
 }

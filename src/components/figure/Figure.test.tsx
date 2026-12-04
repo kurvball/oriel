@@ -13,6 +13,7 @@ describe('Figure', () => {
     const { rerender } = render(<Figure alt="Totals" src="/figures/basket.svg" />);
     expect(screen.getByRole('img', { name: 'Totals' }).tagName).toBe('IMG');
     rerender(<Figure alt="Totals" src="https://example.com/x.png" />);
-    expect(screen.getByRole('img', { name: 'Totals' }).textContent).toBe('Not loaded: Totals');
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByText('Not loaded: Totals').tagName).toBe('P');
   });
 });

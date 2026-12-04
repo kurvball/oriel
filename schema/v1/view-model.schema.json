@@ -142,11 +142,7 @@
             },
             "target": {
               "type": "string",
-              "enum": [
-                "claude-code",
-                "messages",
-                "fake"
-              ]
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
             }
           },
           "required": [

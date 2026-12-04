@@ -418,28 +418,28 @@ button that can't be used yet has `aria-disabled="true"`, stays focusable, and i
 
 <Since v="unreleased" />
 
-| Slot                  | Element | What it holds                        |
-| --------------------- | ------- | ------------------------------------ |
-| `run-roster`          | `ul`    | The runs                             |
-| `run-roster-item`     | `li`    | One run, with its row. `data-state`. |
-| `run-roster-activity` | `p`     | What a working run does now          |
-| `run-roster-empty`    | `p`     | The words when there are no runs     |
+| Slot                  | Element | What it holds                              |
+| --------------------- | ------- | ------------------------------------------ |
+| `run-roster`          | `ul`    | The runs                                   |
+| `run-roster-item`     | `li`    | One run, with its row. `data-state`.       |
+| `run-roster-activity` | `p`     | What a working run does now                |
+| `run-roster-group`    | `ul`    | The runs a run started, nested in its item |
+| `run-roster-empty`    | `p`     | The words when there are no runs           |
 
 ## `RunTree`
 
 <Since v="unreleased" />
 
-| Slot             | Element  | What it holds                              |
-| ---------------- | -------- | ------------------------------------------ |
-| `run-tree`       | `div`    | The tree. `data-layout`: `tree` or `list`. |
-| `run-tree-lanes` | `svg`    | The lanes, hidden from screen readers      |
-| `run-tree-spine` | `line`   | A run's lane                               |
-| `run-tree-fork`  | `path`   | A fork from the parent's lane              |
-| `run-tree-join`  | `path`   | A join back. `data-quorum`.                |
-| `run-tree-dot`   | `circle` | A run's mark. `data-state`.                |
-| `run-tree-list`  | `ul`     | The keyboard tree, with the role `tree`    |
-| `run-tree-item`  | `li`     | One run, a `treeitem`. `data-state`.       |
-| `run-tree-row`   | `span`   | Its title, status word and join            |
-| `run-tree-title` | `span`   | Its title                                  |
-| `run-tree-joins` | `span`   | How it joins back                          |
-| `run-tree-group` | `ul`     | Its child runs, a `group`                  |
+| Slot             | Element  | What it holds                                                                            |
+| ---------------- | -------- | ---------------------------------------------------------------------------------------- |
+| `run-tree`       | `div`    | The tree. `data-layout`: `tree` or `list`.                                               |
+| `run-tree-lanes` | `svg`    | The lanes, hidden from screen readers                                                    |
+| `run-tree-spine` | `line`   | A run's lane                                                                             |
+| `run-tree-fork`  | `path`   | A fork from the parent's lane                                                            |
+| `run-tree-join`  | `path`   | A join back. `data-quorum`.                                                              |
+| `run-tree-dot`   | `circle` | A run's mark. `data-state`.                                                              |
+| `run-tree-list`  | `ul`     | The keyboard tree, with the role `tree`                                                  |
+| `run-tree-item`  | `li`     | One run, a `treeitem` with its level, set size and position. `data-state`, `data-depth`. |
+| `run-tree-row`   | `span`   | Its title, status word and join                                                          |
+| `run-tree-title` | `span`   | Its title                                                                                |
+| `run-tree-joins` | `span`   | How it joins back                                                                        |

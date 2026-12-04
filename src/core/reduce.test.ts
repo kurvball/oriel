@@ -140,7 +140,7 @@ describe('what a run was told', () => {
   const told = {
     role: { id: 'developer', version: 3, hash: 'a'.repeat(64) },
     rendering: 'b'.repeat(64),
-    target: 'claude-code' as const,
+    target: 'claude-code',
   };
   const recordingOf = (run: object): Recording => ({
     version: 1,
@@ -154,14 +154,14 @@ describe('what a run was told', () => {
     expect(validRecording(recordingOf({ told: stepped })), errorsOf(validRecording)).toBe(true);
   });
 
-  it('refuses a told link with a short hash, a capital, a version 0 or another engine', () => {
+  it('refuses a told link with a short hash, a capital, a version 0 or an engine that is not one lowercase word', () => {
     for (const wrong of [
       { ...told, rendering: 'b'.repeat(63) },
       { ...told, role: { ...told.role, hash: 'A'.repeat(64) } },
       { ...told, role: { ...told.role, version: 0 } },
       { ...told, role: { ...told.role, id: 'Developer' } },
       { ...told, role: { ...told.role, id: '2-step' } },
-      { ...told, target: 'other' },
+      { ...told, target: 'Claude Code' },
     ])
       expect(validRecording(recordingOf({ told: wrong }))).toBe(false);
   });

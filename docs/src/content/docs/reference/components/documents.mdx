@@ -36,19 +36,20 @@ What changed between two versions of a text, word by word, in `ins` and `del`. P
 
 <Since v="unreleased" />
 
-A document an agent writes: its kind and state, its title, a Copy button that copies it as Markdown, your own actions, and its sections. It is an article named by its title, busy while it is written, and it says Copied in a polite status.
+A document an agent writes: its kind and state, its title, a Copy button that copies it as Markdown (every block, through `markdownFromDoc`), your own actions, and its sections. It is an article named by its title, busy while it is written, and it says Copied in a polite status.
 
 ```tsx title="Document.tsx"
 <Document doc={doc} actions={<Button onClick={ask}>Ask</Button>} />
 ```
 
-| Prop       | Type                     | Default          | Added in                 | What it does                                          |
-| ---------- | ------------------------ | ---------------- | ------------------------ | ----------------------------------------------------- |
-| `doc`      | `Doc`                    | none: required   | <Since v="unreleased" /> | The document, from the run model                      |
-| `level`    | `1` or `2`               | `2`              | <Since v="unreleased" /> | Its title's heading level; sections go one level down |
-| `markdown` | `'safe'` or `'full'`     | `'full'`         | <Since v="unreleased" /> | The Markdown profile of its text                      |
-| `actions`  | `ReactNode`              | none             | <Since v="unreleased" /> | More actions beside Copy                              |
-| `words`    | `Partial<DocumentWords>` | `DOCUMENT_WORDS` | <Since v="unreleased" /> | The words it shows                                    |
+| Prop        | Type                     | Default          | Added in                 | What it does                                          |
+| ----------- | ------------------------ | ---------------- | ------------------------ | ----------------------------------------------------- |
+| `doc`       | `Doc`                    | none: required   | <Since v="unreleased" /> | The document, from the run model                      |
+| `level`     | `1` or `2`               | `2`              | <Since v="unreleased" /> | Its title's heading level; sections go one level down |
+| `markdown`  | `'safe'` or `'full'`     | `'full'`         | <Since v="unreleased" /> | The Markdown profile of its text                      |
+| `actions`   | `ReactNode`              | none             | <Since v="unreleased" /> | More actions beside Copy                              |
+| `onOpenRun` | `(run: string) => void`  | none             | <Since v="unreleased" /> | Opens the run a quote came from, in any section       |
+| `words`     | `Partial<DocumentWords>` | `DOCUMENT_WORDS` | <Since v="unreleased" /> | The words it shows                                    |
 
 | Word     | Default                     |
 | -------- | --------------------------- |
@@ -67,13 +68,15 @@ One section of a document: its heading, whether it is being written or changed, 
 <DocSection section={section} />
 ```
 
-| Prop         | Type                       | Default             | Added in                 | What it does                           |
-| ------------ | -------------------------- | ------------------- | ------------------------ | -------------------------------------- |
-| `section`    | `Section`                  | none: required      | <Since v="unreleased" /> | The section                            |
-| `level`      | `2`, `3` or `4`            | `3`                 | <Since v="unreleased" /> | Its heading level                      |
-| `markdown`   | `'safe'` or `'full'`       | `'full'`            | <Since v="unreleased" /> | The Markdown profile of its text       |
-| `showChange` | boolean                    | hidden              | <Since v="unreleased" /> | Holds what changed open, as stories do |
-| `words`      | `Partial<DocSectionWords>` | `DOC_SECTION_WORDS` | <Since v="unreleased" /> | The words it shows                     |
+| Prop                 | Type                       | Default             | Added in                 | What it does                                  |
+| -------------------- | -------------------------- | ------------------- | ------------------------ | --------------------------------------------- |
+| `section`            | `Section`                  | none: required      | <Since v="unreleased" /> | The section                                   |
+| `level`              | `2`, `3` or `4`            | `3`                 | <Since v="unreleased" /> | Its heading level                             |
+| `markdown`           | `'safe'` or `'full'`       | `'full'`            | <Since v="unreleased" /> | The Markdown profile of its text              |
+| `showChange`         | boolean                    | hidden              | <Since v="unreleased" /> | Holds what changed open, as stories do        |
+| `onShowChangeChange` | `(shown: boolean) => void` | none                | <Since v="unreleased" /> | Called when Show what changed opens or closes |
+| `onOpenRun`          | `(run: string) => void`    | none                | <Since v="unreleased" /> | Opens the run a quote came from               |
+| `words`              | `Partial<DocSectionWords>` | `DOC_SECTION_WORDS` | <Since v="unreleased" /> | The words it shows                            |
 
 | Word         | Default             |
 | ------------ | ------------------- |
@@ -163,9 +166,9 @@ Files an agent read or changed, each with its change in a word, its folder and i
 | `files` | `FileEntry[]`            | none: required    | <Since v="unreleased" /> | The files, each `{ path, change }` |
 | `words` | `Partial<FileListWords>` | `FILE_LIST_WORDS` | <Since v="unreleased" /> | The words it shows                 |
 
-| Word      | Default                               |
-| --------- | ------------------------------------- |
-| `label`   | `Files`                               |
-| `changes` | `Added`, `Changed`, `Removed`, `Read` |
-| `empty`   | `No files.`                           |
-| `open`    | `` (path) => `Open ${path}` ``        |
+| Word      | Default                                                                    |
+| --------- | -------------------------------------------------------------------------- |
+| `label`   | `Files`                                                                    |
+| `changes` | `Added`, `Changed`, `Removed`, `Read`                                      |
+| `empty`   | `No files.`                                                                |
+| `open`    | `` (path, change) => `Open ${path}, ${change}` ``, the change in lowercase |

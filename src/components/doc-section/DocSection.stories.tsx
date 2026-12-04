@@ -16,4 +16,6 @@ export const Writing = {
   },
 };
 
-export const Changed = { args: { section: DOC.sections[0], showChange: true } };
+export const Changed = { args: { section: DOC.sections[0] } };
+
+export const ChangeShown = { args: { section: DOC.sections[0], showChange: true } };

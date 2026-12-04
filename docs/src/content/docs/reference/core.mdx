@@ -99,7 +99,7 @@ const recording = fromClaudeCode(lines, { subagents: { a1card: cardLines } });
 <Since v="0.1.0" />
 
 `fromSnapshots(frames, { turn, run, speaker? })` turns whole-text snapshots into one turn's events. Each frame is
-`{ at, text, state?, stage? }`; `stage` becomes the turn's activity, and a `state` other than `streaming` ends the turn.
+`{ at, text, state?, activity? }`; `activity` becomes the turn's activity, and a `state` other than `streaming` ends the turn.
 
 ```ts title="snapshots.ts"
 const events = fromSnapshots(frames, { turn: 'reply-1', run: 'idea-1' });
@@ -115,6 +115,18 @@ its text `before`.
 
 ```ts title="notes.ts"
 const doc = docFromMarkdown('notes.md', text, 'notes.md');
+```
+
+## `markdownFromDoc`
+
+<Since v="unreleased" />
+
+`markdownFromDoc(doc)` writes a document as Markdown: its title, each section's heading, and every block, a callout as
+a GitHub alert, a quote with its source, a figure as an image with its caption, files as a list and code in a fence
+long enough for it. It is what `Document`'s Copy copies.
+
+```ts title="share.ts"
+await navigator.clipboard.writeText(markdownFromDoc(doc));
 ```
 
 ## `diffWords`
@@ -201,21 +213,20 @@ const over = isSettled(run.state);
 
 Each list holds the values a field may take, in the order the docs give them, for a product that checks its own data.
 
-| Constant                                | Values of                |
-| --------------------------------------- | ------------------------ |
-| `RUN_STATES`                            | `Run.state`              |
-| `QUORUMS`                               | `Run.join.quorum`        |
-| `SPEAKER_KINDS`                         | `Turn.speaker.kind`      |
-| `TURN_STATES`                           | `Turn.state`             |
-| `STEP_KINDS`                            | `Step.kind`              |
-| `STEP_STATES`                           | `Step.state`             |
-| `ASK_WAITING`                           | `Ask.waiting`            |
-| `ASK_STATES`                            | `Ask.state`              |
-| `ATTACHMENT_KINDS`                      | `Attachment.kind`        |
-| `SECTION_STATES`                        | `Section.state`          |
-| `DOC_STATES`                            | `Doc.state`              |
-| `CHOICE_INTENTS`                        | `Choice.intent`          |
-| `CALLOUT_TONES`                         | a callout block's `tone` |
-| `FILE_CHANGES`                          | a file entry's `change`  |
-| `TOLD_TARGETS` <Since v="unreleased" /> | `Run.told.target`        |
-| `RUN_EVENT_TYPES`                       | an event's `type`        |
+| Constant           | Values of                |
+| ------------------ | ------------------------ |
+| `RUN_STATES`       | `Run.state`              |
+| `QUORUMS`          | `Run.join.quorum`        |
+| `SPEAKER_KINDS`    | `Turn.speaker.kind`      |
+| `TURN_STATES`      | `Turn.state`             |
+| `STEP_KINDS`       | `Step.kind`              |
+| `STEP_STATES`      | `Step.state`             |
+| `ASK_WAITING`      | `Ask.waiting`            |
+| `ASK_STATES`       | `Ask.state`              |
+| `ATTACHMENT_KINDS` | `Attachment.kind`        |
+| `SECTION_STATES`   | `Section.state`          |
+| `DOC_STATES`       | `Doc.state`              |
+| `CHOICE_INTENTS`   | `Choice.intent`          |
+| `CALLOUT_TONES`    | a callout block's `tone` |
+| `FILE_CHANGES`     | a file entry's `change`  |
+| `RUN_EVENT_TYPES`  | an event's `type`        |

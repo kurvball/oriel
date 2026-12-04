@@ -1,10 +1,10 @@
 import { useId, type ElementType, type ReactNode } from 'react';
-import type { Doc, DocState } from '../../core/index.ts';
+import { markdownFromDoc, type Doc, type DocState } from '../../core/index.ts';
 import { useHost } from '../../primitives/host.tsx';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { useCopied } from '../../primitives/useCopied.ts';
 import { useWords } from '../../primitives/words.tsx';
-import { DocSection, textOf } from '../doc-section/index.ts';
+import { DocSection } from '../doc-section/index.ts';
 import type { MarkdownProfile } from '../markdown/index.ts';
 
 export interface DocumentWords {
@@ -26,18 +26,11 @@ export interface DocumentProps {
   level?: 1 | 2;
   markdown?: MarkdownProfile;
   actions?: ReactNode;
+  onOpenRun?: (run: string) => void;
   words?: Partial<DocumentWords>;
 }
 
-export const markdownOf = (doc: Doc): string =>
-  [
-    `# ${doc.title}`,
-    ...doc.sections.map((section) =>
-      [section.heading && `## ${section.heading}`, textOf(section.blocks)].filter(Boolean).join('\n\n'),
-    ),
-  ].join('\n\n');
-
-export function Document({ doc, level = 2, markdown = 'full', actions, words }: DocumentProps) {
+export function Document({ doc, level = 2, markdown = 'full', actions, onOpenRun, words }: DocumentProps) {
   const said = useWords('Document', DOCUMENT_WORDS, words);
   const titleId = useId();
   const host = useHost();
@@ -60,7 +53,11 @@ export function Document({ doc, level = 2, markdown = 'full', actions, words }: 
           {doc.title}
         </Title>
         <div data-slot="document-actions">
-          <OrielButton slot="document-copy" look="quiet" onClick={() => copying.copyText(markdownOf(doc))}>
+          <OrielButton
+            slot="document-copy"
+            look="quiet"
+            onClick={() => copying.copyText(markdownFromDoc(doc))}
+          >
             {copying.copied ? said.copied : said.copy}
           </OrielButton>
           {actions}
@@ -73,7 +70,13 @@ export function Document({ doc, level = 2, markdown = 'full', actions, words }: 
         <p data-slot="document-empty">{said.empty}</p>
       ) : (
         doc.sections.map((section) => (
-          <DocSection key={section.id} section={section} level={level === 1 ? 2 : 3} markdown={markdown} />
+          <DocSection
+            key={section.id}
+            section={section}
+            level={level === 1 ? 2 : 3}
+            markdown={markdown}
+            onOpenRun={onOpenRun}
+          />
         ))
       )}
     </article>

@@ -16,7 +16,7 @@ Every component draws the run model: runs, turns, steps, asks and documents. Bui
 - From a recording, at any moment: `replay(recording, until)`. `combine` merges recordings; `span` gives the first and
   last time.
 - From a Claude Code or Agent SDK transcript: `fromClaudeCode(lines)`, or `claudeCodeReader()` to read one as it grows.
-- From whole-text snapshots a server streams: `fromSnapshots(frames)`.
+- From whole-text snapshots a server streams: `fromSnapshots(frames, { turn, run })`.
 
 Import these from `@kurvball/oriel/core`. Components take the model's records or plain props, never events.
 
@@ -42,8 +42,8 @@ Check a component's props in its reference page before you use it: https://oriel
   `words` prop, or for the whole app with `<WordsProvider words={{ Composer: { placeholder: '…' } }}>`. Never fork a
   component to change its text.
 - **The host does what only the app can.** `<HostProvider host={{ openLink, openFile, copy, portal, Button }}>` gives
-  components links, files, the clipboard, a popup container and the app's own button. Oriel never opens a window
-  itself.
+  components links, files, the clipboard, a popup container and the app's own button. Without `openLink`, a link is a
+  plain link that opens in a new tab; give the host `openLink` to route links through the app.
 - **Style by slot.** Import `@kurvball/oriel/styles.css` for Oriel's look, or leave it out and select `data-slot` and
   `data-*` state attributes in your own CSS. Never select by class or by DOM shape: slots are the public API.
 - **Untrusted text stays safe.** `Markdown` with `profile="safe"` (the default) draws no links and no images. `full`

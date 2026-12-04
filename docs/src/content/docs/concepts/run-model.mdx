@@ -61,9 +61,10 @@ which siblings started with it. Its `join` says which run its result goes back t
 
 A run can say where its instructions came from, without holding them. Its optional `told` names the role it ran as, by
 an id, a version and the SHA-256 of the role's definition, the SHA-256 of what it was sent, and the engine it was
-rendered for: `claude-code`, `messages` or `fake`. A tool that keeps roles, such as
+rendered for, such as `claude-code`, `messages` or `fake`. A tool that keeps roles, such as
 [Cast](https://cast.kurvball.ca/), renders the same text again from those hashes, so a recording never needs to hold
-the text a run was told.
+the text a run was told. The link keeps that tool's own words, `role` and `rendering`, since it points into that tool's
+records.
 
 ```json title="recording.json"
 {
@@ -82,7 +83,8 @@ the text a run was told.
 ```
 
 Each hash is 64 lowercase hexadecimal characters; they are cut short here. A role's id is lowercase words joined by
-hyphens, starting with a letter, and its version a whole number from 1.
+hyphens, starting with a letter, and so is a target; its version is a whole number from 1. Oriel draws nothing from
+`told`: it keeps it for the product, and for the tool that wrote it.
 
 ## What it leaves out
 

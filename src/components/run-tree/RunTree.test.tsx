@@ -23,6 +23,8 @@ describe('RunTree', () => {
     const items = screen.getAllByRole('treeitem');
     expect(items.map((item) => item.getAttribute('aria-level'))).toEqual(['1', '2', '3', '2']);
     expect(items.map((item) => item.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(items[0]!.getAttribute('aria-expanded')).toBeNull();
+    expect(screen.getByRole('treeitem', { name: 'Compare the two checkouts Done' })).toBe(items[0]);
     items[0]!.focus();
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(items[1]);

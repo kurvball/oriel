@@ -8,7 +8,7 @@ export {
   type ClaudeCodeOptions,
   type ClaudeCodeReader,
 } from './claude-code.ts';
-export { docFromMarkdown } from './markdown-doc.ts';
+export { docFromMarkdown, markdownFromDoc } from './markdown-doc.ts';
 export { fromSnapshots, type SnapshotFrame, type SnapshotOptions } from './snapshots.ts';
 export { elapsedMs, formatElapsed, formatSize } from './format.ts';
 export { noneScrubbed, scrubJson, scrubText, type Scrubbed } from './scrub.ts';

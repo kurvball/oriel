@@ -37,7 +37,7 @@ Who is working: each run as a row, nested under the run that started it, with wh
 
 <Since v="unreleased" />
 
-Who forked what, and how each result came back, drawn by topology, never by time. Runs forked together take lanes side by side, and a lane is reused once its group is done; forks are ordered by the parent's steps. Each join says its quorum. It is a keyboard tree (arrows, Home, End, Enter), and below 480 pixels wide, or with `layout="list"`, a plain indented list.
+Who forked what, and how each result came back, drawn by topology, never by time. Runs forked together take lanes side by side, and a lane is reused once its group is done; forks are ordered by the parent's steps. Each join says its quorum, and runs forked together that all must finish join at one point. It is a keyboard tree (arrows, Home, End, Enter) of one item per run, each with its level, so a screen reader names it by its own row; the lanes follow each row's height, so a long title wraps. Below 480 pixels wide, or with `layout="list"`, the same tree drops its lanes and indents by level.
 
 ```tsx title="RunTree.tsx"
 <RunTree runs={model.runs} turns={model.turns} selected={open} onSelect={setOpen} />
@@ -47,7 +47,7 @@ Who forked what, and how each result came back, drawn by topology, never by time
 | ---------- | ----------------------- | ---------------- | ------------------------ | -------------------------------------- |
 | `runs`     | `Run[]`                 | none: required   | <Since v="unreleased" /> | The runs                               |
 | `turns`    | `Turn[]`                | `[]`             | <Since v="unreleased" /> | The turns, whose steps order the forks |
-| `layout`   | `'tree'` or `'list'`    | by width         | <Since v="unreleased" /> | Lanes and a tree, or a plain list      |
+| `layout`   | `'tree'` or `'list'`    | by width         | <Since v="unreleased" /> | With lanes, or indented by level       |
 | `selected` | string                  | none             | <Since v="unreleased" /> | The current run                        |
 | `onSelect` | `(id: string) => void`  | none             | <Since v="unreleased" /> | Called on Enter, Space or a click      |
 | `words`    | `Partial<RunTreeWords>` | `RUN_TREE_WORDS` | <Since v="unreleased" /> | The words it shows                     |

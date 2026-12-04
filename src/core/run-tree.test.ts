@@ -91,4 +91,17 @@ describe('runTree', () => {
       lane: 0,
     });
   });
+
+  it('places every run when parents loop, the runs in the loop as roots', () => {
+    const tree = runTree({
+      runs: [run('self', 'self'), run('a', 'b'), run('b', 'a'), run('c', 'a')],
+      turns: [],
+    });
+    expect(tree.nodes.map((node) => [node.run, node.depth])).toEqual([
+      ['self', 0],
+      ['a', 0],
+      ['c', 1],
+      ['b', 0],
+    ]);
+  });
 });

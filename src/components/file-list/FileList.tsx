@@ -6,14 +6,14 @@ export interface FileListWords {
   label: string;
   changes: Record<FileChange, string>;
   empty: string;
-  open: (path: string) => string;
+  open: (path: string, change: string) => string;
 }
 
 export const FILE_LIST_WORDS: FileListWords = {
   label: 'Files',
   changes: { added: 'Added', changed: 'Changed', removed: 'Removed', read: 'Read' },
   empty: 'No files.',
-  open: (path) => `Open ${path}`,
+  open: (path, change) => `Open ${path}, ${change.toLowerCase()}`,
 };
 
 export interface FileListProps {
@@ -39,12 +39,12 @@ export function FileList({ files, words }: FileListProps) {
           </>
         );
         return (
-          <li key={file.path} data-slot="file-list-item" data-change={file.change}>
+          <li key={`${file.change}:${file.path}`} data-slot="file-list-item" data-change={file.change}>
             {openFile && file.change !== 'removed' ? (
               <button
                 type="button"
                 data-slot="file-list-open"
-                aria-label={said.open(file.path)}
+                aria-label={said.open(file.path, said.changes[file.change])}
                 onClick={() => openFile(file.path)}
               >
                 {parts}
