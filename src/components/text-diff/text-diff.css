@@ -1,0 +1,89 @@
+@layer oriel {
+  [data-slot='text-diff'] {
+    margin: 0 0 var(--oriel-space-3);
+  }
+
+  [data-slot='text-diff-missing'],
+  [data-slot='text-diff-same'] {
+    margin: 0 0 var(--oriel-space-2);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='text-diff-lines'] {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-xs);
+    line-height: var(--oriel-line-tight);
+  }
+
+  [data-slot='text-diff-line'] {
+    display: grid;
+    grid-template-columns: 3.5em 3.5em max-content;
+    min-width: max-content;
+  }
+
+  [data-slot='text-diff-line'][data-kind='deleted'] {
+    background: color-mix(in oklab, var(--oriel-deleted) 55%, transparent);
+  }
+
+  [data-slot='text-diff-line'][data-kind='inserted'] {
+    background: color-mix(in oklab, var(--oriel-inserted) 55%, transparent);
+  }
+
+  [data-slot='text-diff-number'] {
+    padding: 0 var(--oriel-space-2);
+    color: var(--muted-foreground);
+    text-align: end;
+    user-select: none;
+  }
+
+  [data-slot='text-diff-text'] {
+    padding: 0 var(--oriel-space-2);
+    font-family: inherit;
+    white-space: pre;
+  }
+
+  [data-slot='text-diff-line'][data-kind='deleted'] [data-slot='text-diff-text']::before {
+    content: '−';
+    content: '−' / '';
+    margin-inline-end: var(--oriel-space-1);
+  }
+
+  [data-slot='text-diff-line'][data-kind='inserted'] [data-slot='text-diff-text']::before {
+    content: '+';
+    content: '+' / '';
+    margin-inline-end: var(--oriel-space-1);
+  }
+
+  [data-slot='text-diff-inserted'] {
+    background: var(--oriel-inserted);
+    color: var(--oriel-inserted-foreground);
+    text-decoration: none;
+  }
+
+  [data-slot='text-diff-deleted'] {
+    background: var(--oriel-deleted);
+    color: var(--oriel-deleted-foreground);
+  }
+
+  [data-slot='text-diff-fold-summary'] {
+    padding: 0 var(--oriel-space-2);
+    color: var(--muted-foreground);
+    font-family: var(--oriel-font-sans);
+    cursor: pointer;
+  }
+
+  [data-slot='text-diff-fold-summary']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='text-diff-inserted'] {
+      text-decoration: underline;
+    }
+  }
+}

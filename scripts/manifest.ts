@@ -18,10 +18,10 @@ const cellsOf = (line: string): string[] =>
 export const SLOT = /(?:data-slot="|\bslot="|'data-slot': ')([a-z][a-z-]*)["']/g;
 const ATTRIBUTE = /\b(data-(?!slot\b|oriel-)[a-z][a-z-]*)=[{"]|'(data-(?!slot'|oriel-)[a-z][a-z-]*)':/g;
 
-const plain = (cell: string): string => {
-  const code = /^`+ ?([\s\S]*?) ?`+$/.exec(cell);
-  return code ? code[1]! : cell;
-};
+const plain = (cell: string): string =>
+  cell.replaceAll(/(`+)(?!`)([\s\S]*?[^`])\1(?!`)/g, (_whole, _fence: string, inner: string) =>
+    inner.replace(/^ ([\s\S]*) $/, '$1'),
+  );
 
 const sinceIn = (text: string): string => /<Since v="([^"]+)"/.exec(text)?.[1] ?? '';
 

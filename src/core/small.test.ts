@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { follow, startFollowing } from './follow.ts';
 import { elapsedMs, formatElapsed, formatSize, plural } from './format.ts';
 import { revealed } from './paced.ts';
-import { diffParagraphs, diffWords } from './diff.ts';
+import { diffLines, diffParagraphs, diffWords } from './diff.ts';
 
 describe('formatting', () => {
   it('says elapsed time in seconds, minutes and hours', () => {
@@ -122,6 +122,69 @@ describe('diffWords and diffParagraphs', () => {
     const start = performance.now();
     const parts = diffWords('a '.repeat(3000), 'b '.repeat(3000));
     expect(parts.map((part) => part.kind)).toEqual(['deleted', 'inserted', 'same']);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
+
+describe('diffLines', () => {
+  const TREE = '- main:\n  - heading "Cart" [level=1]\n  - list:\n    - listitem: Socks\n  - button "Pay"\n';
+
+  it('numbers each line on its side and keeps the indentation', () => {
+    const lines = diffLines(
+      TREE,
+      TREE.replace('    - listitem: Socks\n', '    - listitem: Socks\n    - listitem: Hat\n'),
+    );
+    expect(lines.map((line) => [line.kind, line.base, line.head])).toEqual([
+      ['same', 1, 1],
+      ['same', 2, 2],
+      ['same', 3, 3],
+      ['same', 4, 4],
+      ['inserted', undefined, 5],
+      ['same', 5, 6],
+    ]);
+    expect(lines[4]!.text).toBe('    - listitem: Hat');
+  });
+
+  it('diffs a changed line word by word when it pairs with one like it', () => {
+    const lines = diffLines(TREE, TREE.replace('button "Pay"', 'button "Pay now"'));
+    expect(lines.slice(4)).toEqual([
+      {
+        kind: 'deleted',
+        text: '  - button "Pay"',
+        base: 5,
+        parts: [
+          { kind: 'same', text: '  - button ' },
+          { kind: 'deleted', text: '"Pay"' },
+        ],
+      },
+      {
+        kind: 'inserted',
+        text: '  - button "Pay now"',
+        head: 5,
+        parts: [
+          { kind: 'same', text: '  - button ' },
+          { kind: 'inserted', text: '"Pay now"' },
+        ],
+      },
+    ]);
+  });
+
+  it('leaves lines unlike each other whole, and reads an empty side as no lines', () => {
+    expect(diffLines('alpha beta', 'gamma delta')).toEqual([
+      { kind: 'deleted', text: 'alpha beta', base: 1 },
+      { kind: 'inserted', text: 'gamma delta', head: 1 },
+    ]);
+    expect(diffLines('', 'one\r\ntwo')).toEqual([
+      { kind: 'inserted', text: 'one', head: 1 },
+      { kind: 'inserted', text: 'two', head: 2 },
+    ]);
+    expect(diffLines('same\n', 'same')).toEqual([{ kind: 'same', text: 'same', base: 1, head: 1 }]);
+  });
+
+  it('caps the line table', () => {
+    const start = performance.now();
+    const many = (word: string) => Array.from({ length: 2000 }, (_, at) => `${word} ${at}`).join('\n');
+    expect(diffLines(many('before'), many('after'))).toHaveLength(4000);
     expect(performance.now() - start).toBeLessThan(1000);
   });
 });

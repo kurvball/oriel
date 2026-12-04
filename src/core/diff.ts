@@ -160,3 +160,76 @@ export function diffParagraphs(before: string, after: string): DiffPart[][] {
   }
   return [...head, ...middle, ...tail];
 }
+
+export interface DiffLine {
+  kind: 'same' | 'inserted' | 'deleted';
+  text: string;
+  base?: number;
+  head?: number;
+  parts?: DiffPart[];
+}
+
+const linesOf = (text: string): string[] => {
+  const lines = text.replaceAll(/\r\n?/g, '\n').split('\n');
+  if (lines.at(-1) === '') lines.pop();
+  return lines;
+};
+
+function paired(deleted: DiffLine[], inserted: DiffLine[]): DiffLine[] {
+  const count = Math.min(deleted.length, inserted.length);
+  for (let at = 0; at < count; at += 1) {
+    const before = deleted[at]!;
+    const after = inserted[at]!;
+    if (!alike(wordsOf(before.text), wordsOf(after.text))) continue;
+    const parts = diffWords(before.text, after.text);
+    before.parts = parts.filter((part) => part.kind !== 'inserted');
+    after.parts = parts.filter((part) => part.kind !== 'deleted');
+  }
+  return [...deleted, ...inserted];
+}
+
+export function diffLines(before: string, after: string): DiffLine[] {
+  const a = linesOf(before);
+  const b = linesOf(after);
+  const { start, endA, endB } = trimmed(a, b, (x, y) => x === y);
+  const out: DiffLine[] = a
+    .slice(0, start)
+    .map((text, at) => ({ kind: 'same', text, base: at + 1, head: at + 1 }));
+  const x = a.slice(start, endA);
+  const y = b.slice(start, endB);
+  const table = x.length * y.length > LIMIT ? null : lcs(x.length, y.length, (i, j) => x[i] === y[j]);
+  let deleted: DiffLine[] = [];
+  let inserted: DiffLine[] = [];
+  const flush = () => {
+    out.push(...paired(deleted, inserted));
+    deleted = [];
+    inserted = [];
+  };
+  let i = 0;
+  let j = 0;
+  while (i < x.length || j < y.length) {
+    if (table && i < x.length && j < y.length && x[i] === y[j]) {
+      flush();
+      out.push({ kind: 'same', text: x[i]!, base: start + i + 1, head: start + j + 1 });
+      i += 1;
+      j += 1;
+    } else if (i < x.length && (j === y.length || !table || table[i + 1]![j]! >= table[i]![j + 1]!)) {
+      deleted.push({ kind: 'deleted', text: x[i]!, base: start + i + 1 });
+      i += 1;
+    } else {
+      inserted.push({ kind: 'inserted', text: y[j]!, head: start + j + 1 });
+      j += 1;
+    }
+  }
+  flush();
+  const shift = endB - endA;
+  out.push(
+    ...a.slice(endA).map((text, at): DiffLine => ({
+      kind: 'same',
+      text,
+      base: endA + at + 1,
+      head: endA + shift + at + 1,
+    })),
+  );
+  return out;
+}

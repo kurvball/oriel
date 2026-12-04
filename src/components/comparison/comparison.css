@@ -1,0 +1,187 @@
+@layer oriel {
+  [data-slot='comparison'] {
+    display: grid;
+    gap: var(--oriel-space-2);
+    margin: 0 0 var(--oriel-space-4);
+  }
+
+  [data-slot='comparison-caption'] {
+    font-size: var(--oriel-text-sm);
+    font-weight: 600;
+  }
+
+  [data-slot='comparison-modes'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--oriel-space-1);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  [data-slot='comparison-modes-label'] {
+    float: inline-start;
+    margin-inline-end: var(--oriel-space-2);
+    padding: 0;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='comparison-mode'] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--oriel-target-min);
+    padding: 0 var(--oriel-space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+    font-size: var(--oriel-text-sm);
+    cursor: pointer;
+  }
+
+  [data-slot='comparison-mode'] input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  [data-slot='comparison-mode']:has(input:checked) {
+    border-color: var(--foreground);
+    background: var(--accent);
+    color: var(--accent-foreground);
+    font-weight: 600;
+  }
+
+  [data-slot='comparison-mode']:has(input:focus-visible),
+  [data-slot='comparison-stage']:has([data-slot='comparison-split']:focus-visible),
+  [data-slot='comparison-fade'] input:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  [data-slot='comparison-mode']:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  [data-slot='comparison-why'] {
+    margin: 0;
+  }
+
+  [data-slot='comparison-sizes'] {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='comparison-sides'] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: var(--oriel-space-3);
+    align-items: start;
+  }
+
+  [data-slot='comparison-side-label'],
+  [data-slot='comparison-ends'] {
+    margin: 0 0 var(--oriel-space-1);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='comparison-ends'] {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  [data-slot='comparison-frame'] {
+    position: relative;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+  }
+
+  [data-slot='comparison-frame'] > [data-slot='changed-areas'] {
+    inline-size: auto;
+  }
+
+  [data-slot='comparison-image'],
+  [data-slot='comparison-picture'] {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  [data-slot='comparison-missing'] {
+    margin: 0;
+    padding: var(--oriel-space-5) var(--oriel-space-4);
+    border: 1px dashed var(--border);
+    border-radius: var(--oriel-radius-md);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+    text-align: center;
+  }
+
+  [data-slot='comparison-stage'] {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+  }
+
+  [data-slot='comparison-divider'] {
+    stroke: var(--oriel-working);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  [data-slot='comparison-area'][data-side='base'] {
+    stroke-dasharray: 6 4;
+  }
+
+  [data-slot='comparison-split'] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    appearance: none;
+  }
+
+  [data-slot='comparison-split']::-webkit-slider-thumb {
+    width: 1px;
+    height: 100%;
+    appearance: none;
+  }
+
+  [data-slot='comparison-split']::-moz-range-thumb {
+    width: 1px;
+    height: 100%;
+    border: 0;
+  }
+
+  [data-slot='comparison-fade'] {
+    display: flex;
+    align-items: center;
+    gap: var(--oriel-space-2);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='comparison-mode']:has(input:checked) {
+      border-width: 2px;
+      border-color: Highlight;
+    }
+
+    [data-slot='comparison-divider'] {
+      stroke: Highlight;
+    }
+  }
+}

@@ -44,7 +44,9 @@ describe('oriel list and oriel show', () => {
     expect(main(['list', 'Thread']).code).toBe(2);
     expect(main(['list', '--group', 'Widgets'])).toMatchObject({
       code: 1,
-      err: expect.stringContaining('the groups are Conversation, Decisions, Documents, Runs or Status'),
+      err: expect.stringContaining(
+        'the groups are Comparisons, Conversation, Decisions, Documents, Runs or Status',
+      ),
     });
     expect(main(['mcp', 'extra'])).toMatchObject({ code: 2, err: expect.stringContaining('not “extra”') });
   });

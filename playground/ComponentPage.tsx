@@ -22,7 +22,11 @@ export function ComponentPage({ entry, story: wanted }: { entry: Entry; story?: 
       {story && (
         <section className="story" aria-labelledby="story-name">
           <h2 id="story-name">{story.name}</h2>
-          <div className="frame" data-story={`${entry.slug}--${story.slug}`}>
+          <div
+            key={`${entry.slug}--${story.slug}`}
+            className="frame"
+            data-story={`${entry.slug}--${story.slug}`}
+          >
             <HostProvider>
               {story.render ? story.render(story.args) : <Component {...story.args} />}
             </HostProvider>

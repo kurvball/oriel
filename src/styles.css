@@ -21,6 +21,10 @@
 @import './components/ask-list/ask-list.css';
 @import './components/decided/decided.css';
 @import './components/prose-diff/prose-diff.css';
+@import './components/changed-areas/changed-areas.css';
+@import './components/comparison/comparison.css';
+@import './components/differences/differences.css';
+@import './components/text-diff/text-diff.css';
 @import './components/selection-ask/selection-ask.css';
 @import './components/callout/callout.css';
 @import './components/quote/quote.css';

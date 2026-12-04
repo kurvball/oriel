@@ -1,5 +1,548 @@
 [
   {
+    "name": "Comparison",
+    "group": "Comparisons",
+    "summary": "One figure for a base and a head, such as two screenshots of a page in one colour scheme.",
+    "description": "One figure for a base and a head, such as two screenshots of a page in one colour scheme. It shows them side by side, or on one stage with a slider or an overlay, chosen in a radio group, so the arrow keys move between modes. The slider is a range input across the whole stage: a pointer drags it from anywhere, and the arrow keys, Home and End move it. Sides of different sizes anchor at the top left, and the stage covers both. Slider and overlay need a screenshot on both sides; with a side missing or live, only side by side is offered, and a line says why. Side by side scales both screenshots to one width, so a line says when their sizes differ. A partial `modes` in `words` keeps the defaults it leaves out.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<Comparison caption=\"Light\" base={piece.light.base} head={piece.light.head} />",
+    "props": [
+      {
+        "name": "base",
+        "type": "ComparisonSide or null",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The base: a screenshot, a live node with its label, or nothing"
+      },
+      {
+        "name": "head",
+        "type": "ComparisonSide or null",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The head, the same way"
+      },
+      {
+        "name": "caption",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What the pair is, such as its colour scheme or step"
+      },
+      {
+        "name": "mode",
+        "type": "'side-by-side', 'slider' or 'overlay'",
+        "default": "the mode chosen",
+        "required": false,
+        "since": "unreleased",
+        "does": "The mode, when the app keeps it"
+      },
+      {
+        "name": "defaultMode",
+        "type": "'side-by-side', 'slider' or 'overlay'",
+        "default": "'side-by-side'",
+        "required": false,
+        "since": "unreleased",
+        "does": "The mode it starts in"
+      },
+      {
+        "name": "onModeChange",
+        "type": "(mode: ComparisonMode) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Called with the mode chosen"
+      },
+      {
+        "name": "split",
+        "type": "number, 0 to 100",
+        "default": "the split chosen",
+        "required": false,
+        "since": "unreleased",
+        "does": "Where the slider divides base, on the left, from head"
+      },
+      {
+        "name": "defaultSplit",
+        "type": "number, 0 to 100",
+        "default": "50",
+        "required": false,
+        "since": "unreleased",
+        "does": "Where the slider starts"
+      },
+      {
+        "name": "onSplitChange",
+        "type": "(split: number) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Called as the slider moves"
+      },
+      {
+        "name": "fade",
+        "type": "number, 0 to 100",
+        "default": "the opacity chosen",
+        "required": false,
+        "since": "unreleased",
+        "does": "The head's opacity over the base in overlay"
+      },
+      {
+        "name": "defaultFade",
+        "type": "number, 0 to 100",
+        "default": "50",
+        "required": false,
+        "since": "unreleased",
+        "does": "The opacity it starts at"
+      },
+      {
+        "name": "onFadeChange",
+        "type": "(fade: number) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Called as the opacity changes"
+      },
+      {
+        "name": "words",
+        "type": "Partial<ComparisonWords>",
+        "default": "COMPARISON_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "mode",
+        "default": "Compare as"
+      },
+      {
+        "name": "modes",
+        "default": "{ 'side-by-side': 'Side by side', slider: 'Slider', overlay: 'Overlay' }"
+      },
+      {
+        "name": "base",
+        "default": "Base"
+      },
+      {
+        "name": "head",
+        "default": "Head"
+      },
+      {
+        "name": "noBase",
+        "default": "Not on the base"
+      },
+      {
+        "name": "noHead",
+        "default": "Not on the head"
+      },
+      {
+        "name": "needsShots",
+        "default": "Slider and overlay need a screenshot on both sides."
+      },
+      {
+        "name": "split",
+        "default": "Where the base gives way to the head"
+      },
+      {
+        "name": "fade",
+        "default": "Head’s opacity"
+      },
+      {
+        "name": "picture",
+        "default": "(base, head) => `Base, ${base}; head, ${head}`"
+      },
+      {
+        "name": "sizes",
+        "default": "(base, head) => `Sizes differ: the base is ${base.width} × ${base.height}, the head ${head.width} × ${head.height}.`"
+      }
+    ],
+    "slots": [
+      "comparison-missing",
+      "comparison-frame",
+      "comparison-image",
+      "comparison-area",
+      "comparison-picture-image",
+      "comparison-picture",
+      "comparison-layer",
+      "comparison-divider",
+      "comparison-areas",
+      "comparison",
+      "comparison-caption",
+      "comparison-modes",
+      "comparison-modes-label",
+      "comparison-mode",
+      "comparison-why",
+      "comparison-sizes",
+      "comparison-sides",
+      "comparison-side",
+      "comparison-side-label",
+      "comparison-ends",
+      "comparison-end",
+      "comparison-stage",
+      "comparison-split",
+      "comparison-fade",
+      "comparison-fade-label"
+    ],
+    "attributes": [
+      "data-changed",
+      "data-live",
+      "data-missing",
+      "data-mode",
+      "data-side",
+      "data-sizes"
+    ],
+    "states": [
+      {
+        "name": "SideBySide",
+        "page": "#/c/comparison/side-by-side"
+      },
+      {
+        "name": "Slider",
+        "page": "#/c/comparison/slider"
+      },
+      {
+        "name": "Overlay",
+        "page": "#/c/comparison/overlay"
+      },
+      {
+        "name": "SizesDiffer",
+        "page": "#/c/comparison/sizes-differ"
+      },
+      {
+        "name": "Same",
+        "page": "#/c/comparison/same"
+      },
+      {
+        "name": "NotOnTheBase",
+        "page": "#/c/comparison/not-on-the-base"
+      },
+      {
+        "name": "NotOnTheHead",
+        "page": "#/c/comparison/not-on-the-head"
+      },
+      {
+        "name": "NeitherRan",
+        "page": "#/c/comparison/neither-ran"
+      },
+      {
+        "name": "Live",
+        "page": "#/c/comparison/live"
+      }
+    ],
+    "page": "#/c/comparison",
+    "docs": "https://oriel.kurvball.ca/reference/components/comparisons/#comparison"
+  },
+  {
+    "name": "ChangedAreas",
+    "group": "Comparisons",
+    "summary": "The areas that changed in an image, drawn as boxes over it.",
+    "description": "The areas that changed in an image, drawn as boxes over it. The areas are in the image's own pixels, so nothing is measured, and the boxes scale with the image. A screen reader hears how many areas changed and their labels, once.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<ChangedAreas width={1280} height={2400} areas={areas}>\n  <img src={headShot} alt=\"The checkout page\" width={1280} height={2400} />\n</ChangedAreas>",
+    "props": [
+      {
+        "name": "width",
+        "type": "number",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The image's width in pixels"
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The image's height in pixels"
+      },
+      {
+        "name": "areas",
+        "type": "ChangedArea[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Each area as `{ x, y, width, height, label? }`"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The image the boxes cover"
+      },
+      {
+        "name": "words",
+        "type": "Partial<ChangedAreasWords>",
+        "default": "CHANGED_AREAS_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it says"
+      }
+    ],
+    "words": [
+      {
+        "name": "summary",
+        "default": "(count, labels) => `${count} areas changed: ${labels.join('; ')}.`"
+      }
+    ],
+    "slots": [
+      "changed-areas",
+      "changed-areas-boxes",
+      "changed-areas-box",
+      "changed-areas-summary"
+    ],
+    "attributes": [
+      "data-changed"
+    ],
+    "states": [
+      {
+        "name": "OneArea",
+        "page": "#/c/changed-areas/one-area"
+      },
+      {
+        "name": "Several",
+        "page": "#/c/changed-areas/several"
+      },
+      {
+        "name": "NoAreas",
+        "page": "#/c/changed-areas/no-areas"
+      }
+    ],
+    "page": "#/c/changed-areas",
+    "docs": "https://oriel.kurvball.ca/reference/components/comparisons/#changedareas"
+  },
+  {
+    "name": "Differences",
+    "group": "Comparisons",
+    "summary": "What differs between a base and a head that isn't a picture, as a table: where, the base's value and the head's.",
+    "description": "What differs between a base and a head that isn't a picture, as a table: where, the base's value and the head's. The words removed are marked in the base and the words added in the head, each with a word for screen readers. A row found in several places says how many.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<Differences rows={[{ path: '$.items[*].price', base: '12.50', head: '12.5', count: 3 }]} />",
+    "props": [
+      {
+        "name": "rows",
+        "type": "Difference[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Each as `{ path, base, head, count? }`, `null` for a side missing"
+      },
+      {
+        "name": "setAside",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "A line under the table on what the comparison left out"
+      },
+      {
+        "name": "words",
+        "type": "Partial<DifferencesWords>",
+        "default": "DIFFERENCES_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Differences"
+      },
+      {
+        "name": "where",
+        "default": "Where"
+      },
+      {
+        "name": "base",
+        "default": "Base"
+      },
+      {
+        "name": "head",
+        "default": "Head"
+      },
+      {
+        "name": "absent",
+        "default": "(absent)"
+      },
+      {
+        "name": "places",
+        "default": "(count) => `(${count} places)`"
+      },
+      {
+        "name": "none",
+        "default": "No differences."
+      },
+      {
+        "name": "removed",
+        "default": "Removed: "
+      },
+      {
+        "name": "added",
+        "default": "Added: "
+      }
+    ],
+    "slots": [
+      "differences-absent",
+      "differences-value",
+      "differences-deleted",
+      "differences-word",
+      "differences-inserted",
+      "differences-row",
+      "differences-path",
+      "differences-places",
+      "differences-base",
+      "differences-head",
+      "differences",
+      "differences-none",
+      "differences-table",
+      "differences-label",
+      "differences-set-aside"
+    ],
+    "attributes": [
+      "data-changed"
+    ],
+    "states": [
+      {
+        "name": "Rows",
+        "page": "#/c/differences/rows"
+      },
+      {
+        "name": "OneRow",
+        "page": "#/c/differences/one-row"
+      },
+      {
+        "name": "None",
+        "page": "#/c/differences/none"
+      }
+    ],
+    "page": "#/c/differences",
+    "docs": "https://oriel.kurvball.ca/reference/components/comparisons/#differences"
+  },
+  {
+    "name": "TextDiff",
+    "group": "Comparisons",
+    "summary": "Two texts compared line by line, such as two accessibility trees, with each line's number on each side and its indentation kept.",
+    "description": "Two texts compared line by line, such as two accessibility trees, with each line's number on each side and its indentation kept. A removed line beside an added one like it shows which words changed. Unchanged lines beyond `context` around each change fold into a disclosure, so nothing is lost.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<TextDiff base={baseTree} head={headTree} context={3} />",
+    "props": [
+      {
+        "name": "base",
+        "type": "string or null",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The text on the base, `null` when there is none"
+      },
+      {
+        "name": "head",
+        "type": "string or null",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The text on the head, `null` when there is none"
+      },
+      {
+        "name": "context",
+        "type": "number",
+        "default": "3",
+        "required": false,
+        "since": "unreleased",
+        "does": "How many unchanged lines stay around each change"
+      },
+      {
+        "name": "words",
+        "type": "Partial<TextDiffWords>",
+        "default": "TEXT_DIFF_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Changes by line"
+      },
+      {
+        "name": "same",
+        "default": "No changes."
+      },
+      {
+        "name": "unchanged",
+        "default": "(count) => `${count} unchanged lines`"
+      },
+      {
+        "name": "removed",
+        "default": "Removed: "
+      },
+      {
+        "name": "added",
+        "default": "Added: "
+      },
+      {
+        "name": "noBase",
+        "default": "Not on the base."
+      },
+      {
+        "name": "noHead",
+        "default": "Not on the head."
+      }
+    ],
+    "slots": [
+      "text-diff-line",
+      "text-diff-number",
+      "text-diff-text",
+      "text-diff-word",
+      "text-diff-deleted",
+      "text-diff-inserted",
+      "text-diff",
+      "text-diff-missing",
+      "text-diff-same",
+      "text-diff-lines",
+      "text-diff-fold",
+      "text-diff-fold-summary"
+    ],
+    "attributes": [
+      "data-changed",
+      "data-kind",
+      "data-missing"
+    ],
+    "states": [
+      {
+        "name": "Changed",
+        "page": "#/c/text-diff/changed"
+      },
+      {
+        "name": "AllContext",
+        "page": "#/c/text-diff/all-context"
+      },
+      {
+        "name": "Same",
+        "page": "#/c/text-diff/same"
+      },
+      {
+        "name": "NotOnTheBase",
+        "page": "#/c/text-diff/not-on-the-base"
+      },
+      {
+        "name": "NotOnTheHead",
+        "page": "#/c/text-diff/not-on-the-head"
+      }
+    ],
+    "page": "#/c/text-diff",
+    "docs": "https://oriel.kurvball.ca/reference/components/comparisons/#textdiff"
+  },
+  {
     "name": "LiveLine",
     "group": "Conversation",
     "summary": "One line that says what an agent is doing now, for how long, with a Stop button when you give it `onStop`.",
@@ -18,7 +561,7 @@
       },
       {
         "name": "state",
-        "type": "'working'` or `'waiting'",
+        "type": "'working' or 'waiting'",
         "default": "'working'",
         "required": false,
         "since": "0.1.0",
@@ -129,7 +672,7 @@
       },
       {
         "name": "depth",
-        "type": "'full'` or `'quiet'",
+        "type": "'full' or 'quiet'",
         "default": "'full'",
         "required": false,
         "since": "0.2.0",
@@ -137,7 +680,7 @@
       },
       {
         "name": "markdown",
-        "type": "'safe'`, `'full'` or `false",
+        "type": "'safe', 'full' or false",
         "default": "'safe'",
         "required": false,
         "since": "0.2.0",
@@ -207,7 +750,7 @@
       },
       {
         "name": "said",
-        "default": "`` (speaker, text) => `${speaker}: ${text}` ``, cut at 600 characters"
+        "default": "(speaker, text) => `${speaker}: ${text}`, cut at 600 characters"
       }
     ],
     "slots": [
@@ -261,7 +804,7 @@
       },
       {
         "name": "depth",
-        "type": "'full'` or `'quiet'",
+        "type": "'full' or 'quiet'",
         "default": "'full'",
         "required": false,
         "since": "0.2.0",
@@ -269,7 +812,7 @@
       },
       {
         "name": "markdown",
-        "type": "'safe'`, `'full'` or `false",
+        "type": "'safe', 'full' or false",
         "default": "'safe'",
         "required": false,
         "since": "0.2.0",
@@ -410,7 +953,7 @@
       },
       {
         "name": "markdown",
-        "type": "'safe'`, `'full'` or `false",
+        "type": "'safe', 'full' or false",
         "default": "'safe'",
         "required": false,
         "since": "0.2.0",
@@ -476,7 +1019,7 @@
       },
       {
         "name": "profile",
-        "type": "'safe'` or `'full'",
+        "type": "'safe' or 'full'",
         "default": "'safe'",
         "required": false,
         "since": "0.2.0",
@@ -506,7 +1049,7 @@
       },
       {
         "name": "alerts",
-        "default": "Note`, `Tip`, `Important`, `Warning`, `Caution"
+        "default": "Note, Tip, Important, Warning, Caution"
       },
       {
         "name": "taskDone",
@@ -643,7 +1186,7 @@
       },
       {
         "name": "label",
-        "default": "(language) => `${language} code` ``, or `Code"
+        "default": "(language) => `${language} code`, or Code"
       }
     ],
     "slots": [
@@ -700,7 +1243,7 @@
       },
       {
         "name": "depth",
-        "type": "'full'` or `'quiet'",
+        "type": "'full' or 'quiet'",
         "default": "'full'",
         "required": false,
         "since": "0.2.0",
@@ -810,7 +1353,7 @@
       },
       {
         "name": "states",
-        "default": "Running`, `Done`, `Failed`, `Refused"
+        "default": "Running, Done, Failed, Refused"
       },
       {
         "name": "output",
@@ -1095,7 +1638,7 @@
       },
       {
         "name": "kind",
-        "type": "'file'`, `'image'` or `'text'",
+        "type": "'file', 'image' or 'text'",
         "default": "'file'",
         "required": false,
         "since": "0.2.0",
@@ -1111,7 +1654,7 @@
       },
       {
         "name": "state",
-        "type": "'ready'`, `'uploading'` or `'failed'",
+        "type": "'ready', 'uploading' or 'failed'",
         "default": "'ready'",
         "required": false,
         "since": "0.2.0",
@@ -1161,7 +1704,7 @@
     "words": [
       {
         "name": "kinds",
-        "default": "File`, `Image`, `Text"
+        "default": "File, Image, Text"
       },
       {
         "name": "uploading",
@@ -1228,7 +1771,7 @@
     "props": [
       {
         "name": "kind",
-        "type": "one of `STATE_KINDS`",
+        "type": "one of STATE_KINDS",
         "default": null,
         "required": true,
         "since": "0.2.0",
@@ -1270,7 +1813,7 @@
     "words": [
       {
         "name": "titles",
-        "default": "one title for each kind, such as `You're offline`"
+        "default": "one title for each kind, such as You're offline"
       },
       {
         "name": "says",
@@ -1336,7 +1879,7 @@
     "props": [
       {
         "name": "kind",
-        "type": "'transient'`, `'deterministic'`, `'stopped'` or `'limit'",
+        "type": "'transient', 'deterministic', 'stopped' or 'limit'",
         "default": null,
         "required": true,
         "since": "0.2.0",
@@ -1760,7 +2303,7 @@
       },
       {
         "name": "level",
-        "type": "2` to `6",
+        "type": "2 to 6",
         "default": "3",
         "required": false,
         "since": "0.3.0",
@@ -1782,11 +2325,11 @@
       },
       {
         "name": "groups",
-        "default": "Blocked on you`, `Going ahead`, `Your call"
+        "default": "Blocked on you, Going ahead, Your call"
       },
       {
         "name": "explains",
-        "default": "one sentence per group, such as `Work stops until you answer.`"
+        "default": "one sentence per group, such as Work stops until you answer."
       },
       {
         "name": "count",
@@ -1947,7 +2490,7 @@
       },
       {
         "name": "selection",
-        "type": "{ text, rect }` or `null",
+        "type": "{ text, rect } or null",
         "default": "the person's selection",
         "required": false,
         "since": "0.3.0",
@@ -2005,7 +2548,7 @@
       },
       {
         "name": "quote",
-        "default": "`` (text) => `“${text}”` ``, cut at 120 characters"
+        "default": "(text) => `“${text}”`, cut at 120 characters"
       }
     ],
     "slots": [
@@ -2078,11 +2621,11 @@
       },
       {
         "name": "inserted",
-        "default": "Added:"
+        "default": "Added: "
       },
       {
         "name": "deleted",
-        "default": "Removed:"
+        "default": "Removed: "
       },
       {
         "name": "unchanged",
@@ -2144,7 +2687,7 @@
       },
       {
         "name": "level",
-        "type": "1` or `2",
+        "type": "1 or 2",
         "default": "2",
         "required": false,
         "since": "1.0.0",
@@ -2152,7 +2695,7 @@
       },
       {
         "name": "markdown",
-        "type": "'safe'` or `'full'",
+        "type": "'safe' or 'full'",
         "default": "'full'",
         "required": false,
         "since": "1.0.0",
@@ -2186,7 +2729,7 @@
     "words": [
       {
         "name": "states",
-        "default": "Draft`, `Writing`, `Ready"
+        "default": "Draft, Writing, Ready"
       },
       {
         "name": "empty",
@@ -2256,7 +2799,7 @@
       },
       {
         "name": "level",
-        "type": "2`, `3` or `4",
+        "type": "2, 3 or 4",
         "default": "3",
         "required": false,
         "since": "1.0.0",
@@ -2264,7 +2807,7 @@
       },
       {
         "name": "markdown",
-        "type": "'safe'` or `'full'",
+        "type": "'safe' or 'full'",
         "default": "'full'",
         "required": false,
         "since": "1.0.0",
@@ -2359,7 +2902,7 @@
     "props": [
       {
         "name": "tone",
-        "type": "'note'`, `'tip'`, `'important'`, `'warning'` or `'caution'",
+        "type": "'note', 'tip', 'important', 'warning' or 'caution'",
         "default": "'note'",
         "required": false,
         "since": "1.0.0",
@@ -2393,7 +2936,7 @@
     "words": [
       {
         "name": "tones",
-        "default": "Note`, `Tip`, `Important`, `Warning`, `Caution"
+        "default": "Note, Tip, Important, Warning, Caution"
       }
     ],
     "slots": [
@@ -2624,7 +3167,7 @@
       },
       {
         "name": "changes",
-        "default": "Added`, `Changed`, `Removed`, `Read"
+        "default": "Added, Changed, Removed, Read"
       },
       {
         "name": "empty",
@@ -2632,7 +3175,7 @@
       },
       {
         "name": "open",
-        "default": "`` (path, change) => `Open ${path}, ${change}` ``, the change in lowercase"
+        "default": "(path, change) => `Open ${path}, ${change}`, the change in lowercase"
       }
     ],
     "slots": [
@@ -2790,7 +3333,7 @@
       },
       {
         "name": "layout",
-        "type": "'tree'` or `'list'",
+        "type": "'tree' or 'list'",
         "default": "by width",
         "required": false,
         "since": "1.0.0",
@@ -2828,7 +3371,7 @@
       },
       {
         "name": "joins",
-        "default": "one line per quorum, such as `joins when every run beside it is done`"
+        "default": "one line per quorum, such as joins when every run beside it is done"
       }
     ],
     "slots": [
@@ -2898,7 +3441,7 @@
     "props": [
       {
         "name": "status",
-        "type": "a run state, or `blocked`, `going-ahead`, `your-call`",
+        "type": "a run state, or blocked, going-ahead, your-call",
         "default": null,
         "required": true,
         "since": "0.3.0",
@@ -2924,7 +3467,7 @@
     "words": [
       {
         "name": "statuses",
-        "default": "Working`, `Waiting on you`, `Done`, `Failed`, `Stopped`, `Blocked`, `Going ahead`, `Your call"
+        "default": "Working, Waiting on you, Done, Failed, Stopped, Blocked, Going ahead, Your call"
       }
     ],
     "slots": [
@@ -3072,11 +3615,11 @@
       },
       {
         "name": "states",
-        "default": "Done`, `Now`, `Next`, `Held"
+        "default": "Done, Now, Next, Held"
       },
       {
         "name": "where",
-        "default": "`` (at, count, label, state) => `Phase ${at} of ${count}: ${label}, held` ``, without `, held` unless it is"
+        "default": "(at, count, label, state) => `Phase ${at} of ${count}: ${label}, held`, without , held unless it is"
       }
     ],
     "slots": [
@@ -3132,7 +3675,7 @@
       },
       {
         "name": "waiting",
-        "type": "blocked`, `going-ahead` or `your-call",
+        "type": "blocked, going-ahead or your-call",
         "default": null,
         "required": false,
         "since": "0.3.0",
