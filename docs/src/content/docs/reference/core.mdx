@@ -94,18 +94,18 @@ and the next message starts it again.
 `readAs(run, line, at?)` reads a sub-agent's own transcript line into its run, `close(run)` ends that run at its last
 line, and `children` maps each sub-agent's run to its agent id, so you can find its transcript.
 
-| Option    | Type    | Default               | What it does                                                              |
-| --------- | ------- | --------------------- | ------------------------------------------------------------------------- |
-| `run`     | string  | the session's id      | The run's id                                                              |
-| `title`   | string  | `Claude Code session` | The run's title                                                           |
-| `person`  | string  | `You`                 | The person's name                                                         |
-| `agent`   | string  | `Claude`              | The agent's name                                                          |
-| `model`   | string  | the first message's   | The model the run names                                                   |
-| `started` | string  | none                  | The time to use before any line gives one                                 |
-| `details` | boolean | `false`               | Keeps the first 40 lines of each tool result                              |
-| `scrub`   | boolean | `true`                | Scrubs every event it returns                                             |
-| `partial` | boolean | `false`               | Adds an Agent SDK stream's text deltas as partial text, outside scrubbing |
-| `told`    | object  | none                  | The role the run's agent was given, as Cast's `toldLink` builds it        |
+| Option    | Type    | Default               | What it does                                                                             |
+| --------- | ------- | --------------------- | ---------------------------------------------------------------------------------------- |
+| `run`     | string  | the session's id      | The run's id                                                                             |
+| `title`   | string  | `Claude Code session` | The run's title                                                                          |
+| `person`  | string  | `You`                 | The person's name                                                                        |
+| `agent`   | string  | `Claude`              | The agent's name                                                                         |
+| `model`   | string  | the first message's   | The model the run names                                                                  |
+| `started` | string  | none                  | The time to use before any line gives one                                                |
+| `details` | boolean | `false`               | Keeps the first 40 lines of each tool result                                             |
+| `scrub`   | boolean | `true`                | Scrubs every event it returns                                                            |
+| `partial` | boolean | `false`               | Adds an Agent SDK stream's text deltas as partial text, outside scrubbing                |
+| `told`    | `Told`  | none                  | The role the run's agent was given: `{ role: { id, version, hash }, rendering, target }` |
 
 ```ts title="sdk.ts"
 const reader = claudeCodeReader({ run: 'session-1' });
