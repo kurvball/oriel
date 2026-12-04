@@ -30,6 +30,12 @@ export interface ComparisonWords {
   split: string;
   fade: string;
   picture: (base: string, head: string) => string;
+  sizes: (base: ComparisonSize, head: ComparisonSize) => string;
+}
+
+export interface ComparisonSize {
+  width: number;
+  height: number;
 }
 
 export const COMPARISON_WORDS: ComparisonWords = {
@@ -43,6 +49,8 @@ export const COMPARISON_WORDS: ComparisonWords = {
   split: 'Where the base gives way to the head',
   fade: 'Head’s opacity',
   picture: (base, head) => `Base, ${base}; head, ${head}`,
+  sizes: (base, head) =>
+    `Sizes differ: the base is ${base.width} × ${base.height}, the head ${head.width} × ${head.height}.`,
 };
 
 export interface ComparisonProps {
@@ -236,6 +244,11 @@ export function Comparison(props: ComparisonProps) {
       {!both && (
         <p data-slot="comparison-why" data-oriel-reason="" id={`${id}-why`}>
           {said.needsShots}
+        </p>
+      )}
+      {both && sizes === 'differ' && (
+        <p data-slot="comparison-sizes" data-oriel-reason="">
+          {said.sizes(base, head)}
         </p>
       )}
       {mode === 'side-by-side' || !both ? (

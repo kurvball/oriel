@@ -113,7 +113,7 @@ export function TextDiff({ base, head, context = 3, words }: TextDiffProps) {
     >
       {base === null && <p data-slot="text-diff-missing">{said.noBase}</p>}
       {head === null && <p data-slot="text-diff-missing">{said.noHead}</p>}
-      {!changed && <p data-slot="text-diff-same">{said.same}</p>}
+      {!changed && missing !== 'both' && <p data-slot="text-diff-same">{said.same}</p>}
       {lines.length > 0 && (
         <div data-slot="text-diff-lines">
           {pieces.map((piece, at) =>

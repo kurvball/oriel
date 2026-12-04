@@ -1,6 +1,8 @@
 @layer oriel {
   [data-slot='changed-areas'] {
     position: relative;
+    inline-size: fit-content;
+    max-inline-size: 100%;
   }
 
   [data-slot='changed-areas'] > img {

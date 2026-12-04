@@ -59,6 +59,7 @@ describe('Comparison', () => {
       <Comparison base={shot('/base.png')} head={shot('/head.png', 480)} defaultMode="slider" />,
     );
     expect(container.querySelector('[data-slot="comparison"]')?.getAttribute('data-sizes')).toBe('differ');
+    expect(screen.getByText('Sizes differ: the base is 640 × 400, the head 640 × 480.')).toBeTruthy();
     expect(container.querySelector('svg[data-slot="comparison-picture"]')?.getAttribute('viewBox')).toBe(
       '0 0 640 480',
     );

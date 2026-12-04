@@ -34,10 +34,10 @@ The verdict below marks a change nobody announced.
 
 <Since v="unreleased" />
 
-One figure for a base and a head, such as two screenshots of a page in one colour scheme. It shows them side by side, or on one stage with a slider or an overlay, chosen in a radio group, so the arrow keys move between modes. The slider is a range input across the whole stage: a pointer drags it from anywhere, and the arrow keys, Home and End move it. Sides of different sizes anchor at the top left, and the stage covers both. Slider and overlay need a screenshot on both sides; with a side missing or live, only side by side is offered, and a line says why.
+One figure for a base and a head, such as two screenshots of a page in one colour scheme. It shows them side by side, or on one stage with a slider or an overlay, chosen in a radio group, so the arrow keys move between modes. The slider is a range input across the whole stage: a pointer drags it from anywhere, and the arrow keys, Home and End move it. Sides of different sizes anchor at the top left, and the stage covers both. Slider and overlay need a screenshot on both sides; with a side missing or live, only side by side is offered, and a line says why. Side by side scales both screenshots to one width, so a line says when their sizes differ. A partial `modes` in `words` keeps the defaults it leaves out.
 
 ```tsx title="Comparison.tsx"
-<Comparison caption="Light" base={{ src: baseShot, alt, width: 1280, height: 2400 }} head={null} />
+<Comparison caption="Light" base={piece.light.base} head={piece.light.head} />
 ```
 
 | Prop            | Type                                        | Default            | Added in                 | What it does                                                   |
@@ -60,18 +60,19 @@ A `ComparisonShot` is `{ src, alt, width, height, areas? }`: the image, its text
 the areas that changed in it, in its own pixels. A `ComparisonLive` is `{ node, label }`: anything the app renders, such
 as a live frame, and its name.
 
-| Word         | Default                                               |
-| ------------ | ----------------------------------------------------- |
-| `mode`       | `Compare as`                                          |
-| `modes`      | `Side by side`, `Slider`, `Overlay`                   |
-| `base`       | `Base`                                                |
-| `head`       | `Head`                                                |
-| `noBase`     | `Not on the base`                                     |
-| `noHead`     | `Not on the head`                                     |
-| `needsShots` | `Slider and overlay need a screenshot on both sides.` |
-| `split`      | `Where the base gives way to the head`                |
-| `fade`       | `Head’s opacity`                                      |
-| `picture`    | `` (base, head) => `Base, ${base}; head, ${head}` ``  |
+| Word         | Default                                                                                                                    |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `mode`       | `Compare as`                                                                                                               |
+| `modes`      | `{ 'side-by-side': 'Side by side', slider: 'Slider', overlay: 'Overlay' }`                                                 |
+| `base`       | `Base`                                                                                                                     |
+| `head`       | `Head`                                                                                                                     |
+| `noBase`     | `Not on the base`                                                                                                          |
+| `noHead`     | `Not on the head`                                                                                                          |
+| `needsShots` | `Slider and overlay need a screenshot on both sides.`                                                                      |
+| `split`      | `Where the base gives way to the head`                                                                                     |
+| `fade`       | `Head’s opacity`                                                                                                           |
+| `picture`    | `` (base, head) => `Base, ${base}; head, ${head}` ``                                                                       |
+| `sizes`      | `` (base, head) => `Sizes differ: the base is ${base.width} × ${base.height}, the head ${head.width} × ${head.height}.` `` |
 
 ## `ChangedAreas`
 
@@ -93,9 +94,9 @@ The areas that changed in an image, drawn as boxes over it. The areas are in the
 | `children` | `ReactNode`                  | none                  | <Since v="unreleased" /> | The image the boxes cover                      |
 | `words`    | `Partial<ChangedAreasWords>` | `CHANGED_AREAS_WORDS` | <Since v="unreleased" /> | The words it says                              |
 
-| Word      | Default                                                     |
-| --------- | ----------------------------------------------------------- |
-| `summary` | `` (count, labels) => `2 areas changed: The Pay button.` `` |
+| Word      | Default                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------ |
+| `summary` | `` (count, labels) => `${count} areas changed: ${labels.join('; ')}.` ``, `1 area changed.` with one and no labels |
 
 ## `Differences`
 
@@ -142,12 +143,12 @@ Two texts compared line by line, such as two accessibility trees, with each line
 | `context` | number                   | `3`               | <Since v="unreleased" /> | How many unchanged lines stay around each change |
 | `words`   | `Partial<TextDiffWords>` | `TEXT_DIFF_WORDS` | <Since v="unreleased" /> | The words it shows                               |
 
-| Word        | Default                                     |
-| ----------- | ------------------------------------------- |
-| `label`     | `Changes by line`                           |
-| `same`      | `No changes.`                               |
-| `unchanged` | `` (count) => `${count} unchanged lines` `` |
-| `removed`   | `Removed: `                                 |
-| `added`     | `Added: `                                   |
-| `noBase`    | `Not on the base.`                          |
-| `noHead`    | `Not on the head.`                          |
+| Word        | Default                                                            |
+| ----------- | ------------------------------------------------------------------ |
+| `label`     | `Changes by line`                                                  |
+| `same`      | `No changes.`                                                      |
+| `unchanged` | `` (count) => `${count} unchanged lines` ``, or `1 unchanged line` |
+| `removed`   | `Removed: `                                                        |
+| `added`     | `Added: `                                                          |
+| `noBase`    | `Not on the base.`                                                 |
+| `noHead`    | `Not on the head.`                                                 |

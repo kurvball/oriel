@@ -166,8 +166,10 @@ await navigator.clipboard.writeText(markdownFromDoc(doc));
 `diffWords(before, after)` returns the parts of the text after, each `same`, `inserted` or `deleted`, word by word,
 spaces kept with their words. A change too long to compare word by word comes back as one deletion and one insertion.
 `diffParagraphs(before, after)` pairs paragraphs by what they share first, then diffs each changed pair word by word.
-`diffLines(before, after)` <Since v="unreleased" /> compares two texts line by line, each line with its number on each
-side; a removed line beside an added one like it carries its word diff in `parts`.
+`diffLines(before, after)` <Since v="unreleased" /> compares two texts line by line. Each `DiffLine` has its `kind`,
+its `text`, its number on the `base` and on the `head` (only one of them for a line removed or added), and, for a
+removed line beside an added one like it, the `parts` of its word diff. A change too long to compare line by line comes
+back as every removal, then every addition, still numbered.
 
 ```ts title="change.ts"
 diffWords('Gift messages at checkout.', 'Gift notes at checkout.');

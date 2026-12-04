@@ -48,11 +48,13 @@
 
   [data-slot='text-diff-line'][data-kind='deleted'] [data-slot='text-diff-text']::before {
     content: '−';
+    content: '−' / '';
     margin-inline-end: var(--oriel-space-1);
   }
 
   [data-slot='text-diff-line'][data-kind='inserted'] [data-slot='text-diff-text']::before {
     content: '+';
+    content: '+' / '';
     margin-inline-end: var(--oriel-space-1);
   }
 

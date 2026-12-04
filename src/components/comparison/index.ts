@@ -4,6 +4,7 @@ export {
   type ComparisonMode,
   type ComparisonProps,
   type ComparisonWords,
+  type ComparisonSize,
   type ComparisonLive,
   type ComparisonShot,
   type ComparisonSide,

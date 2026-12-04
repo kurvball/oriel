@@ -24,6 +24,13 @@ describe('the component manifest', () => {
       expect(component.states.length, component.name).toBeGreaterThan(0);
       expect(component.slots.length, component.name).toBeGreaterThan(0);
     }
+    const word = (component: string, name: string) =>
+      components.find((each) => each.name === component)?.words.find((each) => each.name === name)?.default;
+    expect(word('StatusWord', 'statuses')).toBe(
+      'Working, Waiting on you, Done, Failed, Stopped, Blocked, Going ahead, Your call',
+    );
+    expect(word('Steps', 'count')).toBe('(count) => `${count} steps`');
+    expect(word('TextDiff', 'unchanged')).toBe('(count) => `${count} unchanged lines`, or 1 unchanged line');
     expect(components.find((each) => each.name === 'SelectionAsk')?.import).toBe(
       '@kurvball/oriel/selection-ask',
     );

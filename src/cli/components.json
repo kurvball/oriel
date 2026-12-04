@@ -3,10 +3,10 @@
     "name": "Comparison",
     "group": "Comparisons",
     "summary": "One figure for a base and a head, such as two screenshots of a page in one colour scheme.",
-    "description": "One figure for a base and a head, such as two screenshots of a page in one colour scheme. It shows them side by side, or on one stage with a slider or an overlay, chosen in a radio group, so the arrow keys move between modes. The slider is a range input across the whole stage: a pointer drags it from anywhere, and the arrow keys, Home and End move it. Sides of different sizes anchor at the top left, and the stage covers both. Slider and overlay need a screenshot on both sides; with a side missing or live, only side by side is offered, and a line says why.",
+    "description": "One figure for a base and a head, such as two screenshots of a page in one colour scheme. It shows them side by side, or on one stage with a slider or an overlay, chosen in a radio group, so the arrow keys move between modes. The slider is a range input across the whole stage: a pointer drags it from anywhere, and the arrow keys, Home and End move it. Sides of different sizes anchor at the top left, and the stage covers both. Slider and overlay need a screenshot on both sides; with a side missing or live, only side by side is offered, and a line says why. Side by side scales both screenshots to one width, so a line says when their sizes differ. A partial `modes` in `words` keeps the defaults it leaves out.",
     "import": "@kurvball/oriel",
     "since": "unreleased",
-    "example": "<Comparison caption=\"Light\" base={{ src: baseShot, alt, width: 1280, height: 2400 }} head={null} />",
+    "example": "<Comparison caption=\"Light\" base={piece.light.base} head={piece.light.head} />",
     "props": [
       {
         "name": "base",
@@ -120,7 +120,7 @@
       },
       {
         "name": "modes",
-        "default": "Side by side, Slider, Overlay"
+        "default": "{ 'side-by-side': 'Side by side', slider: 'Slider', overlay: 'Overlay' }"
       },
       {
         "name": "base",
@@ -153,6 +153,10 @@
       {
         "name": "picture",
         "default": "(base, head) => `Base, ${base}; head, ${head}`"
+      },
+      {
+        "name": "sizes",
+        "default": "(base, head) => `Sizes differ: the base is ${base.width} × ${base.height}, the head ${head.width} × ${head.height}.`"
       }
     ],
     "slots": [
@@ -171,6 +175,7 @@
       "comparison-modes-label",
       "comparison-mode",
       "comparison-why",
+      "comparison-sizes",
       "comparison-sides",
       "comparison-side",
       "comparison-side-label",
@@ -283,7 +288,7 @@
     "words": [
       {
         "name": "summary",
-        "default": "(count, labels) => `2 areas changed: The Pay button.`"
+        "default": "(count, labels) => `${count} areas changed: ${labels.join('; ')}.`, 1 area changed. with one and no labels"
       }
     ],
     "slots": [
@@ -377,11 +382,11 @@
       },
       {
         "name": "removed",
-        "default": "Removed:"
+        "default": "Removed: "
       },
       {
         "name": "added",
-        "default": "Added:"
+        "default": "Added: "
       }
     ],
     "slots": [
@@ -474,15 +479,15 @@
       },
       {
         "name": "unchanged",
-        "default": "(count) => `${count} unchanged lines`"
+        "default": "(count) => `${count} unchanged lines`, or 1 unchanged line"
       },
       {
         "name": "removed",
-        "default": "Removed:"
+        "default": "Removed: "
       },
       {
         "name": "added",
-        "default": "Added:"
+        "default": "Added: "
       },
       {
         "name": "noBase",
@@ -745,7 +750,7 @@
       },
       {
         "name": "said",
-        "default": "` (speaker, text) => ${speaker}: ${text} `, cut at 600 characters"
+        "default": "(speaker, text) => `${speaker}: ${text}`, cut at 600 characters"
       }
     ],
     "slots": [
@@ -1181,7 +1186,7 @@
       },
       {
         "name": "label",
-        "default": "` (language) => ${language} code , or Code`"
+        "default": "(language) => `${language} code`, or Code"
       }
     ],
     "slots": [
@@ -2543,7 +2548,7 @@
       },
       {
         "name": "quote",
-        "default": "` (text) => “${text}” `, cut at 120 characters"
+        "default": "(text) => `“${text}”`, cut at 120 characters"
       }
     ],
     "slots": [
@@ -2616,11 +2621,11 @@
       },
       {
         "name": "inserted",
-        "default": "Added:"
+        "default": "Added: "
       },
       {
         "name": "deleted",
-        "default": "Removed:"
+        "default": "Removed: "
       },
       {
         "name": "unchanged",
@@ -3170,7 +3175,7 @@
       },
       {
         "name": "open",
-        "default": "` (path, change) => Open ${path}, ${change} `, the change in lowercase"
+        "default": "(path, change) => `Open ${path}, ${change}`, the change in lowercase"
       }
     ],
     "slots": [
@@ -3614,7 +3619,7 @@
       },
       {
         "name": "where",
-        "default": "` (at, count, label, state) => Phase ${at} of ${count}: ${label}, held , without , held` unless it is"
+        "default": "(at, count, label, state) => `Phase ${at} of ${count}: ${label}, held`, without , held unless it is"
       }
     ],
     "slots": [

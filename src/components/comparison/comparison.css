@@ -68,7 +68,8 @@
     opacity: 0.55;
   }
 
-  [data-slot='comparison-why'] {
+  [data-slot='comparison-why'],
+  [data-slot='comparison-sizes'] {
     margin: 0;
   }
 
@@ -97,6 +98,10 @@
     overflow: auto;
     border: 1px solid var(--border);
     border-radius: var(--oriel-radius-md);
+  }
+
+  [data-slot='comparison-frame'] > [data-slot='changed-areas'] {
+    inline-size: auto;
   }
 
   [data-slot='comparison-image'],
@@ -141,6 +146,19 @@
     margin: 0;
     opacity: 0;
     cursor: ew-resize;
+    appearance: none;
+  }
+
+  [data-slot='comparison-split']::-webkit-slider-thumb {
+    width: 1px;
+    height: 100%;
+    appearance: none;
+  }
+
+  [data-slot='comparison-split']::-moz-range-thumb {
+    width: 1px;
+    height: 100%;
+    border: 0;
   }
 
   [data-slot='comparison-fade'] {
