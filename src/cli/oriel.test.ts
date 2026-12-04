@@ -37,13 +37,13 @@ describe('oriel', () => {
     expect(said.out).not.toContain('/home/robin');
     expect(said.out.trim().split('\n')).toHaveLength(1);
     expect(said.err).toBe(
-      'Recorded 6 turns, 5 steps and 2 sub-agents from session.jsonl.\nScrubbed 0 home paths, 0 email addresses and 0 secrets.\n',
+      'Recorded 6 turns, 5 steps and 2 sub-agents from session.jsonl.\nScrubbed 3 home paths, 0 email addresses and 0 secrets.\n',
     );
   });
 
   it('counts what it scrubbed', () => {
     const said = main(['record', 'test/fixtures/transcripts/trouble/session.jsonl', '--details']);
-    expect(said.err).toContain('Scrubbed 0 home paths, 1 email address and 1 secret.');
+    expect(said.err).toContain('Scrubbed 1 home path, 1 email address and 2 secrets.');
     expect(said.out).not.toContain('made-up-token-for-tests');
     expect(said.out).not.toContain('robin@example.com');
   });

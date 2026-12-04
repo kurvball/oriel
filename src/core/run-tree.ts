@@ -1,4 +1,4 @@
-import type { Quorum, Run, RunState, ViewModel } from './model.ts';
+import type { Quorum, Run, RunState, RunModel } from '@kurvball/acta';
 
 export interface TreeNode {
   run: string;
@@ -27,7 +27,7 @@ export interface RunTreeLayout {
   rows: number;
 }
 
-function stepOrder(model: Pick<ViewModel, 'turns'>): Map<string, number> {
+function stepOrder(model: Pick<RunModel, 'turns'>): Map<string, number> {
   const order = new Map<string, number>();
   let at = 0;
   for (const turn of model.turns) {
@@ -57,7 +57,7 @@ function parentsOf(runs: Run[]): Map<string, string> {
   return parents;
 }
 
-export function runTree(model: Pick<ViewModel, 'runs' | 'turns'>): RunTreeLayout {
+export function runTree(model: Pick<RunModel, 'runs' | 'turns'>): RunTreeLayout {
   const order = stepOrder(model);
   const parents = parentsOf(model.runs);
   const byParent = new Map<string | undefined, Run[]>();

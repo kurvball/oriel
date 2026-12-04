@@ -54,7 +54,7 @@ export function record(transcript: string, title?: string, details = false): Rec
   if (lines.length === 0)
     throw new Error(`${transcript} holds no JSON lines: it isn't a Claude Code transcript.`);
   const subagents = subagentsBeside(transcript);
-  const recording = fromClaudeCode(lines, { subagents, details, ...(title && { title }) });
+  const recording = fromClaudeCode(lines, { subagents, details, scrub: false, ...(title && { title }) });
   const scrubbed = noneScrubbed();
   return {
     recording: scrubJson(recording, scrubbed),
