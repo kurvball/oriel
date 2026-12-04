@@ -1,0 +1,52 @@
+---
+title: Gather asks across runs
+description: Show every ask your agents have open, across their runs, grouped by what waiting costs, and record each answer.
+type: guides
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Show a person everything their agents wait on, in one place, from as many runs as you have.
+
+**Before you start:** each run as a recording, or a stream of events, as
+[Recordings and adapters](/concepts/recordings/) says.
+
+<Steps>
+
+1. **Combine the runs.** `combine` merges recordings in time order, and `replay` gives one view model:
+
+   ```ts title="client/inbox.ts"
+   const model = replay(combine(checkout, coupons, release));
+   ```
+
+2. **Say what waiting costs.** Each ask carries `waiting`: `blocked` when work stops until the person answers,
+   `going-ahead` when an agent acts on its pick meanwhile, `your-call` when nothing waits. Set it in your adapter, or
+   leave it, and an ask is `blocked`.
+
+3. **List them.** `AskList` groups the open asks, oldest first, and counts each group:
+
+   ```tsx title="Inbox.tsx"
+   <AskList asks={model.asks} runs={model.runs} onOpen={setOpen} onAnswer={answer} />
+   ```
+
+4. **Record each answer as an event.** Send the answer to the agent in your own way, and fold the same answer into the
+   model, so the ask moves to the decided trail:
+
+   ```ts title="client/inbox.ts"
+   model = reduce(model, {
+     type: 'ask.closed',
+     at: new Date().toISOString(),
+     ask: id,
+     state: 'answered',
+     answer: { ...answer, by: 'You' },
+   });
+   ```
+
+5. **Show what was decided.** `Decided` draws each answered ask, with Change while the answer can still be undone.
+
+</Steps>
+
+## Related
+
+- [Decisions](/reference/components/decisions/)
+- [`combine`](/reference/core/#combine)

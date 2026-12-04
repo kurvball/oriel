@@ -1,0 +1,145 @@
+---
+title: Decisions
+description: 'The components where a person decides: an ask, a row of one, the list across runs, the decided trail, and asking about selected words.'
+type: reference
+---
+
+import Since from '../../../../components/Since.astro';
+
+Import them from `@kurvball/oriel`, except `SelectionAsk`, from `@kurvball/oriel/selection-ask`. Each takes `words`, and
+[`WordsProvider`](/reference/hooks/#wordsprovider) sets them for every component inside it.
+
+## `Ask`
+
+<Since v="unreleased" />
+
+An agent's ask as a card: who asks, what waiting costs, how long it has waited, what it says, a risk line, the exact command, and the answers as buttons, the agent's pick first. "Something else" opens a field for an answer in words. An ask never takes focus: it is an article that announces nothing, and the person goes to it.
+
+```tsx title="Ask.tsx"
+<Ask ask={ask} onAnswer={(answer) => send(ask.id, answer)} />
+```
+
+| Prop        | Type                          | Default        | Added in                 | What it does                                               |
+| ----------- | ----------------------------- | -------------- | ------------------------ | ---------------------------------------------------------- |
+| `ask`       | `Ask`                         | none: required | <Since v="unreleased" /> | The ask, from the run model                                |
+| `onAnswer`  | `(answer: AskAnswer) => void` | none           | <Since v="unreleased" /> | Called with `{ choice }` or `{ text }`                     |
+| `otherOpen` | boolean                       | closed         | <Since v="unreleased" /> | Holds the field for an answer in words open, as stories do |
+| `now`       | epoch ms                      | the clock      | <Since v="unreleased" /> | Freezes the time                                           |
+| `words`     | `Partial<AskWords>`           | `ASK_WORDS`    | <Since v="unreleased" /> | The words it shows                                         |
+
+| Word         | Default                                        |
+| ------------ | ---------------------------------------------- |
+| `risk`       | `Risk`                                         |
+| `command`    | `The exact command`                            |
+| `other`      | `Something else`                               |
+| `otherLabel` | `Your answer, in your words`                   |
+| `send`       | `Send`                                         |
+| `empty`      | `Write your answer first.`                     |
+| `waited`     | `` (time) => `waiting ${time}` ``              |
+| `answered`   | `` (answer) => `You answered: ${answer}` ``    |
+| `withdrawn`  | `This was withdrawn: nothing waits on it now.` |
+
+## `AskRow`
+
+<Since v="unreleased" />
+
+An ask in one line: what waiting costs, who asks, which run, its first sentence, how long it has waited, and one button: the pick. The sentence opens the whole ask.
+
+```tsx title="AskRow.tsx"
+<AskRow ask={ask} run={run.title} onOpen={open} onAnswer={answer} />
+```
+
+| Prop       | Type                          | Default         | Added in                 | What it does                                   |
+| ---------- | ----------------------------- | --------------- | ------------------------ | ---------------------------------------------- |
+| `ask`      | `Ask`                         | none: required  | <Since v="unreleased" /> | The ask                                        |
+| `run`      | string                        | none            | <Since v="unreleased" /> | The run's title                                |
+| `now`      | epoch ms                      | the clock       | <Since v="unreleased" /> | Freezes the time                               |
+| `onOpen`   | `(id: string) => void`        | none            | <Since v="unreleased" /> | Makes the sentence a button that opens the ask |
+| `onAnswer` | `(answer: AskAnswer) => void` | none            | <Since v="unreleased" /> | Shows the pick as a button                     |
+| `words`    | `Partial<AskRowWords>`        | `ASK_ROW_WORDS` | <Since v="unreleased" /> | The words it shows                             |
+
+| Word       | Default                                 |
+| ---------- | --------------------------------------- |
+| `open`     | `` (from) => `Open ${from}'s ask` ``    |
+| `answered` | `` (answer) => `Answered: ${answer}` `` |
+
+## `AskList`
+
+<Since v="unreleased" />
+
+Open asks gathered across runs, grouped by what waiting costs: blocked on you, going ahead, and your call, oldest first in each, with a count of each above. Each group says what its waiting costs.
+
+```tsx title="AskList.tsx"
+<AskList asks={model.asks} runs={model.runs} onOpen={open} onAnswer={answer} />
+```
+
+| Prop       | Type                                      | Default          | Added in                 | What it does                       |
+| ---------- | ----------------------------------------- | ---------------- | ------------------------ | ---------------------------------- |
+| `asks`     | `Ask[]`                                   | none: required   | <Since v="unreleased" /> | Every ask; only open ones show     |
+| `runs`     | `Run[]`                                   | none             | <Since v="unreleased" /> | The runs, for each row's run title |
+| `now`      | epoch ms                                  | the clock        | <Since v="unreleased" /> | Freezes the time                   |
+| `onOpen`   | `(id: string) => void`                    | none             | <Since v="unreleased" /> | Opens an ask from its row          |
+| `onAnswer` | `(id: string, answer: AskAnswer) => void` | none             | <Since v="unreleased" /> | Answers an ask from its row        |
+| `words`    | `Partial<AskListWords>`                   | `ASK_LIST_WORDS` | <Since v="unreleased" /> | The words it shows                 |
+
+| Word       | Default                                                        |
+| ---------- | -------------------------------------------------------------- |
+| `label`    | `Asks`                                                         |
+| `groups`   | `Blocked on you`, `Going ahead`, `Your call`                   |
+| `explains` | one sentence per group, such as `Work stops until you answer.` |
+| `count`    | `` (counts) => `2 blocked · 1 going ahead` ``                  |
+| `empty`    | `Nothing waits on you.`                                        |
+
+## `Decided`
+
+<Since v="unreleased" />
+
+An answered or withdrawn ask, in one line: approved, declined or answered (from the choice's intent), what was asked, the answer, who gave it, and Change while it can be undone.
+
+```tsx title="Decided.tsx"
+<Decided ask={ask} onChange={reopen} />
+```
+
+| Prop       | Type                    | Default         | Added in                 | What it does                    |
+| ---------- | ----------------------- | --------------- | ------------------------ | ------------------------------- |
+| `ask`      | `Ask`                   | none: required  | <Since v="unreleased" /> | The ask, answered or withdrawn  |
+| `onChange` | `(id: string) => void`  | none            | <Since v="unreleased" /> | Shows Change on an answered ask |
+| `words`    | `Partial<DecidedWords>` | `DECIDED_WORDS` | <Since v="unreleased" /> | The words it shows              |
+
+| Word        | Default                    |
+| ----------- | -------------------------- |
+| `approved`  | `Approved`                 |
+| `declined`  | `Declined`                 |
+| `answered`  | `Answered`                 |
+| `withdrawn` | `Withdrawn`                |
+| `by`        | `` (who) => `by ${who}` `` |
+| `change`    | `Change`                   |
+
+## `SelectionAsk`
+
+<Since v="unreleased" />
+
+Wraps text so a person can select words in it and ask about them: a popover anchored to the selection quotes it and takes a question. Import it from `@kurvball/oriel/selection-ask`: it needs `@base-ui/react` installed beside Oriel, and the main entry never loads it. Its popover renders into the host's `portal`.
+
+```tsx title="Reply.tsx"
+import { SelectionAsk } from '@kurvball/oriel/selection-ask';
+
+<SelectionAsk onAsk={(text, question) => ask(text, question)}>
+  <Markdown text={reply} />
+</SelectionAsk>;
+```
+
+| Prop        | Type                                       | Default                | Added in                 | What it does                                    |
+| ----------- | ------------------------------------------ | ---------------------- | ------------------------ | ----------------------------------------------- |
+| `children`  | `ReactNode`                                | none: required         | <Since v="unreleased" /> | The text a person selects in                    |
+| `selection` | `{ text, rect }` or `null`                 | the person's selection | <Since v="unreleased" /> | Holds a selection, as stories do                |
+| `onAsk`     | `(text: string, question: string) => void` | none: required         | <Since v="unreleased" /> | Called with the selected words and the question |
+| `words`     | `Partial<SelectionAskWords>`               | `SELECTION_ASK_WORDS`  | <Since v="unreleased" /> | The words it shows                              |
+
+| Word          | Default                                            |
+| ------------- | -------------------------------------------------- |
+| `ask`         | `Ask about this`                                   |
+| `label`       | `Your question about the selected words`           |
+| `placeholder` | `What do you want to know?`                        |
+| `send`        | `Ask`                                              |
+| `quote`       | `` (text) => `“${text}”` ``, cut at 120 characters |
