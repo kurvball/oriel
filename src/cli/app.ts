@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, normalize } from 'node:path';
+import { dirname, isAbsolute, join, normalize, relative, resolve, sep } from 'node:path';
 
 export interface App {
   root: string;
@@ -80,8 +80,16 @@ export const majorOf = (version: string): number | null => {
 export function allows(range: string, major: number): boolean {
   return range.split('||').some((each) => {
     const first = majorOf(each);
-    return first === null || /^\s*>/.test(each) || first >= major;
+    if (first === null || /^\s*>/.test(each)) return true;
+    if (/^\s*<=/.test(each)) return first >= major;
+    if (/^\s*</.test(each)) return first > major;
+    return first >= major;
   });
+}
+
+export function inside(root: string, path: string): string | null {
+  const within = relative(root, resolve(root, path));
+  return within === '..' || within.startsWith(`..${sep}`) || isAbsolute(within) ? null : within;
 }
 
 const loose = (text: string): string =>
@@ -110,7 +118,7 @@ function installedVersion(root: string, name: string): string | null {
 
 function aliased(root: string, alias: string): string | null {
   for (const name of ['tsconfig.json', 'tsconfig.app.json', 'jsconfig.json']) {
-    const config = readJson<{ compilerOptions?: { paths?: Record<string, string[]> } }>(
+    const config = readJson<{ compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> } }>(
       join(root, name),
       true,
     );
@@ -118,7 +126,10 @@ function aliased(root: string, alias: string): string | null {
     for (const [key, targets] of Object.entries(config.compilerOptions?.paths ?? {})) {
       const target = targets[0];
       if (!key.endsWith('/*') || !target?.endsWith('/*') || !alias.startsWith(key.slice(0, -1))) continue;
-      return normalize(join(target.slice(0, -1), alias.slice(key.length - 1)));
+      const mapped = normalize(
+        join(config.compilerOptions?.baseUrl ?? '.', target.slice(0, -1), alias.slice(key.length - 1)),
+      );
+      return inside(root, mapped);
     }
   }
   return null;

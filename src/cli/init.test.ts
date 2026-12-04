@@ -141,6 +141,50 @@ describe('oriel init', () => {
     expect(main(['init', '--dir', bare]).out).toContain('Import oriel.css once, where your app starts.');
   });
 
+  it('reads an import’s trailing comment or with clause as its end, and never inserts into later code', () => {
+    const root = app({
+      'package.json': manifest({ react: '^19.0.0', tailwindcss: '^4.1.0' }),
+      'src/index.css': '@import "tailwindcss"; /* tw */\n:root {\n  --brand: red;\n}\n',
+    });
+    main(['init', '--dir', root]);
+    expect(read(root, 'src/index.css').split('\n').slice(0, 7)).toEqual([
+      '@layer theme, base, oriel, components, utilities;',
+      '@import "tailwindcss"; /* tw */',
+      "@import '@kurvball/oriel/styles.css';",
+      "@import '@kurvball/oriel/theme.css';",
+      "@import './oriel-theme.css';",
+      ':root {',
+      '  --brand: red;',
+    ]);
+    const entry = app({
+      'package.json': manifest({ react: '^19.0.0' }),
+      'src/main.tsx':
+        "import App from './App'; // root\nimport data from './data.json' with { type: 'json' };\nconst options = {\n  mode: 'dark',\n};\n",
+    });
+    main(['init', '--dir', entry]);
+    expect(read(entry, 'src/main.tsx')).toBe(
+      "import App from './App'; // root\nimport data from './data.json' with { type: 'json' };\nimport './oriel.css';\nconst options = {\n  mode: 'dark',\n};\n",
+    );
+  });
+
+  it('keeps the components folder inside the app when a tsconfig alias points out of it', () => {
+    const root = app({
+      'apps/web/package.json': manifest({ react: '^19.0.0' }),
+      'apps/web/components.json': JSON.stringify({ aliases: { components: '@workspace/ui/components' } }),
+      'apps/web/tsconfig.json': JSON.stringify({
+        compilerOptions: { paths: { '@workspace/ui/*': ['../../packages/ui/src/*'] } },
+      }),
+      'apps/web/src/index.css': 'body {}\n',
+    });
+    const told = JSON.parse(main(['init', '--dir', join(root, 'apps/web'), '--json']).out) as {
+      files: { path: string }[];
+    };
+    expect(told.files.map((file) => file.path)).toContain(
+      'src/components/oriel/FirstThread.tsx',
+    );
+    expect(existsSync(join(root, 'packages'))).toBe(false);
+  });
+
   it('finds the CSS that already imports Oriel, and the components folder from tsconfig paths', () => {
     const root = app({
       'package.json': manifest({ react: '^18.3.0 || ^19.0.0' }),

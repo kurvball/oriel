@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { allows, majorOf, readApp, TAILWIND, type App } from './app.ts';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { allows, inside, majorOf, readApp, TAILWIND, type App } from './app.ts';
 import type { Said } from './oriel.ts';
 import { firstThread, RECORDING, themeFile, tokensText } from './starter.ts';
 
@@ -49,7 +49,14 @@ const imports = (text: string, specifier: string): boolean =>
 const quoted = (text: string, specifier: string): boolean =>
   text.includes(`'${specifier}'`) || text.includes(`"${specifier}"`);
 
-function inserted(text: string, starts: RegExp, ends: RegExp, added: string[], top = false): string {
+interface Statement {
+  starts: RegExp;
+  ends: RegExp;
+  stops: RegExp;
+}
+
+function inserted(text: string, statement: Statement, added: string[], top = false): string {
+  const { starts, ends, stops } = statement;
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const lines = text.split(/\r?\n/);
   let last = -1;
@@ -57,7 +64,13 @@ function inserted(text: string, starts: RegExp, ends: RegExp, added: string[], t
     if (top && !/^\s*@charset\b/.test(lines[at]!)) break;
     if (!starts.test(lines[at]!)) continue;
     let end = at;
-    while (end < lines.length - 1 && !ends.test(lines[end]!)) end += 1;
+    while (end < lines.length - 1 && !ends.test(lines[end]!)) {
+      if (stops.test(lines[end + 1]!)) {
+        end = at;
+        break;
+      }
+      end += 1;
+    }
     last = end;
     at = end;
   }
@@ -65,10 +78,19 @@ function inserted(text: string, starts: RegExp, ends: RegExp, added: string[], t
   return lines.join(eol);
 }
 
-const IMPORT_START = /^\s*@(import|charset)\b/;
-const IMPORT_END = /;\s*$/;
-const ENTRY_START = /^(['"]use client['"]|import[\s{*'"])/;
-const ENTRY_END = /(['"];?|^\s*['"]use client['"];?)\s*$/;
+const COMMENT = String.raw`\s*(\/\*.*\*\/|\/\/.*)?\s*$`;
+
+const CSS_IMPORT: Statement = {
+  starts: /^\s*@(import|charset)\b/,
+  ends: new RegExp(`;${COMMENT}`),
+  stops: /[{}]|^\s*@(?!import\b)/,
+};
+
+const JS_IMPORT: Statement = {
+  starts: /^(['"]use client['"]|import[\s{*'"])/,
+  ends: new RegExp(String.raw`(['"]|\})\s*(with\s*\{[^}]*\})?;?` + COMMENT),
+  stops: /^(?![\s}])|[=(]/,
+};
 
 function parsed(rest: string[]): Options | Said {
   const values: Record<string, string> = {};
@@ -93,11 +115,6 @@ function parsed(rest: string[]): Options | Said {
     force: rest.includes('--force'),
     json: rest.includes('--json'),
   };
-}
-
-function inside(root: string, path: string): string | null {
-  const within = relative(root, resolve(root, path));
-  return within.startsWith('..') || isAbsolute(within) ? null : within;
 }
 
 function written(app: App, path: string, text: string, what: string, force: boolean): Planned {
@@ -169,12 +186,12 @@ function planned(app: App, options: Options): { files: Planned[]; next: string[]
       ...(layered ? ["puts Oriel's layer under Tailwind's utilities"] : []),
       ...(missing.length > 0 ? [`imports ${joined(missing.map(([, each]) => each))}`] : []),
     ];
-    const top = layered ? inserted(cssText, IMPORT_START, IMPORT_END, [LAYERS], true) : cssText;
+    const top = layered ? inserted(cssText, CSS_IMPORT, [LAYERS], true) : cssText;
     files.push({
       path: css,
       change: 'edit',
       what: joined(said),
-      text: missing.length > 0 ? inserted(top, IMPORT_START, IMPORT_END, lines) : top,
+      text: missing.length > 0 ? inserted(top, CSS_IMPORT, lines) : top,
     });
   }
   if (own && app.entry) {
@@ -187,7 +204,7 @@ function planned(app: App, options: Options): { files: Planned[]; next: string[]
             path: app.entry,
             change: 'edit',
             what: `imports ${slash(css)}`,
-            text: inserted(entryText, ENTRY_START, ENTRY_END, [`import '${specifier}';`]),
+            text: inserted(entryText, JS_IMPORT, [`import '${specifier}';`]),
           },
     );
   } else if (own) next.push(`Import ${slash(css)} once, where your app starts.`);
