@@ -1,0 +1,12 @@
+name: A person compares base and head with the keyboard
+piece: src/components/comparison/Comparison.stories.tsx#SideBySide
+steps:
+  - click: Side by side
+    role: radio
+  - key: ArrowRight
+  - snapshot: Where the base gives way to the head
+    role: slider
+  - key: Tab
+  - key: End
+  - snapshot: Where the base gives way to the head
+    role: slider

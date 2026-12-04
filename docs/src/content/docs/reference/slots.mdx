@@ -18,7 +18,8 @@ own CSS to style Oriel without its stylesheet, or on top of it:
 Slots and attributes are public API. Renaming or removing one is a major release.
 
 Oriel sets no style inline. Text that speaks only to screen readers (`thread-announce`, `code-block-status`,
-`state-view-status`, `failure-status`, `selection-ask-status`, `document-status`) carries `data-oriel-hidden`, and Oriel's stylesheet hides
+`state-view-status`, `failure-status`, `selection-ask-status`, `document-status`, `changed-areas-summary`,
+`comparison-areas`, `differences-label`, `differences-word`, `text-diff-word`) carries `data-oriel-hidden`, and Oriel's stylesheet hides
 it visually. An app that leaves the stylesheet out hides it with its own rule:
 
 ```css title="app.css"
@@ -322,6 +323,89 @@ button that can't be used yet has `aria-disabled="true"`, stays focusable, and i
 | `prose-diff-deleted`   | `del`   | Removed words                                                              |
 | `prose-diff-word`      | `span`  | Added or Removed, visually hidden                                          |
 | `prose-diff-unchanged` | `p`     | The words when nothing changed, visually hidden                            |
+
+## `Comparison`
+
+<Since v="unreleased" />
+
+| Slot                       | Element      | What it holds                                                                                                                                                                                                          |
+| -------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `comparison`               | `figure`     | The comparison. `data-mode`: `side-by-side`, `slider` or `overlay`. `data-sizes`: `same` or `differ`, with a screenshot on both sides. `data-missing`: `base`, `head` or `both`. `data-changed` when a side has areas. |
+| `comparison-caption`       | `figcaption` | The caption                                                                                                                                                                                                            |
+| `comparison-modes`         | `fieldset`   | The modes, a radio group named Compare as                                                                                                                                                                              |
+| `comparison-modes-label`   | `legend`     | Compare as                                                                                                                                                                                                             |
+| `comparison-mode`          | `label`      | One mode and its radio button                                                                                                                                                                                          |
+| `comparison-why`           | `p`          | Why slider and overlay are off                                                                                                                                                                                         |
+| `comparison-sides`         | `div`        | Both sides, side by side                                                                                                                                                                                               |
+| `comparison-side`          | `div`        | One side. `data-side`: `base` or `head`.                                                                                                                                                                               |
+| `comparison-side-label`    | `p`          | Base or Head                                                                                                                                                                                                           |
+| `comparison-frame`         | `div`        | A side's screenshot, or its live node, a group named by its label, with `data-live`                                                                                                                                    |
+| `comparison-image`         | `img`        | A side's screenshot                                                                                                                                                                                                    |
+| `comparison-missing`       | `p`          | The words for a side that isn't there                                                                                                                                                                                  |
+| `comparison-ends`          | `div`        | Base and Head over the stage, hidden from screen readers                                                                                                                                                               |
+| `comparison-end`           | `span`       | Base or Head                                                                                                                                                                                                           |
+| `comparison-stage`         | `div`        | The stage for slider and overlay                                                                                                                                                                                       |
+| `comparison-picture`       | `svg`        | Both screenshots on the stage, an image named by both                                                                                                                                                                  |
+| `comparison-picture-image` | `image`      | One screenshot on the stage                                                                                                                                                                                            |
+| `comparison-layer`         | `svg` or `g` | One side on the stage. `data-side`: `base` or `head`.                                                                                                                                                                  |
+| `comparison-area`          | `rect`       | An area that changed, on the stage. `data-side`: `base` or `head`.                                                                                                                                                     |
+| `comparison-divider`       | `line`       | Where the slider divides the sides                                                                                                                                                                                     |
+| `comparison-split`         | `input`      | The slider, across the stage                                                                                                                                                                                           |
+| `comparison-fade`          | `label`      | The head's opacity in overlay, and its range input                                                                                                                                                                     |
+| `comparison-fade-label`    | `span`       | Head's opacity                                                                                                                                                                                                         |
+| `comparison-areas`         | `span`       | How many areas changed on a side, visually hidden. `data-side`: `base` or `head`.                                                                                                                                      |
+
+## `ChangedAreas`
+
+<Since v="unreleased" />
+
+| Slot                    | Element | What it holds                                             |
+| ----------------------- | ------- | --------------------------------------------------------- |
+| `changed-areas`         | `div`   | The image and its areas. `data-changed` when it has some. |
+| `changed-areas-boxes`   | `svg`   | The boxes, hidden from screen readers                     |
+| `changed-areas-box`     | `rect`  | One area                                                  |
+| `changed-areas-summary` | `span`  | How many areas changed and their labels, visually hidden  |
+
+## `Differences`
+
+<Since v="unreleased" />
+
+| Slot                    | Element   | What it holds                                       |
+| ----------------------- | --------- | --------------------------------------------------- |
+| `differences`           | `div`     | The differences. `data-changed` when there are any. |
+| `differences-table`     | `table`   | The table                                           |
+| `differences-label`     | `caption` | Differences, visually hidden                        |
+| `differences-row`       | `tr`      | One difference                                      |
+| `differences-path`      | `th`      | Where it is                                         |
+| `differences-places`    | `span`    | How many places                                     |
+| `differences-base`      | `td`      | The base's value                                    |
+| `differences-head`      | `td`      | The head's value                                    |
+| `differences-value`     | `code`    | A value                                             |
+| `differences-absent`    | `span`    | The words for a side missing                        |
+| `differences-deleted`   | `del`     | Words removed, in the base                          |
+| `differences-inserted`  | `ins`     | Words added, in the head                            |
+| `differences-word`      | `span`    | Removed or Added, visually hidden                   |
+| `differences-none`      | `p`       | The words when there are none                       |
+| `differences-set-aside` | `p`       | What the comparison set aside                       |
+
+## `TextDiff`
+
+<Since v="unreleased" />
+
+| Slot                     | Element   | What it holds                                                                                                          |
+| ------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `text-diff`              | `div`     | The diff, a group named Changes by line. `data-changed` when a line changed. `data-missing`: `base`, `head` or `both`. |
+| `text-diff-missing`      | `p`       | The words for a side missing                                                                                           |
+| `text-diff-same`         | `p`       | The words when nothing changed                                                                                         |
+| `text-diff-lines`        | `div`     | The lines                                                                                                              |
+| `text-diff-line`         | `div`     | One line. `data-kind`: `same`, `deleted` or `inserted`.                                                                |
+| `text-diff-number`       | `span`    | Its number on the base, then on the head, hidden from screen readers                                                   |
+| `text-diff-text`         | `code`    | Its text                                                                                                               |
+| `text-diff-word`         | `span`    | Removed or Added, visually hidden                                                                                      |
+| `text-diff-deleted`      | `del`     | Words removed, in a line paired with one like it                                                                       |
+| `text-diff-inserted`     | `ins`     | Words added, in a line paired with one like it                                                                         |
+| `text-diff-fold`         | `details` | Unchanged lines, folded                                                                                                |
+| `text-diff-fold-summary` | `summary` | How many                                                                                                               |
 
 ## `SelectionAsk`
 

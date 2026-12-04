@@ -1,0 +1,36 @@
+@layer oriel {
+  [data-slot='changed-areas'] {
+    position: relative;
+  }
+
+  [data-slot='changed-areas'] > img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  [data-slot='changed-areas-boxes'] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  [data-slot='changed-areas-box'],
+  [data-slot='comparison-area'] {
+    fill: color-mix(in oklab, var(--oriel-waiting) 14%, transparent);
+    stroke: var(--oriel-waiting);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='changed-areas-box'],
+    [data-slot='comparison-area'] {
+      fill: none;
+      stroke: Highlight;
+    }
+  }
+}
