@@ -120,8 +120,17 @@ function smoke(): void {
       "if (!lines[0].some((part) => part.token === 'token-keyword')) { console.error(JSON.stringify(lines)); process.exit(1); }",
     ].join('\n');
     must(process.execPath, ['--input-type=module', '-e', highlight], project);
+    must('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock', '@base-ui/react@1'], project);
+    const selection = [
+      "import { renderToString } from 'react-dom/server';",
+      "import { createElement } from 'react';",
+      "import { SelectionAsk } from '@kurvball/oriel/selection-ask';",
+      "const html = renderToString(createElement(SelectionAsk, { onAsk: () => {}, selection: null }, createElement('p', null, 'Words')));",
+      'if (!html.includes(\'data-slot="selection-ask"\')) { console.error(html); process.exit(1); }',
+    ].join('\n');
+    must(process.execPath, ['--input-type=module', '-e', selection], project);
     process.stdout.write(
-      `The ${tarball} tarball installs, every entry loads, ./highlight colours code, and oriel record runs in a fresh project.\n`,
+      `The ${tarball} tarball installs, every entry loads, ./highlight colours code, ./selection-ask loads with Base UI, and oriel record runs in a fresh project.\n`,
     );
   } finally {
     if (KEEP) process.stdout.write(`Kept ${work}\n`);

@@ -50,6 +50,10 @@
       "types": "./dist/primitives/highlight.d.ts",
       "default": "./dist/primitives/highlight.js"
     },
+    "./selection-ask": {
+      "types": "./dist/components/selection-ask/index.d.ts",
+      "default": "./dist/components/selection-ask/index.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
     "./theme.css": "./dist/theme.css",
@@ -89,16 +93,21 @@
     "micromark-extension-gfm": "3.0.0"
   },
   "peerDependencies": {
+    "@base-ui/react": "^1.9.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "shiki": "^4.0.0"
   },
   "peerDependenciesMeta": {
+    "@base-ui/react": {
+      "optional": true
+    },
     "shiki": {
       "optional": true
     }
   },
   "devDependencies": {
+    "@base-ui/react": "1.9.0",
     "@changesets/cli": "3.0.3",
     "@kurvball/ashlar": "https://github.com/kurvball/ashlar/releases/download/v1.2.0/kurvball-ashlar-1.2.0.tgz",
     "@testing-library/dom": "10.4.1",
