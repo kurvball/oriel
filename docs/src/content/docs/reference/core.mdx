@@ -21,7 +21,8 @@ checkpoints, and the canonical form. `ViewModel` is Acta's `RunModel`, and a `Re
 `source` optional, so a recording Oriel 1.0 wrote still replays.
 
 Acta's schemas describe the record from 1.1: they sit in the Acta package inside Oriel's
-(`node_modules/@kurvball/acta/schema/v1/`) and at their ids, under `https://acta.kurvball.ca/schema/v1/`. Oriel's own
+(`node_modules/@kurvball/acta/schema/v1/`); their ids name `https://acta.kurvball.ca/schema/v1/`, served once Acta is
+public. Oriel's own
 [JSON contract](/reference/json/) is 1.0's, frozen: a recording 1.1 writes carries fields it doesn't know, so validate
 it with Acta's.
 
@@ -93,16 +94,17 @@ and the next message starts it again.
 `readAs(run, line, at?)` reads a sub-agent's own transcript line into its run, `close(run)` ends that run at its last
 line, and `children` maps each sub-agent's run to its agent id, so you can find its transcript.
 
-| Option    | Type    | Default               | What it does                                 |
-| --------- | ------- | --------------------- | -------------------------------------------- |
-| `run`     | string  | the session's id      | The run's id                                 |
-| `title`   | string  | `Claude Code session` | The run's title                              |
-| `person`  | string  | `You`                 | The person's name                            |
-| `agent`   | string  | `Claude`              | The agent's name                             |
-| `model`   | string  | the first message's   | The model the run names                      |
-| `started` | string  | none                  | The time to use before any line gives one    |
-| `details` | boolean | `false`               | Keeps the first 40 lines of each tool result |
-| `scrub`   | boolean | `true`                | Scrubs every event it returns                |
+| Option    | Type    | Default               | What it does                                                              |
+| --------- | ------- | --------------------- | ------------------------------------------------------------------------- |
+| `run`     | string  | the session's id      | The run's id                                                              |
+| `title`   | string  | `Claude Code session` | The run's title                                                           |
+| `person`  | string  | `You`                 | The person's name                                                         |
+| `agent`   | string  | `Claude`              | The agent's name                                                          |
+| `model`   | string  | the first message's   | The model the run names                                                   |
+| `started` | string  | none                  | The time to use before any line gives one                                 |
+| `details` | boolean | `false`               | Keeps the first 40 lines of each tool result                              |
+| `scrub`   | boolean | `true`                | Scrubs every event it returns                                             |
+| `partial` | boolean | `false`               | Adds an Agent SDK stream's text deltas as partial text, outside scrubbing |
 
 ```ts title="sdk.ts"
 const reader = claudeCodeReader({ run: 'session-1' });
@@ -126,8 +128,7 @@ const recording = fromClaudeCode(lines, { subagents: { a1card: cardLines } });
 <Since v="0.1.0" />
 
 `fromSnapshots(frames, { turn, run, speaker?, scrub? })` turns whole-text snapshots into one turn's events, scrubbed
-unless `scrub: false`. Each frame is
-`{ at, text, state?, activity? }`; `activity` becomes the turn's activity (0.x called it `stage`, which 1.0 ignores), and a `state` other than `streaming` ends the turn.
+unless `scrub: false`. Each frame is `{ at, text, state?, activity? }`; `activity` becomes the turn's activity (0.x called it `stage`, which 1.0 ignores), and a `state` other than `streaming` ends the turn.
 
 ```ts title="snapshots.ts"
 const events = fromSnapshots(frames, { turn: 'reply-1', run: 'idea-1' });
