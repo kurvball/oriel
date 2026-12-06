@@ -4515,6 +4515,273 @@
     "docs": "https://oriel.kurvball.ca/reference/components/status/#phasetrack"
   },
   {
+    "name": "PhasePlan",
+    "group": "Status",
+    "summary": "A plan of phases that fold, each opening on what it is about, its items and its tries: the plan a person reads to see where the work stands.",
+    "description": "A plan of phases that fold, each opening on what it is about, its items and its tries: the plan a person reads to see where the work stands. Each phase is a heading with a button named by its number and title and described by where it stands; the phases under way open first, and Open all or Fold all opens or folds every one. Each item and try says its state in words, not color alone. The app words where each phase stands (`status`), and gives its own OK and toolbar; the plan shows, and asks nothing of its own.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<PhasePlan\n  title=\"Saved searches\"\n  status=\"Phase 2 of 3 · being built\"\n  attention=\"running\"\n  phases={phases}\n  goTo={goTo}\n  onAsk={({ phase, item }) => quote(phase, item)}\n/>",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The plan's name"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Where the whole plan stands"
+      },
+      {
+        "name": "attention",
+        "type": "Attention",
+        "default": "none",
+        "required": false,
+        "since": "unreleased",
+        "does": "The mark beside `status`"
+      },
+      {
+        "name": "phases",
+        "type": "PlanPhase[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The phases, in order"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Says the plan is opening"
+      },
+      {
+        "name": "open",
+        "type": "string[]",
+        "default": "the phases neither merged nor later",
+        "required": false,
+        "since": "unreleased",
+        "does": "The open phases' ids, when the app keeps them"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: string[]) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Called with the open phases' ids when one opens or folds"
+      },
+      {
+        "name": "goTo",
+        "type": "{ phase, count }",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Opens a phase and moves focus to it, again for each new `count`"
+      },
+      {
+        "name": "onAsk",
+        "type": "(ask: PlanAsk) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows Ask buttons on each phase and item"
+      },
+      {
+        "name": "tools",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The app's own tools, beside Open all"
+      },
+      {
+        "name": "level",
+        "type": "2, 3 or 4",
+        "default": "2",
+        "required": false,
+        "since": "unreleased",
+        "does": "The plan's heading level; phases and parts take the next two"
+      },
+      {
+        "name": "words",
+        "type": "Partial<PhasePlanWords>",
+        "default": "PHASE_PLAN_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "phases",
+        "default": "Phases"
+      },
+      {
+        "name": "phase",
+        "default": "(number, count) => `Phase ${number} of ${count}:`"
+      },
+      {
+        "name": "states",
+        "default": "Merged, Its plan waits for your OK, Approved, Being built, Ready to try, Stopped, Later"
+      },
+      {
+        "name": "items",
+        "default": "(count) => `${count} items`, or 1 item"
+      },
+      {
+        "name": "itemsTitle",
+        "default": "Items"
+      },
+      {
+        "name": "noItems",
+        "default": "Planned once the phase before it is in."
+      },
+      {
+        "name": "item",
+        "default": "(number) => `Item ${number}:`, for screen readers"
+      },
+      {
+        "name": "itemStates",
+        "default": "Planned, Waits, Building, Done, Stopped"
+      },
+      {
+        "name": "changes",
+        "default": "New, Changed"
+      },
+      {
+        "name": "tries",
+        "default": "Tries"
+      },
+      {
+        "name": "works",
+        "default": "It works"
+      },
+      {
+        "name": "doesnt",
+        "default": "It doesn’t"
+      },
+      {
+        "name": "untried",
+        "default": "Not tried yet"
+      },
+      {
+        "name": "askPhase",
+        "default": "(title) => `Ask about ${title}`"
+      },
+      {
+        "name": "askItem",
+        "default": "(title) => `Ask about ${title}`"
+      },
+      {
+        "name": "openAll",
+        "default": "Open all"
+      },
+      {
+        "name": "foldAll",
+        "default": "Fold all"
+      },
+      {
+        "name": "empty",
+        "default": "No plan yet"
+      },
+      {
+        "name": "loading",
+        "default": "Opening the plan"
+      }
+    ],
+    "slots": [
+      "phase-plan-empty",
+      "phase-plan-phases",
+      "phase-plan-phase",
+      "phase-plan-head",
+      "phase-plan-number",
+      "phase-plan-title",
+      "phase-plan-toggle",
+      "phase-plan-status",
+      "phase-plan-body",
+      "phase-plan-about",
+      "phase-plan-callout",
+      "phase-plan-record",
+      "phase-plan-part",
+      "phase-plan-label",
+      "phase-plan-items",
+      "phase-plan-later",
+      "phase-plan-tries",
+      "phase-plan-try",
+      "phase-plan-try-mark",
+      "phase-plan-try-title",
+      "phase-plan-try-said",
+      "phase-plan-actions",
+      "phase-plan-ask",
+      "phase-plan",
+      "phase-plan-header",
+      "phase-plan-name",
+      "phase-plan-where",
+      "phase-plan-tools",
+      "phase-plan-fold",
+      "phase-plan-item",
+      "phase-plan-item-mark",
+      "phase-plan-item-words",
+      "phase-plan-item-title",
+      "phase-plan-item-state",
+      "phase-plan-change",
+      "phase-plan-item-about",
+      "phase-plan-item-who",
+      "phase-plan-item-ask"
+    ],
+    "attributes": [
+      "data-attention",
+      "data-change",
+      "data-state",
+      "data-works"
+    ],
+    "states": [
+      {
+        "name": "Building",
+        "page": "#/c/phase-plan/building"
+      },
+      {
+        "name": "Waiting",
+        "page": "#/c/phase-plan/waiting"
+      },
+      {
+        "name": "ReadyToTry",
+        "page": "#/c/phase-plan/ready-to-try"
+      },
+      {
+        "name": "Stopped",
+        "page": "#/c/phase-plan/stopped"
+      },
+      {
+        "name": "Done",
+        "page": "#/c/phase-plan/done"
+      },
+      {
+        "name": "AllOpen",
+        "page": "#/c/phase-plan/all-open"
+      },
+      {
+        "name": "NoPlanYet",
+        "page": "#/c/phase-plan/no-plan-yet"
+      },
+      {
+        "name": "Loading",
+        "page": "#/c/phase-plan/loading"
+      }
+    ],
+    "page": "#/c/phase-plan",
+    "docs": "https://oriel.kurvball.ca/reference/components/status/#phaseplan"
+  },
+  {
     "name": "RunRow",
     "group": "Status",
     "summary": "A run in one line: its title, its status word (what waiting costs, when it waits on a person), how long it has run, and how many sub-agents it has.",

@@ -72,6 +72,76 @@ The phases of a piece of work as a track: done, now, next, or held at a gate (da
 | `states` | `Done`, `Now`, `Next`, `Held`                                                                               |
 | `where`  | `` (at, count, label, state) => `Phase ${at} of ${count}: ${label}, held` ``, without `, held` unless it is |
 
+## `PhasePlan`
+
+<Since v="unreleased" />
+
+A plan of phases that fold, each opening on what it is about, its items and its tries: the plan a person reads to see
+where the work stands. Each phase is a heading with a button named by its number and title and described by where it
+stands; the phases under way open first, and Open all or Fold all opens or folds every one. Each item and try says its
+state in words, not color alone. The app words where each phase stands (`status`), and gives its own OK and toolbar;
+the plan shows, and asks nothing of its own.
+
+```tsx title="Plan.tsx"
+<PhasePlan
+  title="Saved searches"
+  status="Phase 2 of 3 · being built"
+  attention="running"
+  phases={phases}
+  goTo={goTo}
+  onAsk={({ phase, item }) => quote(phase, item)}
+/>
+```
+
+`goTo` takes the phase and a count: each new count opens that phase and moves focus to it, so a link or a need can
+bring the person there again. An app that keeps `open` adds the phase to it itself; sent while the plan opens, focus
+moves once the phase is there. `onAsk` gets the phase, and the item when it is one, for "ask the agent about this".
+
+| Prop           | Type                       | Default                             | Added in                 | What it does                                                    |
+| -------------- | -------------------------- | ----------------------------------- | ------------------------ | --------------------------------------------------------------- |
+| `title`        | string                     | none: required                      | <Since v="unreleased" /> | The plan's name                                                 |
+| `status`       | string                     | none                                | <Since v="unreleased" /> | Where the whole plan stands                                     |
+| `attention`    | `Attention`                | `none`                              | <Since v="unreleased" /> | The mark beside `status`                                        |
+| `phases`       | `PlanPhase[]`              | none: required                      | <Since v="unreleased" /> | The phases, in order                                            |
+| `loading`      | boolean                    | `false`                             | <Since v="unreleased" /> | Says the plan is opening                                        |
+| `open`         | `string[]`                 | the phases neither merged nor later | <Since v="unreleased" /> | The open phases' ids, when the app keeps them                   |
+| `onOpenChange` | `(open: string[]) => void` | none                                | <Since v="unreleased" /> | Called with the open phases' ids when one opens or folds        |
+| `goTo`         | `{ phase, count }`         | none                                | <Since v="unreleased" /> | Opens a phase and moves focus to it, again for each new `count` |
+| `onAsk`        | `(ask: PlanAsk) => void`   | none                                | <Since v="unreleased" /> | Shows Ask buttons on each phase and item                        |
+| `tools`        | `ReactNode`                | none                                | <Since v="unreleased" /> | The app's own tools, beside Open all                            |
+| `level`        | `2`, `3` or `4`            | `2`                                 | <Since v="unreleased" /> | The plan's heading level; phases and parts take the next two    |
+| `words`        | `Partial<PhasePlanWords>`  | `PHASE_PLAN_WORDS`                  | <Since v="unreleased" /> | The words it shows                                              |
+
+A `PlanPhase` is `{ id, title, about?, state, status?, attention?, callout?, record?, items?, later?, tries? }`.
+`state` is `merged`, `waiting`, `approved`, `building`, `ready`, `stopped` or `later`, and sets the mark when
+`attention` is left out. `callout` is a line the phase needs said first, such as where its OK is asked; `record` is how
+it went, once merged; `later` says why a phase not merged yet has no items. A `PlanItem` is `{ id, title, about?, state, who?, change? }`,
+`state` one of `planned`, `waits`, `building`, `done` or `stopped`, `who` who is on it and how it goes, and `change`
+`new` or `changed` while a change to the plan waits. A `PlanTry` is `{ title, works?, said? }`: `works` is `true`,
+`false`, `null` for not tried yet, or left out for a try to come; `said` is who said so and when.
+
+| Word         | Default                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| `phases`     | `Phases`                                                                                              |
+| `phase`      | `` (number, count) => `Phase ${number} of ${count}:` ``                                               |
+| `states`     | `Merged`, `Its plan waits for your OK`, `Approved`, `Being built`, `Ready to try`, `Stopped`, `Later` |
+| `items`      | `` (count) => `${count} items` ``, or `1 item`                                                        |
+| `itemsTitle` | `Items`                                                                                               |
+| `noItems`    | `Planned once the phase before it is in.`                                                             |
+| `item`       | `` (number) => `Item ${number}:` ``, for screen readers                                               |
+| `itemStates` | `Planned`, `Waits`, `Building`, `Done`, `Stopped`                                                     |
+| `changes`    | `New`, `Changed`                                                                                      |
+| `tries`      | `Tries`                                                                                               |
+| `works`      | `It works`                                                                                            |
+| `doesnt`     | `It doesn’t`                                                                                          |
+| `untried`    | `Not tried yet`                                                                                       |
+| `askPhase`   | `` (title) => `Ask about ${title}` ``                                                                 |
+| `askItem`    | `` (title) => `Ask about ${title}` ``                                                                 |
+| `openAll`    | `Open all`                                                                                            |
+| `foldAll`    | `Fold all`                                                                                            |
+| `empty`      | `No plan yet`                                                                                         |
+| `loading`    | `Opening the plan`                                                                                    |
+
 ## `RunRow`
 
 <Since v="0.3.0" />
