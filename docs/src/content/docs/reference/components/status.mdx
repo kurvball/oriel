@@ -1,6 +1,6 @@
 ---
 title: Status
-description: 'The components that say where work stands: a status word, elapsed time, a phase track and a run row.'
+description: 'The components that say where work stands: a status word, elapsed time, a phase track, a run row and a banner of what goes on now.'
 type: reference
 ---
 
@@ -96,3 +96,36 @@ A run in one line: its title, its status word (what waiting costs, when it waits
 | Word        | Default                                |
 | ----------- | -------------------------------------- |
 | `subAgents` | `` (count) => `${count} sub-agents` `` |
+
+## `StatusBanner`
+
+<Since v="unreleased" />
+
+What goes on now, in one line, for the place above a composer when nothing needs the person. While anyone is at work, a
+count opens the banner to who is at work, on what, for how long, and what comes next; focus moves to Show less and back.
+It folds when no one is left at work.
+
+```tsx title="StatusBanner.tsx"
+<StatusBanner headline="Two agents build step 2" doing={agents} next={['Step 3: the reminder email']} />
+```
+
+| Prop           | Type                         | Default               | Added in                 | What it does                    |
+| -------------- | ---------------------------- | --------------------- | ------------------------ | ------------------------------- |
+| `headline`     | string                       | none: required        | <Since v="unreleased" /> | What goes on                    |
+| `detail`       | string                       | none                  | <Since v="unreleased" /> | More about it                   |
+| `doing`        | `Doing[]`                    | `[]`                  | <Since v="unreleased" /> | Who is at work, and on what     |
+| `next`         | `string[]`                   | `[]`                  | <Since v="unreleased" /> | What comes next                 |
+| `now`          | epoch ms                     | the clock             | <Since v="unreleased" /> | Freezes the time                |
+| `open`         | boolean                      | none                  | <Since v="unreleased" /> | Holds the banner open or folded |
+| `defaultOpen`  | boolean                      | `false`               | <Since v="unreleased" /> | Opens it at first               |
+| `onOpenChange` | `(open: boolean) => void`    | none                  | <Since v="unreleased" /> | Hears it open and fold          |
+| `words`        | `Partial<StatusBannerWords>` | `STATUS_BANNER_WORDS` | <Since v="unreleased" /> | The words it shows              |
+
+A `Doing` has an `id`, `who` is at work, `what` they do, and `since`, an ISO time or epoch ms.
+
+| Word     | Default                             |
+| -------- | ----------------------------------- |
+| `label`  | `Going on now`                      |
+| `atWork` | `` (count) => `${count} at work` `` |
+| `next`   | `Next`                              |
+| `less`   | `Show less`                         |
