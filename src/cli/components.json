@@ -2626,7 +2626,7 @@
     "summary": "What the agent keeps and starts from: notes of what the person decided, why, and what each phase taught, grouped by kind under a heading each.",
     "description": "What the agent keeps and starts from: notes of what the person decided, why, and what each phase taught, grouped by kind under a heading each. Each note says where it came from or, once corrected, that the person corrected it, in place of where it came from.\n\nWith `onCorrect`, Correct opens the note in a field in its place, with the focus in it. Keep it, or Ctrl or Command with Enter in the field, calls `onCorrect` with the new words, trimmed; Cancel or Escape leaves the note as it was. Words that only gain or lose spaces at either end change nothing, and while the field is empty, Keep it says why it does nothing. Either way, the field asks to close through `onEditingChange`, and once it has closed, focus goes back to Correct. What was typed in a field stays with its note while another note's field opens, until Keep it, Cancel or Escape.\n\nWith `onForget`, Forget calls it. The app either marks the note `forgotten`, and the note stays in place, struck through, with Undo, which gets focus and calls `onRestore`; or takes the note away, and focus goes to the next note, the one before, the first kind's heading, or what the list says with no notes. Give `onRestore` with `onForget`, so a Forget can be taken back. Focus moves once for each press, when the app answers, and never while the person has moved on to something outside the list, except to a field that opens. Correct, Forget and Undo are each described by the note's words, so a list of them reads which note each is for.\n\nThe field opens on one note at a time. `editing` and `onEditingChange` let the app keep which, or open it from elsewhere; the field gets focus when it opens after the list is drawn. When its note is forgotten or taken away, the field closes and `onEditingChange` says so once with `null`, for an app that keeps `editing` to clear it. Without handlers, the notes are text.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.10.0",
     "example": "<MemoryList\n  notes={notes}\n  onCorrect={(id, text) => correct(id, text)}\n  onForget={(id) => forget(id)}\n  onRestore={(id) => restore(id)}\n/>",
     "props": [
       {
@@ -2634,7 +2634,7 @@
         "type": "MemoryNote[]",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.10.0",
         "does": "The notes"
       },
       {
@@ -2642,7 +2642,7 @@
         "type": "(id: string, text: string) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.10.0",
         "does": "Shows Correct, and gets a note's new words"
       },
       {
@@ -2650,7 +2650,7 @@
         "type": "(id: string) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.10.0",
         "does": "Shows Forget"
       },
       {
@@ -2658,7 +2658,7 @@
         "type": "(id: string) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.10.0",
         "does": "Shows Undo on a forgotten note"
       },
       {
@@ -2666,7 +2666,7 @@
         "type": "string | null",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.10.0",
         "does": "The note whose field is open, for an app that keeps it"
       },
       {
@@ -2674,7 +2674,7 @@
         "type": "(id: string | null) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.10.0",
         "does": "Called when a field opens or closes"
       },
       {
@@ -2682,7 +2682,7 @@
         "type": "2 | 3 | 4 | 5 | 6",
         "default": "3",
         "required": false,
-        "since": "unreleased",
+        "since": "1.10.0",
         "does": "The kinds' heading level"
       },
       {
@@ -2690,7 +2690,7 @@
         "type": "Partial<MemoryListWords>",
         "default": "MEMORY_LIST_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.10.0",
         "does": "The words it shows"
       }
     ],

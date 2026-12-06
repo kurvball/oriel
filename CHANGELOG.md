@@ -2,6 +2,14 @@
 
 Every version of Oriel, newest first.
 
+## 1.10.0
+
+_Released 2026-12-06._
+
+### Minor Changes
+
+- `MemoryList`: what the agent keeps, as notes of what the person decided, why, and what each phase taught (`MemoryNote`, `MemoryKind`), each with where it came from. Correct opens a note in a field in its place and gives focus back when it closes (`onCorrect`); Forget leaves the note in place, struck through, with an Undo that gets focus (`onForget`, `onRestore`, `MemoryState`). `editing` and `onEditingChange` let the app keep which field is open.
+
 ## 1.9.0
 
 _Released 2026-12-06._

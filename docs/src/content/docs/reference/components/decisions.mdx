@@ -122,7 +122,7 @@ An answered or withdrawn ask, in one line: approved, declined or answered (from 
 
 ## `MemoryList`
 
-<Since v="unreleased" />
+<Since v="1.10.0" />
 
 What the agent keeps and starts from: notes of what the person decided, why, and what each phase taught, grouped by kind
 under a heading each. Each note says where it came from or, once corrected, that the person corrected it, in place of
@@ -161,16 +161,16 @@ A `MemoryNote` is `{ id, kind, text, from, state?, when? }`. `kind` is a `Memory
 forgotten, as the app writes it, after the `corrected` or `forgotten` word. Each `id` is unique: a second note with
 the same `id` is left out, as is a note of another kind.
 
-| Prop              | Type                                 | Default             | Added in                 | What it does                                           |
-| ----------------- | ------------------------------------ | ------------------- | ------------------------ | ------------------------------------------------------ |
-| `notes`           | `MemoryNote[]`                       | none: required      | <Since v="unreleased" /> | The notes                                              |
-| `onCorrect`       | `(id: string, text: string) => void` | none                | <Since v="unreleased" /> | Shows Correct, and gets a note's new words             |
-| `onForget`        | `(id: string) => void`               | none                | <Since v="unreleased" /> | Shows Forget                                           |
-| `onRestore`       | `(id: string) => void`               | none                | <Since v="unreleased" /> | Shows Undo on a forgotten note                         |
-| `editing`         | `string \| null`                     | none                | <Since v="unreleased" /> | The note whose field is open, for an app that keeps it |
-| `onEditingChange` | `(id: string \| null) => void`       | none                | <Since v="unreleased" /> | Called when a field opens or closes                    |
-| `level`           | `2 \| 3 \| 4 \| 5 \| 6`              | `3`                 | <Since v="unreleased" /> | The kinds' heading level                               |
-| `words`           | `Partial<MemoryListWords>`           | `MEMORY_LIST_WORDS` | <Since v="unreleased" /> | The words it shows                                     |
+| Prop              | Type                                 | Default             | Added in             | What it does                                           |
+| ----------------- | ------------------------------------ | ------------------- | -------------------- | ------------------------------------------------------ |
+| `notes`           | `MemoryNote[]`                       | none: required      | <Since v="1.10.0" /> | The notes                                              |
+| `onCorrect`       | `(id: string, text: string) => void` | none                | <Since v="1.10.0" /> | Shows Correct, and gets a note's new words             |
+| `onForget`        | `(id: string) => void`               | none                | <Since v="1.10.0" /> | Shows Forget                                           |
+| `onRestore`       | `(id: string) => void`               | none                | <Since v="1.10.0" /> | Shows Undo on a forgotten note                         |
+| `editing`         | `string \| null`                     | none                | <Since v="1.10.0" /> | The note whose field is open, for an app that keeps it |
+| `onEditingChange` | `(id: string \| null) => void`       | none                | <Since v="1.10.0" /> | Called when a field opens or closes                    |
+| `level`           | `2 \| 3 \| 4 \| 5 \| 6`              | `3`                 | <Since v="1.10.0" /> | The kinds' heading level                               |
+| `words`           | `Partial<MemoryListWords>`           | `MEMORY_LIST_WORDS` | <Since v="1.10.0" /> | The words it shows                                     |
 
 | Word        | Default                                                                                     |
 | ----------- | ------------------------------------------------------------------------------------------- |
