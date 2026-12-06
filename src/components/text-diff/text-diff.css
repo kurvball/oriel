@@ -58,6 +58,69 @@
     margin-inline-end: var(--oriel-space-1);
   }
 
+  [data-slot='text-diff-rows'] {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-xs);
+    line-height: var(--oriel-line-tight);
+  }
+
+  [data-slot='text-diff-heads'],
+  [data-slot='text-diff-row'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  [data-slot='text-diff-head'] {
+    padding: var(--oriel-space-1) var(--oriel-space-2);
+    border-block-end: 1px solid var(--border);
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-family: var(--oriel-font-sans);
+  }
+
+  [data-slot='text-diff-side'] {
+    display: grid;
+    grid-template-columns: 4.5em minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  [data-slot='text-diff-head'] + [data-slot='text-diff-head'],
+  [data-slot='text-diff-side'] + [data-slot='text-diff-side'] {
+    border-inline-start: 1px solid var(--border);
+  }
+
+  [data-slot='text-diff-side'][data-kind='deleted'] {
+    background: color-mix(in oklab, var(--oriel-deleted) 55%, transparent);
+  }
+
+  [data-slot='text-diff-side'][data-kind='inserted'] {
+    background: color-mix(in oklab, var(--oriel-inserted) 55%, transparent);
+  }
+
+  [data-slot='text-diff-side'][data-kind='none'] {
+    background: color-mix(in oklab, var(--muted) 60%, transparent);
+  }
+
+  [data-slot='text-diff-side'] [data-slot='text-diff-text'] {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='text-diff-side'][data-kind='deleted'] [data-slot='text-diff-text']::before {
+    content: '−';
+    content: '−' / '';
+    margin-inline-end: var(--oriel-space-1);
+  }
+
+  [data-slot='text-diff-side'][data-kind='inserted'] [data-slot='text-diff-text']::before {
+    content: '+';
+    content: '+' / '';
+    margin-inline-end: var(--oriel-space-1);
+  }
+
   [data-slot='text-diff-inserted'] {
     background: var(--oriel-inserted);
     color: var(--oriel-inserted-foreground);
@@ -84,6 +147,10 @@
   @media (forced-colors: active) {
     [data-slot='text-diff-inserted'] {
       text-decoration: underline;
+    }
+
+    [data-slot='text-diff-side'][data-kind='none'] {
+      background: repeating-linear-gradient(135deg, transparent 0 4px, GrayText 4px 5px);
     }
   }
 }

@@ -460,6 +460,14 @@
         "does": "How many unchanged lines stay around each change"
       },
       {
+        "name": "layout",
+        "type": "'lines' or 'split'",
+        "default": "'lines'",
+        "required": false,
+        "since": "unreleased",
+        "does": "One column of lines, or the base beside the head"
+      },
+      {
         "name": "words",
         "type": "Partial<TextDiffWords>",
         "default": "TEXT_DIFF_WORDS",
@@ -496,26 +504,41 @@
       {
         "name": "noHead",
         "default": "Not on the head."
+      },
+      {
+        "name": "base",
+        "default": "Base, over the base's column when split"
+      },
+      {
+        "name": "head",
+        "default": "Head, over the head's column when split"
       }
     ],
     "slots": [
-      "text-diff-line",
-      "text-diff-number",
       "text-diff-text",
       "text-diff-word",
       "text-diff-deleted",
       "text-diff-inserted",
+      "text-diff-line",
+      "text-diff-number",
+      "text-diff-side",
+      "text-diff-row",
+      "text-diff-fold-summary",
       "text-diff",
       "text-diff-missing",
       "text-diff-same",
       "text-diff-lines",
       "text-diff-fold",
-      "text-diff-fold-summary"
+      "text-diff-rows",
+      "text-diff-heads",
+      "text-diff-head"
     ],
     "attributes": [
       "data-changed",
       "data-kind",
-      "data-missing"
+      "data-layout",
+      "data-missing",
+      "data-side"
     ],
     "states": [
       {
@@ -537,6 +560,22 @@
       {
         "name": "NotOnTheHead",
         "page": "#/c/text-diff/not-on-the-head"
+      },
+      {
+        "name": "Split",
+        "page": "#/c/text-diff/split"
+      },
+      {
+        "name": "SplitNotOnTheBase",
+        "page": "#/c/text-diff/split-not-on-the-base"
+      },
+      {
+        "name": "SplitNotOnTheHead",
+        "page": "#/c/text-diff/split-not-on-the-head"
+      },
+      {
+        "name": "SplitRemoved",
+        "page": "#/c/text-diff/split-removed"
       }
     ],
     "page": "#/c/text-diff",

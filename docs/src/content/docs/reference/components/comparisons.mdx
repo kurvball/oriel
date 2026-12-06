@@ -136,12 +136,22 @@ Two texts compared line by line, such as two accessibility trees, with each line
 <TextDiff base={baseTree} head={headTree} context={3} />
 ```
 
-| Prop      | Type                     | Default           | Added in            | What it does                                     |
-| --------- | ------------------------ | ----------------- | ------------------- | ------------------------------------------------ |
-| `base`    | string or `null`         | none: required    | <Since v="1.4.0" /> | The text on the base, `null` when there is none  |
-| `head`    | string or `null`         | none: required    | <Since v="1.4.0" /> | The text on the head, `null` when there is none  |
-| `context` | number                   | `3`               | <Since v="1.4.0" /> | How many unchanged lines stay around each change |
-| `words`   | `Partial<TextDiffWords>` | `TEXT_DIFF_WORDS` | <Since v="1.4.0" /> | The words it shows                               |
+With `layout="split"`, the base sits beside the head, as a file's diff in a review: each removed line beside the added
+line it pairs with, a side left blank where the other has a line it doesn't, and long lines wrapped so both sides stay in
+view. Unchanged lines fold the same way, and a screen reader hears each unchanged line once. The `base` and `head` words
+head the two columns, so an app that says Before and After passes those:
+
+```tsx title="FileChanges.tsx"
+<TextDiff base={before} head={after} layout="split" words={{ base: 'Before', head: 'After' }} />
+```
+
+| Prop      | Type                     | Default           | Added in                 | What it does                                     |
+| --------- | ------------------------ | ----------------- | ------------------------ | ------------------------------------------------ |
+| `base`    | string or `null`         | none: required    | <Since v="1.4.0" />      | The text on the base, `null` when there is none  |
+| `head`    | string or `null`         | none: required    | <Since v="1.4.0" />      | The text on the head, `null` when there is none  |
+| `context` | number                   | `3`               | <Since v="1.4.0" />      | How many unchanged lines stay around each change |
+| `layout`  | `'lines'` or `'split'`   | `'lines'`         | <Since v="unreleased" /> | One column of lines, or the base beside the head |
+| `words`   | `Partial<TextDiffWords>` | `TEXT_DIFF_WORDS` | <Since v="1.4.0" />      | The words it shows                               |
 
 | Word        | Default                                     |
 | ----------- | ------------------------------------------- |
@@ -152,3 +162,5 @@ Two texts compared line by line, such as two accessibility trees, with each line
 | `added`     | `Added: `                                   |
 | `noBase`    | `Not on the base.`                          |
 | `noHead`    | `Not on the head.`                          |
+| `base`      | `Base`, over the base's column when split   |
+| `head`      | `Head`, over the head's column when split   |

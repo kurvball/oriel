@@ -1,1 +1,7 @@
-export { TextDiff, TEXT_DIFF_WORDS, type TextDiffProps, type TextDiffWords } from './TextDiff.tsx';
+export {
+  TextDiff,
+  TEXT_DIFF_WORDS,
+  type TextDiffLayout,
+  type TextDiffProps,
+  type TextDiffWords,
+} from './TextDiff.tsx';

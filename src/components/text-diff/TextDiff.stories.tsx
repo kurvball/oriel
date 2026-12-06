@@ -39,3 +39,13 @@ export const Same = { args: { head: TREE } };
 export const NotOnTheBase = { args: { base: null } };
 
 export const NotOnTheHead = { args: { head: null } };
+
+export const Split = { args: { layout: 'split' } };
+
+export const SplitNotOnTheBase = { args: { layout: 'split', base: null } };
+
+export const SplitNotOnTheHead = { args: { layout: 'split', head: null } };
+
+export const SplitRemoved = {
+  args: { layout: 'split', head: TREE.replace('    - radio "Next day"\n', '') },
+};
