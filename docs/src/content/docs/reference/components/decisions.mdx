@@ -1,6 +1,6 @@
 ---
 title: Decisions
-description: 'The components where a person decides: an ask, a row of one, the list across runs, the decided trail, what needs the person now, what needs them across sessions, a key to give, a notification, and asking about selected words.'
+description: 'The components where a person decides: an ask, a row of one, the list across runs, the decided trail, what the agent keeps, what needs the person now, what needs them across sessions, a key to give, a notification, and asking about selected words.'
 type: reference
 ---
 
@@ -119,6 +119,72 @@ An answered or withdrawn ask, in one line: approved, declined or answered (from 
 | `open`      | `Not decided yet`          |
 | `by`        | `` (who) => `by ${who}` `` |
 | `change`    | `Change`                   |
+
+## `MemoryList`
+
+<Since v="unreleased" />
+
+What the agent keeps and starts from: notes of what the person decided, why, and what each phase taught, grouped by kind
+under a heading each. Each note says where it came from or, once corrected, that the person corrected it, in place of
+where it came from.
+
+With `onCorrect`, Correct opens the note in a field in its place, with the focus in it. Keep it, or Ctrl or Command
+with Enter in the field, calls `onCorrect` with the new words, trimmed; Cancel or Escape leaves the note as it was.
+Words that only gain or lose spaces at either end change nothing, and while the field is empty, Keep it says why it
+does nothing. Either way, the field asks to close through `onEditingChange`, and once it has closed, focus goes back to
+Correct. What was typed in a field stays with its note while another note's field opens, until Keep it, Cancel or
+Escape.
+
+With `onForget`, Forget calls it. The app either marks the note `forgotten`, and the note stays in place, struck
+through, with Undo, which gets focus and calls `onRestore`; or takes the note away, and focus goes to the next note,
+the one before, the first kind's heading, or what the list says with no notes. Give `onRestore` with `onForget`, so a
+Forget can be taken back. Focus moves once for each press, when the app answers, and never while the person has moved
+on to something outside the list, except to a field that opens. Correct, Forget and Undo are each described by the
+note's words, so a list of them reads which note each is for.
+
+The field opens on one note at a time. `editing` and `onEditingChange` let the app keep which, or open it from
+elsewhere; the field gets focus when it opens after the list is drawn. When its note is forgotten or taken away, the
+field closes and `onEditingChange` says so once with `null`, for an app that keeps `editing` to clear it. Without
+handlers, the notes are text.
+
+```tsx title="Notes.tsx"
+<MemoryList
+  notes={notes}
+  onCorrect={(id, text) => correct(id, text)}
+  onForget={(id) => forget(id)}
+  onRestore={(id) => restore(id)}
+/>
+```
+
+A `MemoryNote` is `{ id, kind, text, from, state?, when? }`. `kind` is a `MemoryKind`: `decided`, `why` or `taught`.
+`state` is a `MemoryState`: `kept`, the default, `corrected` or `forgotten`, and `when` says when it was corrected or
+forgotten, as the app writes it, after the `corrected` or `forgotten` word. Each `id` is unique: a second note with
+the same `id` is left out, as is a note of another kind.
+
+| Prop              | Type                                 | Default             | Added in                 | What it does                                           |
+| ----------------- | ------------------------------------ | ------------------- | ------------------------ | ------------------------------------------------------ |
+| `notes`           | `MemoryNote[]`                       | none: required      | <Since v="unreleased" /> | The notes                                              |
+| `onCorrect`       | `(id: string, text: string) => void` | none                | <Since v="unreleased" /> | Shows Correct, and gets a note's new words             |
+| `onForget`        | `(id: string) => void`               | none                | <Since v="unreleased" /> | Shows Forget                                           |
+| `onRestore`       | `(id: string) => void`               | none                | <Since v="unreleased" /> | Shows Undo on a forgotten note                         |
+| `editing`         | `string \| null`                     | none                | <Since v="unreleased" /> | The note whose field is open, for an app that keeps it |
+| `onEditingChange` | `(id: string \| null) => void`       | none                | <Since v="unreleased" /> | Called when a field opens or closes                    |
+| `level`           | `2 \| 3 \| 4 \| 5 \| 6`              | `3`                 | <Since v="unreleased" /> | The kinds' heading level                               |
+| `words`           | `Partial<MemoryListWords>`           | `MEMORY_LIST_WORDS` | <Since v="unreleased" /> | The words it shows                                     |
+
+| Word        | Default                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| `kinds`     | `What you decided`, `Why`, `What each phase taught`                                         |
+| `correct`   | `Correct`                                                                                   |
+| `forget`    | `Forget`                                                                                    |
+| `undo`      | `Undo`                                                                                      |
+| `field`     | `The note, in your words`                                                                   |
+| `keep`      | `Keep it`                                                                                   |
+| `needed`    | `Write the note to keep it.`                                                                |
+| `cancel`    | `Cancel`                                                                                    |
+| `corrected` | `` (when) => `You corrected it ${when}` ``, `You corrected it` without `when`               |
+| `forgotten` | `` (when) => `Forgotten, as you asked ${when}` ``, `Forgotten, as you asked` without `when` |
+| `empty`     | `Nothing kept yet`                                                                          |
 
 ## `NeedsBanner`
 
