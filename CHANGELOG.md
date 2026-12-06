@@ -2,6 +2,14 @@
 
 Every version of Oriel, newest first.
 
+## 1.12.1
+
+_Released 2026-12-06._
+
+### Patch Changes
+
+- `PhasePlan`: `goTo` moves focus once for each count. Before, phases that reloaded, or a phase that left and came back, pulled focus back to the phase it was sent to, even from elsewhere on the page.
+
 ## 1.12.0
 
 _Released 2026-12-06._
