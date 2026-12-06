@@ -33,6 +33,71 @@ Who is working: each run as a row, nested under the run that started it, with wh
 | `label` | `Who is working`         |
 | `empty` | `No one is working yet.` |
 
+## `AgentRoster`
+
+<Since v="unreleased" />
+
+The agents at work on a piece of work, each with its role, its model, what it does and what it is doing now, and its
+state in words. An agent with work opens on its items, each with how its review went, round by round, against the
+rounds limit. Choosing the models and the limit stays in the app's settings.
+
+```tsx title="Roster.tsx"
+<AgentRoster agents={agents} limit={3} />
+```
+
+A `RosterAgent` is `{ id, name, role?, model?, does?, now?, state, work? }`, `state` a run's state: `working`,
+`waiting`, `done`, `failed` or `stopped`. A `RosterWork` is `{ id, title, state, rounds? }`, `state` a `PlanItemState`
+and `rounds` its `ReviewRound`s. An item's `done` reads Passed here, as its review passed, and a stopped item reads Out
+of rounds when its last round stopped. A `limit` of 0 or less is left out.
+
+| Prop           | Type                        | Default              | Added in                 | What it does                                                           |
+| -------------- | --------------------------- | -------------------- | ------------------------ | ---------------------------------------------------------------------- |
+| `agents`       | `RosterAgent[]`             | none: required       | <Since v="unreleased" /> | The agents, in order                                                   |
+| `open`         | `string[]`                  | none open            | <Since v="unreleased" /> | The ids of the agents whose work shows, when the app keeps them        |
+| `onOpenChange` | `(open: string[]) => void`  | none                 | <Since v="unreleased" /> | Called with those ids when an agent's work opens or folds              |
+| `limit`        | number                      | none                 | <Since v="unreleased" /> | The rounds an item gets, said under the list and in each item's rounds |
+| `level`        | `2`, `3`, `4` or `5`        | `3`                  | <Since v="unreleased" /> | The agents' heading level                                              |
+| `words`        | `Partial<AgentRosterWords>` | `AGENT_ROSTER_WORDS` | <Since v="unreleased" /> | The words it shows                                                     |
+
+| Word          | Default                                                              |
+| ------------- | -------------------------------------------------------------------- |
+| `label`       | `Agents`                                                             |
+| `states`      | `Working`, `Waiting`, `Done`, `Failed`, `Stopped`                    |
+| `work`        | `` (count) => `Its work: ${count} items` ``, or `1 item`             |
+| `workStates`  | `Planned`, `Waits`, `Building`, `Passed`, `Stopped`                  |
+| `outOfRounds` | `Out of rounds`                                                      |
+| `limit`       | `` (rounds) => `Each item gets up to ${rounds} rounds of review.` `` |
+| `empty`       | `No agents yet`                                                      |
+
+## `ReviewRounds`
+
+<Since v="unreleased" />
+
+One item's review, round by round: each round numbered, how it went in words (passed, sent back, under way or
+stopped), and what the reviewer said. With `limit`, it says how many of the rounds are used, more than the limit when it was lowered after. `AgentRoster` draws one
+for each item; an app can draw one on its own, beside an item.
+
+```tsx title="Rounds.tsx"
+<ReviewRounds title="Rename a saved search" rounds={rounds} limit={3} />
+```
+
+A `ReviewRound` is `{ outcome, said? }`, `outcome` one of `passed`, `back`, `now` or `stopped`.
+
+| Prop     | Type                         | Default               | Added in                 | What it does                           |
+| -------- | ---------------------------- | --------------------- | ------------------------ | -------------------------------------- |
+| `title`  | string                       | none: required        | <Since v="unreleased" /> | The item's title, which names the list |
+| `rounds` | `ReviewRound[]`              | none: required        | <Since v="unreleased" /> | The rounds, oldest first               |
+| `limit`  | number                       | none                  | <Since v="unreleased" /> | The rounds the item gets               |
+| `words`  | `Partial<ReviewRoundsWords>` | `REVIEW_ROUNDS_WORDS` | <Since v="unreleased" /> | The words it shows                     |
+
+| Word       | Default                                                   |
+| ---------- | --------------------------------------------------------- |
+| `label`    | `` (title) => `${title}: its rounds` ``                   |
+| `round`    | `` (number, outcome) => `Round ${number} · ${outcome}` `` |
+| `outcomes` | `Passed`, `Sent back`, `Under way`, `Stopped`             |
+| `used`     | `` (used, limit) => `${used} of ${limit} rounds` ``       |
+| `none`     | `No rounds yet`                                           |
+
 ## `RunTree`
 
 <Since v="1.0.0" />

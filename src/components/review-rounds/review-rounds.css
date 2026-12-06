@@ -1,0 +1,90 @@
+@layer oriel {
+  [data-slot='review-rounds'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='review-rounds-used'],
+  [data-slot='review-rounds-none'] {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='review-rounds-list'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-slot='review-round'] {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    gap: var(--oriel-space-2);
+    align-items: start;
+  }
+
+  [data-slot='review-round-mark'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='review-round'][data-outcome='passed'] [data-slot='review-round-mark'] {
+    color: var(--oriel-done);
+  }
+
+  [data-slot='review-round'][data-outcome='back'] [data-slot='review-round-mark'] {
+    color: var(--oriel-waiting);
+  }
+
+  [data-slot='review-round'][data-outcome='stopped'] [data-slot='review-round-mark'] {
+    color: var(--oriel-failed);
+  }
+
+  [data-slot='review-round-now'] {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--oriel-working);
+    animation: oriel-pulse var(--oriel-duration-breathe) ease-in-out infinite;
+  }
+
+  [data-slot='review-round-words'] {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='review-round-name'] {
+    font-weight: 500;
+  }
+
+  [data-slot='review-round-said'] {
+    color: var(--muted-foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='review-round-now'] {
+      animation: none !important;
+    }
+  }
+
+  [data-motion='reduced'] [data-slot='review-round-now'] {
+    animation: none !important;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='review-round-now'] {
+      background: Highlight;
+    }
+  }
+}

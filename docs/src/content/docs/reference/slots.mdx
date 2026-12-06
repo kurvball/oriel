@@ -847,6 +847,47 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `run-roster-group`    | `ul`    | The runs a run started, nested in its item |
 | `run-roster-empty`    | `p`     | The words when there are no runs           |
 
+## `AgentRoster`
+
+<Since v="unreleased" />
+
+| Slot                      | Element                | What it holds                                                                   |
+| ------------------------- | ---------------------- | ------------------------------------------------------------------------------- |
+| `agent-roster`            | `div`                  | The roster                                                                      |
+| `agent-roster-empty`      | `p`                    | No agents yet, in place of the roster                                           |
+| `agent-roster-agents`     | `ul`                   | The agents                                                                      |
+| `agent-roster-agent`      | `li`                   | One agent. `data-state`: `working`, `waiting`, `done`, `failed` or `stopped`.   |
+| `agent-roster-head`       | `div`                  | Its name, role, model and state                                                 |
+| `agent-roster-name`       | `h3`, or the level set | Its name                                                                        |
+| `agent-roster-role`       | `span`                 | Its role                                                                        |
+| `agent-roster-model`      | `span`                 | Its model                                                                       |
+| `agent-roster-now`        | `p`                    | What it is doing now                                                            |
+| `agent-roster-does`       | `p`                    | What it does                                                                    |
+| `agent-roster-toggle`     | `button`               | Shows or hides its work, with `aria-expanded`, named by the agent and the count |
+| `agent-roster-work`       | `ol`                   | Its work, named by the agent                                                    |
+| `agent-roster-item`       | `li`                   | One item. `data-state`: `planned`, `waits`, `building`, `done` or `stopped`.    |
+| `agent-roster-item-head`  | `span`                 | The item's title and state                                                      |
+| `agent-roster-item-title` | `span`                 | The item's title                                                                |
+| `agent-roster-item-state` | `span`                 | The item's state, in words                                                      |
+| `agent-roster-limit`      | `p`                    | The rounds each item gets                                                       |
+
+## `ReviewRounds`
+
+<Since v="unreleased" />
+
+| Slot                 | Element | What it holds                                                               |
+| -------------------- | ------- | --------------------------------------------------------------------------- |
+| `review-rounds`      | `div`   | The rounds. `data-outcome`: how the last round went, absent with no rounds. |
+| `review-rounds-used` | `p`     | How many of the rounds are used, with a `limit` and at least one round      |
+| `review-rounds-none` | `p`     | No rounds yet                                                               |
+| `review-rounds-list` | `ol`    | The rounds, named by the item                                               |
+| `review-round`       | `li`    | One round. `data-outcome`: `passed`, `back`, `now` or `stopped`.            |
+| `review-round-mark`  | `span`  | A check, an arrow back, a cross, or the mark of a round under way           |
+| `review-round-now`   | `span`  | The mark of a round under way                                               |
+| `review-round-words` | `span`  | Its number, how it went, and what was said                                  |
+| `review-round-name`  | `span`  | Its number and how it went                                                  |
+| `review-round-said`  | `span`  | What the reviewer said                                                      |
+
 ## `RunTree`
 
 <Since v="1.0.0" />

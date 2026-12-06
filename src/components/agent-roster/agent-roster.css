@@ -1,0 +1,164 @@
+@layer oriel {
+  [data-slot='agent-roster'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-3);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='agent-roster-empty'],
+  [data-slot='agent-roster-limit'] {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='agent-roster-agents'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-slot='agent-roster-agent'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+    padding: var(--oriel-space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-lg);
+  }
+
+  [data-slot='agent-roster-head'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--oriel-space-1) var(--oriel-space-2);
+  }
+
+  [data-slot='agent-roster-name'],
+  [data-slot='agent-roster-role'],
+  [data-slot='agent-roster-model'] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='agent-roster-name'] {
+    margin: 0;
+    font-size: var(--oriel-text-md);
+    font-weight: 600;
+  }
+
+  [data-slot='agent-roster-role'] {
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='agent-roster-model'] {
+    padding: 0 var(--oriel-space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-sm);
+    color: var(--muted-foreground);
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='agent-roster-head'] [data-slot='status-word'] {
+    margin-inline-start: auto;
+  }
+
+  [data-slot='agent-roster-now'],
+  [data-slot='agent-roster-does'] {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='agent-roster-does'] {
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='agent-roster-toggle'] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--oriel-space-1);
+    align-self: flex-start;
+    min-height: var(--oriel-target-min);
+    padding: 0 var(--oriel-space-1);
+    border: 0;
+    border-radius: var(--oriel-radius-sm);
+    background: none;
+    color: var(--muted-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  [data-slot='agent-roster-toggle']:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  [data-slot='agent-roster-toggle']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  [data-slot='agent-roster-toggle'] [data-slot='chevron'] {
+    flex: none;
+    transition: transform var(--oriel-duration-fast) var(--oriel-ease-out);
+  }
+
+  [data-slot='agent-roster-toggle'][aria-expanded='true'] [data-slot='chevron'] {
+    transform: rotate(90deg);
+  }
+
+  [data-slot='agent-roster-work'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-3);
+    margin: 0;
+    padding: var(--oriel-space-2) 0 0 var(--oriel-space-5);
+    list-style: none;
+  }
+
+  [data-slot='agent-roster-work'][hidden] {
+    display: none;
+  }
+
+  [data-slot='agent-roster-item'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+  }
+
+  [data-slot='agent-roster-item-head'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--oriel-space-2);
+  }
+
+  [data-slot='agent-roster-item-title'] {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='agent-roster-item-state'] {
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='agent-roster-item'][data-state='stopped'] [data-slot='agent-roster-item-state'] {
+    color: var(--oriel-waiting-ink);
+  }
+
+  [data-slot='agent-roster-item'][data-state='done'] [data-slot='agent-roster-item-state'] {
+    color: var(--oriel-done);
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='agent-roster-agent'] {
+      border-color: CanvasText;
+    }
+  }
+}
