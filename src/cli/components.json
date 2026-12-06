@@ -1286,7 +1286,7 @@
     "summary": "A button that reads a text aloud, such as a message or a summary, and stops it: a toggle with `aria-pressed`, pressed while it reads, with the same name either way.",
     "description": "A button that reads a text aloud, such as a message or a summary, and stops it: a toggle with `aria-pressed`, pressed while it reads, with the same name either way. It reads through the host's `speech`, which is by default only a voice on this device: see [Reading aloud](/reference/hooks/#reading-aloud). One thing reads at a time, so pressing another stops this one. Without a voice, or with nothing to read, it stays in place and says why, in its tip as an icon and beside its words otherwise; a reading that has begun can still be stopped.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.12.0",
     "example": "<ReadAloudButton text={message.text} lang={message.lang} />",
     "props": [
       {
@@ -1294,7 +1294,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.12.0",
         "does": "What it reads, as plain text"
       },
       {
@@ -1302,7 +1302,7 @@
         "type": "string",
         "default": "the page's language",
         "required": false,
-        "since": "unreleased",
+        "since": "1.12.0",
         "does": "The text's language, such as `fr-CA`, to choose the voice"
       },
       {
@@ -1310,7 +1310,7 @@
         "type": "ReadAloudLook",
         "default": "icon",
         "required": false,
-        "since": "unreleased",
+        "since": "1.12.0",
         "does": "A mark alone, or with its words"
       },
       {
@@ -1318,7 +1318,7 @@
         "type": "boolean",
         "default": "while it reads",
         "required": false,
-        "since": "unreleased",
+        "since": "1.12.0",
         "does": "Shows the reading state, as stories do, without reading"
       },
       {
@@ -1326,7 +1326,7 @@
         "type": "Partial<ReadAloudButtonWords>",
         "default": "READ_ALOUD_BUTTON_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.12.0",
         "does": "The words it shows"
       }
     ],

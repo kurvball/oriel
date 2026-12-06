@@ -199,7 +199,7 @@ Code with its language and a Copy button that copies through the host. With a hi
 
 ## `ReadAloudButton`
 
-<Since v="unreleased" />
+<Since v="1.12.0" />
 
 A button that reads a text aloud, such as a message or a summary, and stops it: a toggle with `aria-pressed`, pressed
 while it reads, with the same name either way. It reads through the host's `speech`, which is by default only a voice
@@ -217,13 +217,13 @@ text once the message is whole: on a message still streaming, it stops as the ne
 An icon alone has its name from `read`, and its tip repeats it; with `look="words"`, the words show beside the mark. A
 `ReadAloudLook` is `icon` or `words`.
 
-| Prop      | Type                            | Default                   | Added in                 | What it does                                              |
-| --------- | ------------------------------- | ------------------------- | ------------------------ | --------------------------------------------------------- |
-| `text`    | string                          | none: required            | <Since v="unreleased" /> | What it reads, as plain text                              |
-| `lang`    | string                          | the page's language       | <Since v="unreleased" /> | The text's language, such as `fr-CA`, to choose the voice |
-| `look`    | `ReadAloudLook`                 | `icon`                    | <Since v="unreleased" /> | A mark alone, or with its words                           |
-| `reading` | boolean                         | while it reads            | <Since v="unreleased" /> | Shows the reading state, as stories do, without reading   |
-| `words`   | `Partial<ReadAloudButtonWords>` | `READ_ALOUD_BUTTON_WORDS` | <Since v="unreleased" /> | The words it shows                                        |
+| Prop      | Type                            | Default                   | Added in             | What it does                                              |
+| --------- | ------------------------------- | ------------------------- | -------------------- | --------------------------------------------------------- |
+| `text`    | string                          | none: required            | <Since v="1.12.0" /> | What it reads, as plain text                              |
+| `lang`    | string                          | the page's language       | <Since v="1.12.0" /> | The text's language, such as `fr-CA`, to choose the voice |
+| `look`    | `ReadAloudLook`                 | `icon`                    | <Since v="1.12.0" /> | A mark alone, or with its words                           |
+| `reading` | boolean                         | while it reads            | <Since v="1.12.0" /> | Shows the reading state, as stories do, without reading   |
+| `words`   | `Partial<ReadAloudButtonWords>` | `READ_ALOUD_BUTTON_WORDS` | <Since v="1.12.0" /> | The words it shows                                        |
 
 | Word      | Default                              |
 | --------- | ------------------------------------ |
