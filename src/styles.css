@@ -1,6 +1,7 @@
 @layer oriel.tokens, oriel;
 @import './tokens/tokens.css';
 @import './styles/base.css';
+@import './styles/popups.css';
 @import './components/live-line/live-line.css';
 @import './components/markdown/markdown.css';
 @import './components/code-block/code-block.css';
