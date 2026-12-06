@@ -14,7 +14,7 @@ happened since they last opened it, and `'none'`. [`mostAttention(list)`](/refer
 
 ## `AttentionMark`
 
-<Since v="unreleased" />
+<Since v="1.6.0" />
 
 The mark beside a piece of work: a dot in the waiting colour when it needs the person, a breathing dot while it is at
 work, a small grey ring when it is new, and nothing otherwise. It is silent unless `spoken` is set, since the row around
@@ -24,11 +24,11 @@ it usually says the same in words.
 <AttentionMark attention="needs" spoken />
 ```
 
-| Prop        | Type                          | Default                | Added in                 | What it does                 |
-| ----------- | ----------------------------- | ---------------------- | ------------------------ | ---------------------------- |
-| `attention` | `Attention`                   | none: required         | <Since v="unreleased" /> | Which mark                   |
-| `spoken`    | boolean                       | `false`                | <Since v="unreleased" /> | Says the attention in words  |
-| `words`     | `Partial<AttentionMarkWords>` | `ATTENTION_MARK_WORDS` | <Since v="unreleased" /> | The words it says, here only |
+| Prop        | Type                          | Default                | Added in            | What it does                 |
+| ----------- | ----------------------------- | ---------------------- | ------------------- | ---------------------------- |
+| `attention` | `Attention`                   | none: required         | <Since v="1.6.0" /> | Which mark                   |
+| `spoken`    | boolean                       | `false`                | <Since v="1.6.0" /> | Says the attention in words  |
+| `words`     | `Partial<AttentionMarkWords>` | `ATTENTION_MARK_WORDS` | <Since v="1.6.0" /> | The words it says, here only |
 
 | Word        | Default                                                                 |
 | ----------- | ----------------------------------------------------------------------- |
@@ -36,7 +36,7 @@ it usually says the same in words.
 
 ## `WorkLink`
 
-<Since v="unreleased" />
+<Since v="1.6.0" />
 
 One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink
 or the latest news in grey. The row is a button that opens the work, so an app that routes by address calls its router
@@ -62,19 +62,19 @@ the host's `Menu`.
 />
 ```
 
-| Prop        | Type                     | Default           | Added in                 | What it does                                                                    |
-| ----------- | ------------------------ | ----------------- | ------------------------ | ------------------------------------------------------------------------------- |
-| `name`      | string                   | none: required    | <Since v="unreleased" /> | The short name the row shows                                                    |
-| `title`     | string                   | `name`            | <Since v="unreleased" /> | The full title it says, last, when it differs from the name                     |
-| `attention` | `Attention`              | `'none'`          | <Since v="unreleased" /> | Its mark                                                                        |
-| `line`      | string                   | none              | <Since v="unreleased" /> | A second line: the ask when it needs the person, or the news                    |
-| `reason`    | string                   | none              | <Since v="unreleased" /> | Why it stands where it does: said when there is no line, and shown by the card  |
-| `finished`  | boolean                  | `false`           | <Since v="unreleased" /> | Greys a piece of work that is done, and says so when there is no line or reason |
-| `current`   | boolean                  | `false`           | <Since v="unreleased" /> | Marks the one open now                                                          |
-| `onOpen`    | `() => void`             | none              | <Since v="unreleased" /> | Opens it                                                                        |
-| `card`      | `ReactNode`              | none              | <Since v="unreleased" /> | What opens beside it, usually a `WorkLinkCard`                                  |
-| `actions`   | `MenuItem[]`             | none              | <Since v="unreleased" /> | Its menu                                                                        |
-| `words`     | `Partial<WorkLinkWords>` | `WORK_LINK_WORDS` | <Since v="unreleased" /> | The words it says                                                               |
+| Prop        | Type                     | Default           | Added in            | What it does                                                                    |
+| ----------- | ------------------------ | ----------------- | ------------------- | ------------------------------------------------------------------------------- |
+| `name`      | string                   | none: required    | <Since v="1.6.0" /> | The short name the row shows                                                    |
+| `title`     | string                   | `name`            | <Since v="1.6.0" /> | The full title it says, last, when it differs from the name                     |
+| `attention` | `Attention`              | `'none'`          | <Since v="1.6.0" /> | Its mark                                                                        |
+| `line`      | string                   | none              | <Since v="1.6.0" /> | A second line: the ask when it needs the person, or the news                    |
+| `reason`    | string                   | none              | <Since v="1.6.0" /> | Why it stands where it does: said when there is no line, and shown by the card  |
+| `finished`  | boolean                  | `false`           | <Since v="1.6.0" /> | Greys a piece of work that is done, and says so when there is no line or reason |
+| `current`   | boolean                  | `false`           | <Since v="1.6.0" /> | Marks the one open now                                                          |
+| `onOpen`    | `() => void`             | none              | <Since v="1.6.0" /> | Opens it                                                                        |
+| `card`      | `ReactNode`              | none              | <Since v="1.6.0" /> | What opens beside it, usually a `WorkLinkCard`                                  |
+| `actions`   | `MenuItem[]`             | none              | <Since v="1.6.0" /> | Its menu                                                                        |
+| `words`     | `Partial<WorkLinkWords>` | `WORK_LINK_WORDS` | <Since v="1.6.0" /> | The words it says                                                               |
 
 | Word       | Default                                                                                                      |
 | ---------- | ------------------------------------------------------------------------------------------------------------ |
@@ -84,7 +84,7 @@ the host's `Menu`.
 
 ## `WorkLinkCard`
 
-<Since v="unreleased" />
+<Since v="1.6.0" />
 
 Where a piece of work stands, for the card a `WorkLink` opens: a band with its attention, its state and the line that
 matters, what happens next, then what it is, where it lives, its title, a sentence about it and a few facts. Every part
@@ -103,24 +103,24 @@ but the title is optional, and a `reason` the same as the `line` shows once. It 
 />
 ```
 
-| Prop        | Type             | Default        | Added in                 | What it does                             |
-| ----------- | ---------------- | -------------- | ------------------------ | ---------------------------------------- |
-| `title`     | string           | none: required | <Since v="unreleased" /> | Its title                                |
-| `attention` | `Attention`      | `'none'`       | <Since v="unreleased" /> | Its mark, and the word beside it         |
-| `state`     | string           | none           | <Since v="unreleased" /> | Its state in a word, such as `Decision`  |
-| `line`      | string           | none           | <Since v="unreleased" /> | The line that matters now                |
-| `reason`    | string           | none           | <Since v="unreleased" /> | Why it stands there                      |
-| `next`      | string           | none           | <Since v="unreleased" /> | What happens next, or what waiting costs |
-| `kind`      | string           | none           | <Since v="unreleased" /> | What it is                               |
-| `place`     | string           | none           | <Since v="unreleased" /> | Where it lives                           |
-| `icon`      | `ReactNode`      | none           | <Since v="unreleased" /> | An icon before the kind                  |
-| `tag`       | string           | none           | <Since v="unreleased" /> | A tag at the end of that line            |
-| `about`     | string           | none           | <Since v="unreleased" /> | A sentence about it                      |
-| `facts`     | `WorkLinkFact[]` | `[]`           | <Since v="unreleased" /> | Named facts, each `{ name, value }`      |
+| Prop        | Type             | Default        | Added in            | What it does                             |
+| ----------- | ---------------- | -------------- | ------------------- | ---------------------------------------- |
+| `title`     | string           | none: required | <Since v="1.6.0" /> | Its title                                |
+| `attention` | `Attention`      | `'none'`       | <Since v="1.6.0" /> | Its mark, and the word beside it         |
+| `state`     | string           | none           | <Since v="1.6.0" /> | Its state in a word, such as `Decision`  |
+| `line`      | string           | none           | <Since v="1.6.0" /> | The line that matters now                |
+| `reason`    | string           | none           | <Since v="1.6.0" /> | Why it stands there                      |
+| `next`      | string           | none           | <Since v="1.6.0" /> | What happens next, or what waiting costs |
+| `kind`      | string           | none           | <Since v="1.6.0" /> | What it is                               |
+| `place`     | string           | none           | <Since v="1.6.0" /> | Where it lives                           |
+| `icon`      | `ReactNode`      | none           | <Since v="1.6.0" /> | An icon before the kind                  |
+| `tag`       | string           | none           | <Since v="1.6.0" /> | A tag at the end of that line            |
+| `about`     | string           | none           | <Since v="1.6.0" /> | A sentence about it                      |
+| `facts`     | `WorkLinkFact[]` | `[]`           | <Since v="1.6.0" /> | Named facts, each `{ name, value }`      |
 
 ## `WorkLinkGroup`
 
-<Since v="unreleased" />
+<Since v="1.6.0" />
 
 A folding group of work links under a label. Closed, it shows the `attention` it is given and says it: pass the
 `mostAttention` of its links. Each child becomes a list item, keyed by its own key, so a fragment counts as one.
@@ -133,16 +133,16 @@ A folding group of work links under a label. Closed, it shows the `attention` it
 </WorkLinkGroup>
 ```
 
-| Prop           | Type                          | Default                 | Added in                 | What it does                              |
-| -------------- | ----------------------------- | ----------------------- | ------------------------ | ----------------------------------------- |
-| `label`        | string                        | none: required          | <Since v="unreleased" /> | Its label                                 |
-| `attention`    | `Attention`                   | `'none'`                | <Since v="unreleased" /> | The mark it shows while closed            |
-| `open`         | boolean                       | none                    | <Since v="unreleased" /> | Holds it open or closed                   |
-| `defaultOpen`  | boolean                       | `false`                 | <Since v="unreleased" /> | Whether it starts open                    |
-| `onOpenChange` | `(open: boolean) => void`     | none                    | <Since v="unreleased" /> | Called when the person opens or closes it |
-| `actions`      | `MenuItem[]`                  | none                    | <Since v="unreleased" /> | Its menu                                  |
-| `children`     | `ReactNode`                   | none                    | <Since v="unreleased" /> | Its work links, each put in a list item   |
-| `words`        | `Partial<WorkLinkGroupWords>` | `WORK_LINK_GROUP_WORDS` | <Since v="unreleased" /> | The words it says                         |
+| Prop           | Type                          | Default                 | Added in            | What it does                              |
+| -------------- | ----------------------------- | ----------------------- | ------------------- | ----------------------------------------- |
+| `label`        | string                        | none: required          | <Since v="1.6.0" /> | Its label                                 |
+| `attention`    | `Attention`                   | `'none'`                | <Since v="1.6.0" /> | The mark it shows while closed            |
+| `open`         | boolean                       | none                    | <Since v="1.6.0" /> | Holds it open or closed                   |
+| `defaultOpen`  | boolean                       | `false`                 | <Since v="1.6.0" /> | Whether it starts open                    |
+| `onOpenChange` | `(open: boolean) => void`     | none                    | <Since v="1.6.0" /> | Called when the person opens or closes it |
+| `actions`      | `MenuItem[]`                  | none                    | <Since v="1.6.0" /> | Its menu                                  |
+| `children`     | `ReactNode`                   | none                    | <Since v="1.6.0" /> | Its work links, each put in a list item   |
+| `words`        | `Partial<WorkLinkGroupWords>` | `WORK_LINK_GROUP_WORDS` | <Since v="1.6.0" /> | The words it says                         |
 
 | Word     | Default                |
 | -------- | ---------------------- |

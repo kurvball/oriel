@@ -1038,7 +1038,7 @@
         "type": "DrawLink",
         "default": "the host's",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Draws a link the app's own way"
       },
       {
@@ -1543,7 +1543,7 @@
         "type": "ComposerCommand[]",
         "default": "[]",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Commands a slash at the start lists"
       },
       {
@@ -1551,7 +1551,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "What the message replies to, above the text"
       },
       {
@@ -1559,7 +1559,7 @@
         "type": "() => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Shows a button that drops the reply"
       },
       {
@@ -1567,7 +1567,7 @@
         "type": "MenuItem[]",
         "default": "[]",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "A + menu at the start of the bar"
       },
       {
@@ -1575,7 +1575,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "What the agent does now, in the bar, such as a `LiveLine`"
       },
       {
@@ -2587,7 +2587,7 @@
     "summary": "What needs the person, most pressing first, for the place above a composer.",
     "description": "What needs the person, most pressing first, for the place above a composer. The first need is now: its ask, why it waits and what waiting costs, and a split button with its main action and a ⋯ menu of the rest. The others fold under a count. Opened, the banner shows the lead's summary, the needs after this one, and those set aside until later, and focus moves to Show less and back. A need for a teammate says whom it waits on and has no mark. A need that was just closed leaves a notice of what happened and what comes next; with nothing left, `cleared` keeps a line that says so. While what needs the person can't be loaded, every action stays in place, unavailable, beside Retry. A held `open` stays as the app holds it, so open the banner yourself when you set `marked` on a need that isn't now.\n\nEach action says what it does: `open` shows something to look at, `answer` answers, `tell` starts a reply, `later` sets the need aside, and `own` is the app's own. The banner hands every choice to `onAct`, and marks the main action with `data-does` so a stylesheet can tell them apart.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.6.0",
     "example": "<NeedsBanner needs={needs} summary={<Markdown text={lead.summary} />} onAct={act} onQuote={quote} />",
     "props": [
       {
@@ -2595,7 +2595,7 @@
         "type": "Need[]",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "What needs the person, most pressing first"
       },
       {
@@ -2603,7 +2603,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The lead's summary, shown when open"
       },
       {
@@ -2611,7 +2611,7 @@
         "type": "boolean",
         "default": "false",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Says the summary is being rewritten"
       },
       {
@@ -2619,7 +2619,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Controls beside the summary's heading"
       },
       {
@@ -2627,7 +2627,7 @@
         "type": "SetAside[]",
         "default": "[]",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Needs set aside, each with when it comes back"
       },
       {
@@ -2635,7 +2635,7 @@
         "type": "{ text: string; next: string }",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "A need just closed: what happened, and what comes next"
       },
       {
@@ -2643,7 +2643,7 @@
         "type": "boolean",
         "default": "false",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Keeps a line when nothing needs the person"
       },
       {
@@ -2651,7 +2651,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "What goes on, under that line"
       },
       {
@@ -2659,7 +2659,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Why what needs the person can't be loaded"
       },
       {
@@ -2667,7 +2667,7 @@
         "type": "() => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Shows Retry beside that reason"
       },
       {
@@ -2675,7 +2675,7 @@
         "type": "boolean",
         "default": "false",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Shows Retry as trying"
       },
       {
@@ -2683,7 +2683,7 @@
         "type": "boolean",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Holds the banner open or folded"
       },
       {
@@ -2691,7 +2691,7 @@
         "type": "boolean",
         "default": "false",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Opens it at first"
       },
       {
@@ -2699,7 +2699,7 @@
         "type": "(open: boolean) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Hears it open and fold"
       },
       {
@@ -2707,7 +2707,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "A need's id: the banner opens to it and focuses its main action when it changes"
       },
       {
@@ -2715,7 +2715,7 @@
         "type": "(need: Need, action: NeedAction) => void",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Does what a person chose"
       },
       {
@@ -2723,7 +2723,7 @@
         "type": "(need: Need) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Adds Ask about this to each need's menu"
       },
       {
@@ -2731,7 +2731,7 @@
         "type": "(need: Need) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Shows Bring it back now on a need set aside"
       },
       {
@@ -2739,7 +2739,7 @@
         "type": "(need: Need) => MenuItem[]",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The app's own items for a need's menu"
       },
       {
@@ -2747,7 +2747,7 @@
         "type": "2 to 6",
         "default": "3",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The level of each list's heading"
       },
       {
@@ -2755,7 +2755,7 @@
         "type": "Partial<NeedsBannerWords>",
         "default": "NEEDS_BANNER_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The words it shows"
       }
     ],
@@ -4268,7 +4268,7 @@
     "summary": "What goes on now, in one line, for the place above a composer when nothing needs the person.",
     "description": "What goes on now, in one line, for the place above a composer when nothing needs the person. While anyone is at work, a count opens the banner to who is at work, on what, for how long, and what comes next; focus moves to Show less and back. It folds when no one is left at work.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.6.0",
     "example": "<StatusBanner headline=\"Two agents build step 2\" doing={agents} next={['Step 3: the reminder email']} />",
     "props": [
       {
@@ -4276,7 +4276,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "What goes on"
       },
       {
@@ -4284,7 +4284,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "More about it"
       },
       {
@@ -4292,7 +4292,7 @@
         "type": "Doing[]",
         "default": "[]",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Who is at work, and on what"
       },
       {
@@ -4300,7 +4300,7 @@
         "type": "string[]",
         "default": "[]",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "What comes next"
       },
       {
@@ -4308,7 +4308,7 @@
         "type": "epoch ms",
         "default": "the clock",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Freezes the time"
       },
       {
@@ -4316,7 +4316,7 @@
         "type": "boolean",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Holds the banner open or folded"
       },
       {
@@ -4324,7 +4324,7 @@
         "type": "boolean",
         "default": "false",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Opens it at first"
       },
       {
@@ -4332,7 +4332,7 @@
         "type": "(open: boolean) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Hears it open and fold"
       },
       {
@@ -4340,7 +4340,7 @@
         "type": "Partial<StatusBannerWords>",
         "default": "STATUS_BANNER_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The words it shows"
       }
     ],
@@ -4410,7 +4410,7 @@
     "summary": "The mark beside a piece of work: a dot in the waiting colour when it needs the person, a breathing dot while it is at work, a small grey ring when it is new, and nothing otherwise.",
     "description": "The mark beside a piece of work: a dot in the waiting colour when it needs the person, a breathing dot while it is at work, a small grey ring when it is new, and nothing otherwise. It is silent unless `spoken` is set, since the row around it usually says the same in words.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.6.0",
     "example": "<AttentionMark attention=\"needs\" spoken />",
     "props": [
       {
@@ -4418,7 +4418,7 @@
         "type": "Attention",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Which mark"
       },
       {
@@ -4426,7 +4426,7 @@
         "type": "boolean",
         "default": "false",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Says the attention in words"
       },
       {
@@ -4434,7 +4434,7 @@
         "type": "Partial<AttentionMarkWords>",
         "default": "ATTENTION_MARK_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The words it says, here only"
       }
     ],
@@ -4478,7 +4478,7 @@
     "summary": "One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink or the latest news in grey.",
     "description": "One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink or the latest news in grey. The row is a button that opens the work, so an app that routes by address calls its router in `onOpen`; the current one is marked and does nothing. Its label, for a screen reader, starts with what it shows, its name and its line, so a person who speaks to it can say what they see; then its attention, its reason when there is no line, and its full title when that differs from the name. Give it a `card` and the card opens beside the row on hover and focus, through the host's [`Card`](/reference/hooks/#tips-cards-and-menus); give it `actions` and a menu button shows on hover and focus, opening the host's `Menu`.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.6.0",
     "example": "<WorkLink\n  name=\"Saved carts\"\n  attention=\"needs\"\n  line=\"Approve step 2's plan\"\n  onOpen={() => openWork('saved-carts')}\n  card={\n    <WorkLinkCard\n      title=\"Saved carts across devices\"\n      attention=\"needs\"\n      reason=\"Step 2's plan needs your approval\"\n    />\n  }\n/>",
     "props": [
       {
@@ -4486,7 +4486,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The short name the row shows"
       },
       {
@@ -4494,7 +4494,7 @@
         "type": "string",
         "default": "name",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The full title it says, last, when it differs from the name"
       },
       {
@@ -4502,7 +4502,7 @@
         "type": "Attention",
         "default": "'none'",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Its mark"
       },
       {
@@ -4510,7 +4510,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "A second line: the ask when it needs the person, or the news"
       },
       {
@@ -4518,7 +4518,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Why it stands where it does: said when there is no line, and shown by the card"
       },
       {
@@ -4526,7 +4526,7 @@
         "type": "boolean",
         "default": "false",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Greys a piece of work that is done, and says so when there is no line or reason"
       },
       {
@@ -4534,7 +4534,7 @@
         "type": "boolean",
         "default": "false",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Marks the one open now"
       },
       {
@@ -4542,7 +4542,7 @@
         "type": "() => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Opens it"
       },
       {
@@ -4550,7 +4550,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "What opens beside it, usually a `WorkLinkCard`"
       },
       {
@@ -4558,7 +4558,7 @@
         "type": "MenuItem[]",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Its menu"
       },
       {
@@ -4566,7 +4566,7 @@
         "type": "Partial<WorkLinkWords>",
         "default": "WORK_LINK_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The words it says"
       }
     ],
@@ -4638,7 +4638,7 @@
     "summary": "Where a piece of work stands, for the card a `WorkLink` opens: a band with its attention, its state and the line that matters, what happens next, then what it is, where it lives, its title, a sentence about it and a few facts.",
     "description": "Where a piece of work stands, for the card a `WorkLink` opens: a band with its attention, its state and the line that matters, what happens next, then what it is, where it lives, its title, a sentence about it and a few facts. Every part but the title is optional, and a `reason` the same as the `line` shows once. It takes no words of its own.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.6.0",
     "example": "<WorkLinkCard\n  title=\"Saved carts across devices\"\n  attention=\"needs\"\n  state=\"Decision\"\n  line=\"Approve step 2's plan\"\n  next=\"Nothing moves until then\"\n  kind=\"Feature\"\n  place=\"Shop\"\n  facts={[{ name: 'Repository', value: 'shop' }]}\n/>",
     "props": [
       {
@@ -4646,7 +4646,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Its title"
       },
       {
@@ -4654,7 +4654,7 @@
         "type": "Attention",
         "default": "'none'",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Its mark, and the word beside it"
       },
       {
@@ -4662,7 +4662,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Its state in a word, such as `Decision`"
       },
       {
@@ -4670,7 +4670,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The line that matters now"
       },
       {
@@ -4678,7 +4678,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Why it stands there"
       },
       {
@@ -4686,7 +4686,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "What happens next, or what waiting costs"
       },
       {
@@ -4694,7 +4694,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "What it is"
       },
       {
@@ -4702,7 +4702,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Where it lives"
       },
       {
@@ -4710,7 +4710,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "An icon before the kind"
       },
       {
@@ -4718,7 +4718,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "A tag at the end of that line"
       },
       {
@@ -4726,7 +4726,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "A sentence about it"
       },
       {
@@ -4734,7 +4734,7 @@
         "type": "WorkLinkFact[]",
         "default": "[]",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Named facts, each `{ name, value }`"
       }
     ],
@@ -4791,7 +4791,7 @@
     "summary": "A folding group of work links under a label.",
     "description": "A folding group of work links under a label. Closed, it shows the `attention` it is given and says it: pass the `mostAttention` of its links. Each child becomes a list item, keyed by its own key, so a fragment counts as one.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.6.0",
     "example": "<WorkLinkGroup label=\"Shop\" attention={mostAttention(work.map((item) => item.attention))} defaultOpen>\n  {work.map((item) => (\n    <WorkLink key={item.id} name={item.name} attention={item.attention} onOpen={() => openWork(item.id)} />\n  ))}\n</WorkLinkGroup>",
     "props": [
       {
@@ -4799,7 +4799,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Its label"
       },
       {
@@ -4807,7 +4807,7 @@
         "type": "Attention",
         "default": "'none'",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The mark it shows while closed"
       },
       {
@@ -4815,7 +4815,7 @@
         "type": "boolean",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Holds it open or closed"
       },
       {
@@ -4823,7 +4823,7 @@
         "type": "boolean",
         "default": "false",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Whether it starts open"
       },
       {
@@ -4831,7 +4831,7 @@
         "type": "(open: boolean) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Called when the person opens or closes it"
       },
       {
@@ -4839,7 +4839,7 @@
         "type": "MenuItem[]",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Its menu"
       },
       {
@@ -4847,7 +4847,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "Its work links, each put in a list item"
       },
       {
@@ -4855,7 +4855,7 @@
         "type": "Partial<WorkLinkGroupWords>",
         "default": "WORK_LINK_GROUP_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.6.0",
         "does": "The words it says"
       }
     ],

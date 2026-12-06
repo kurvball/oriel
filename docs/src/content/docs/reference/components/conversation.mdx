@@ -128,13 +128,13 @@ Markdown a model wrote, drawn as React elements, never as an HTML string. The `s
 <Markdown text={reply} profile="full" />
 ```
 
-| Prop        | Type                     | Default          | Added in                 | What it does                     |
-| ----------- | ------------------------ | ---------------- | ------------------------ | -------------------------------- |
-| `text`      | string                   | none: required   | <Since v="0.2.0" />      | The Markdown                     |
-| `profile`   | `'safe'` or `'full'`     | `'safe'`         | <Since v="0.2.0" />      | What it draws                    |
-| `streaming` | boolean                  | `false`          | <Since v="0.2.0" />      | Marks the text as still arriving |
-| `drawLink`  | `DrawLink`               | the host's       | <Since v="unreleased" /> | Draws a link the app's own way   |
-| `words`     | `Partial<MarkdownWords>` | `MARKDOWN_WORDS` | <Since v="0.2.0" />      | The words it shows               |
+| Prop        | Type                     | Default          | Added in            | What it does                     |
+| ----------- | ------------------------ | ---------------- | ------------------- | -------------------------------- |
+| `text`      | string                   | none: required   | <Since v="0.2.0" /> | The Markdown                     |
+| `profile`   | `'safe'` or `'full'`     | `'safe'`         | <Since v="0.2.0" /> | What it draws                    |
+| `streaming` | boolean                  | `false`          | <Since v="0.2.0" /> | Marks the text as still arriving |
+| `drawLink`  | `DrawLink`               | the host's       | <Since v="1.6.0" /> | Draws a link the app's own way   |
+| `words`     | `Partial<MarkdownWords>` | `MARKDOWN_WORDS` | <Since v="0.2.0" /> | The words it shows               |
 
 | Word           | Default                                          |
 | -------------- | ------------------------------------------------ |
@@ -145,7 +145,7 @@ Markdown a model wrote, drawn as React elements, never as an HTML string. The `s
 
 ### Terms and the app's links
 
-<Since v="unreleased" />
+<Since v="1.6.0" />
 
 A link with a title and no target, `[words](# "context")`, is a term: underlined, with its context in a tip on hover and
 keyboard focus. In the `full` profile, a link that has a target shows its title in the same tip. The `safe` profile
@@ -245,26 +245,26 @@ then label it, and handle its keys, yourself.
 <Composer working={busy} queued={queue} onSend={send} onQueue={queue.add} onStop={stop} />
 ```
 
-| Prop           | Type                      | Default          | Added in                 | What it does                                              |
-| -------------- | ------------------------- | ---------------- | ------------------------ | --------------------------------------------------------- |
-| `value`        | string                    | none             | <Since v="0.2.0" />      | The text, when you hold it                                |
-| `defaultValue` | string                    | `''`             | <Since v="0.2.0" />      | The text it starts with                                   |
-| `onChange`     | `(value: string) => void` | none             | <Since v="0.2.0" />      | Called as the text changes                                |
-| `onSend`       | `(text: string) => void`  | none             | <Since v="0.2.0" />      | Called with the text to send                              |
-| `onQueue`      | `(text: string) => void`  | none             | <Since v="0.2.0" />      | Called with a follow-up to queue while the agent works    |
-| `onStop`       | `() => void`              | none             | <Since v="0.2.0" />      | Shows Stop while the agent works                          |
-| `working`      | boolean                   | `false`          | <Since v="0.2.0" />      | Whether the agent works                                   |
-| `queued`       | `string[]`                | `[]`             | <Since v="0.2.0" />      | The follow-ups waiting                                    |
-| `onUnqueue`    | `(index: number) => void` | none             | <Since v="0.2.0" />      | Removes a follow-up                                       |
-| `attachments`  | `ReactNode`               | none             | <Since v="0.2.0" />      | Drawn above the text, such as attachment chips            |
-| `unavailable`  | string                    | none             | <Since v="0.2.0" />      | Why sending is unavailable, in words                      |
-| `editor`       | `ReactNode`               | a text area      | <Since v="0.2.0" />      | Your own editor in place of the text area                 |
-| `commands`     | `ComposerCommand[]`       | `[]`             | <Since v="unreleased" /> | Commands a slash at the start lists                       |
-| `reply`        | string                    | none             | <Since v="unreleased" /> | What the message replies to, above the text               |
-| `onUnreply`    | `() => void`              | none             | <Since v="unreleased" /> | Shows a button that drops the reply                       |
-| `add`          | `MenuItem[]`              | `[]`             | <Since v="unreleased" /> | A + menu at the start of the bar                          |
-| `live`         | `ReactNode`               | none             | <Since v="unreleased" /> | What the agent does now, in the bar, such as a `LiveLine` |
-| `words`        | `Partial<ComposerWords>`  | `COMPOSER_WORDS` | <Since v="0.2.0" />      | The words it shows                                        |
+| Prop           | Type                      | Default          | Added in            | What it does                                              |
+| -------------- | ------------------------- | ---------------- | ------------------- | --------------------------------------------------------- |
+| `value`        | string                    | none             | <Since v="0.2.0" /> | The text, when you hold it                                |
+| `defaultValue` | string                    | `''`             | <Since v="0.2.0" /> | The text it starts with                                   |
+| `onChange`     | `(value: string) => void` | none             | <Since v="0.2.0" /> | Called as the text changes                                |
+| `onSend`       | `(text: string) => void`  | none             | <Since v="0.2.0" /> | Called with the text to send                              |
+| `onQueue`      | `(text: string) => void`  | none             | <Since v="0.2.0" /> | Called with a follow-up to queue while the agent works    |
+| `onStop`       | `() => void`              | none             | <Since v="0.2.0" /> | Shows Stop while the agent works                          |
+| `working`      | boolean                   | `false`          | <Since v="0.2.0" /> | Whether the agent works                                   |
+| `queued`       | `string[]`                | `[]`             | <Since v="0.2.0" /> | The follow-ups waiting                                    |
+| `onUnqueue`    | `(index: number) => void` | none             | <Since v="0.2.0" /> | Removes a follow-up                                       |
+| `attachments`  | `ReactNode`               | none             | <Since v="0.2.0" /> | Drawn above the text, such as attachment chips            |
+| `unavailable`  | string                    | none             | <Since v="0.2.0" /> | Why sending is unavailable, in words                      |
+| `editor`       | `ReactNode`               | a text area      | <Since v="0.2.0" /> | Your own editor in place of the text area                 |
+| `commands`     | `ComposerCommand[]`       | `[]`             | <Since v="1.6.0" /> | Commands a slash at the start lists                       |
+| `reply`        | string                    | none             | <Since v="1.6.0" /> | What the message replies to, above the text               |
+| `onUnreply`    | `() => void`              | none             | <Since v="1.6.0" /> | Shows a button that drops the reply                       |
+| `add`          | `MenuItem[]`              | `[]`             | <Since v="1.6.0" /> | A + menu at the start of the bar                          |
+| `live`         | `ReactNode`               | none             | <Since v="1.6.0" /> | What the agent does now, in the bar, such as a `LiveLine` |
+| `words`        | `Partial<ComposerWords>`  | `COMPOSER_WORDS` | <Since v="0.2.0" /> | The words it shows                                        |
 
 | Word          | Default                                                   |
 | ------------- | --------------------------------------------------------- |
@@ -286,7 +286,7 @@ then label it, and handle its keys, yourself.
 
 ### Commands, replies and the + menu
 
-<Since v="unreleased" />
+<Since v="1.6.0" />
 
 With `commands`, text that is a slash and one word lists the commands that word matches, above the composer: those whose
 name starts with it, then those whose name holds it or whose description has a word that starts with it, each in its
