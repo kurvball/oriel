@@ -5612,7 +5612,7 @@
     "summary": "One usage window of a subscription the agents run on, such as five hours or a week: its name, how much of it is used, when it resets, and where agents stop, short of the whole window, to keep the rest for the person.",
     "description": "One usage window of a subscription the agents run on, such as five hours or a week: its name, how much of it is used, when it resets, and where agents stop, short of the whole window, to keep the rest for the person. Near the limit, once agents stop, and once it is used up, it says so in words as well as colour, beside a `UsageMeter`. A table of usage by session stays in the app.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.11.0",
     "example": "<UsageWindow name=\"The weekly window\" used={0.76} stop={0.85} resets=\"Resets Monday at 9:00\" />",
     "props": [
       {
@@ -5620,7 +5620,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "The window's name, and the meter's"
       },
       {
@@ -5628,7 +5628,7 @@
         "type": "number",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "The share of the window used, from 0 to 1"
       },
       {
@@ -5636,7 +5636,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "When it resets, as the app writes it"
       },
       {
@@ -5644,7 +5644,7 @@
         "type": "number",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "Where agents stop, as a share of the window"
       },
       {
@@ -5652,7 +5652,7 @@
         "type": "number",
         "default": "0.85",
         "required": false,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "The share of what agents may use that counts as near"
       },
       {
@@ -5660,7 +5660,7 @@
         "type": "Partial<UsageWindowWords>",
         "default": "USAGE_WINDOW_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "The words it shows"
       }
     ],
@@ -5740,7 +5740,7 @@
     "summary": "How much of something is used, as a bar: a `meter` named by `label`, its value as a percent and in words, the bar in one colour by `state`, and a mark at `mark`.",
     "description": "How much of something is used, as a bar: a `meter` named by `label`, its value as a percent and in words, the bar in one colour by `state`, and a mark at `mark`. `UsageWindow` draws one; an app draws others, such as each agent's share.\n\n`value` and `mark` are shares, from 0 to 1. The value is held between them and shows as a whole percent; one that isn't a number counts as 0. A mark at 0, 1 or beyond is left out, and it stands in a gap of the card's colour (`--card`), so it shows over the fill as well as the track. Without `valueText`, the meter reads how much is used and, past `under`, the state, joined by `told`. In right-to-left text the bar fills from the right.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.11.0",
     "example": "<UsageMeter value={0.64} label=\"Agents building\" valueText=\"64% of the agents’ share\" />",
     "props": [
       {
@@ -5748,7 +5748,7 @@
         "type": "number",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "The share used, from 0 to 1"
       },
       {
@@ -5756,7 +5756,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "The meter's name"
       },
       {
@@ -5764,7 +5764,7 @@
         "type": "string",
         "default": "the used word and the state",
         "required": false,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "Its value in words"
       },
       {
@@ -5772,7 +5772,7 @@
         "type": "number",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "Where to draw a mark, as a share of the whole"
       },
       {
@@ -5780,7 +5780,7 @@
         "type": "UsageState",
         "default": "under",
         "required": false,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "The bar's colour, and the state it reads"
       },
       {
@@ -5788,7 +5788,7 @@
         "type": "Partial<UsageMeterWords>",
         "default": "USAGE_METER_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.11.0",
         "does": "The words it shows"
       }
     ],
