@@ -5009,6 +5009,248 @@
     "docs": "https://oriel.kurvball.ca/reference/components/tries/#tryframe"
   },
   {
+    "name": "TryList",
+    "group": "Tries",
+    "summary": "The tries to pick from, numbered, each marked with what the person said of it last.",
+    "description": "The tries to pick from, numbered, each marked with what the person said of it last. Each is a button named by its number, its name, its verdict and what was said, which its tip shows too, and the one shown is the current step. The verdicts are those of Rehearse's stage.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<TryList\n  tries={scenarios.map(({ id, name, verdict, works }) => ({ id, name, verdict, works }))}\n  current={shown}\n  onPick={show}\n/>",
+    "props": [
+      {
+        "name": "tries",
+        "type": "TryItem[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The tries, in order"
+      },
+      {
+        "name": "current",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The id of the one shown"
+      },
+      {
+        "name": "onPick",
+        "type": "(id: string) => void",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Shows the one picked"
+      },
+      {
+        "name": "words",
+        "type": "Partial<TryListWords>",
+        "default": "TRY_LIST_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Tries"
+      },
+      {
+        "name": "works",
+        "default": "Works"
+      },
+      {
+        "name": "doesnt",
+        "default": "Doesn’t work"
+      },
+      {
+        "name": "untried",
+        "default": "Not tried yet"
+      },
+      {
+        "name": "verdicts",
+        "default": "{ same: 'As on the base', said: 'Changed, and said so', unsaid: 'Changed without saying so', new: 'New', fails: 'Fails on the head' }"
+      },
+      {
+        "name": "item",
+        "default": "({ number, name, verdict, said }) => `${number}. ${name}. ${verdict}. ${said}`, leaving out a verdict it hasn't"
+      }
+    ],
+    "slots": [
+      "try-list",
+      "try-list-items",
+      "try-list-item",
+      "try-list-pick",
+      "try-list-number",
+      "try-list-said"
+    ],
+    "attributes": [
+      "data-kind",
+      "data-said",
+      "data-verdict"
+    ],
+    "states": [
+      {
+        "name": "Tries",
+        "page": "#/c/try-list/tries"
+      },
+      {
+        "name": "NoneTried",
+        "page": "#/c/try-list/none-tried"
+      }
+    ],
+    "page": "#/c/try-list",
+    "docs": "https://oriel.kurvball.ca/reference/components/tries/#trylist"
+  },
+  {
+    "name": "TryAnswer",
+    "group": "Tries",
+    "summary": "Whether a try works, in the person's words, and the tries before it.",
+    "description": "Whether a try works, in the person's words, and the tries before it. Works and Doesn't work are pressed buttons; Save stays out of reach until one is pressed, and while `unavailable` says why. `onAnswer` gets `{ works, note }`, the note trimmed, and returns, or resolves to, why the app refused it, or nothing once it is saved. Saved, the answer clears; refused, it stays, says why and moves focus to the note. While it saves, the answer can't change. Earlier tries, newest first, say what was said, on which side, the note, when and by whom: the shape of a line of Rehearse's `.rehearse/tries.jsonl`. The default `when` writes the time in the reader's own locale and time zone, and a time it can't read as it came.\n\nAn answer belongs to one try: give each try its own `key`, as below, so a note begun on one never carries to the next.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<TryAnswer\n  key={scenario.id}\n  tries={scenario.tries}\n  onAnswer={({ works, note }) => stage.saveTry(scenario.id, { works, note, mode })}\n/>",
+    "props": [
+      {
+        "name": "tries",
+        "type": "TryRecord[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Earlier tries, newest first"
+      },
+      {
+        "name": "onAnswer",
+        "type": "(answer: TryAnswerGiven) => TryRefusal | Promise<TryRefusal>",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Saves the answer, and says why it was refused, if it was"
+      },
+      {
+        "name": "unavailable",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why an answer can't be saved now"
+      },
+      {
+        "name": "level",
+        "type": "2 to 6",
+        "default": "3",
+        "required": false,
+        "since": "unreleased",
+        "does": "The level of the earlier tries' heading"
+      },
+      {
+        "name": "words",
+        "type": "Partial<TryAnswerWords>",
+        "default": "TRY_ANSWER_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Your try"
+      },
+      {
+        "name": "question",
+        "default": "Did it work?"
+      },
+      {
+        "name": "works",
+        "default": "Works"
+      },
+      {
+        "name": "doesnt",
+        "default": "Doesn’t work"
+      },
+      {
+        "name": "note",
+        "default": "What you saw"
+      },
+      {
+        "name": "save",
+        "default": "Save"
+      },
+      {
+        "name": "choose",
+        "default": "Say whether it works first."
+      },
+      {
+        "name": "saving",
+        "default": "Saving"
+      },
+      {
+        "name": "failed",
+        "default": "Your try couldn’t be saved. Try again."
+      },
+      {
+        "name": "earlier",
+        "default": "Earlier tries"
+      },
+      {
+        "name": "modes",
+        "default": "{ base: 'on the base', head: 'on the head', diff: 'on what changed' }"
+      },
+      {
+        "name": "when",
+        "default": "(at) =>  the date and time, short, in the reader's locale, or at itself when it isn't a time"
+      },
+      {
+        "name": "by",
+        "default": "(person) => `by ${person}`"
+      }
+    ],
+    "slots": [
+      "try-answer-choice",
+      "try-answer",
+      "try-answer-form",
+      "try-answer-choices",
+      "try-answer-question",
+      "try-answer-note-label",
+      "try-answer-note",
+      "try-answer-problem",
+      "try-answer-actions",
+      "try-answer-save",
+      "try-answer-earlier-label",
+      "try-answer-earlier",
+      "try-answer-try",
+      "try-answer-said",
+      "try-answer-mode",
+      "try-answer-what",
+      "try-answer-when",
+      "try-answer-who"
+    ],
+    "attributes": [
+      "data-works"
+    ],
+    "states": [
+      {
+        "name": "Earlier",
+        "page": "#/c/try-answer/earlier"
+      },
+      {
+        "name": "First",
+        "page": "#/c/try-answer/first"
+      },
+      {
+        "name": "Unavailable",
+        "page": "#/c/try-answer/unavailable"
+      },
+      {
+        "name": "StageStopped",
+        "page": "#/c/try-answer/stage-stopped"
+      }
+    ],
+    "page": "#/c/try-answer",
+    "docs": "https://oriel.kurvball.ca/reference/components/tries/#tryanswer"
+  },
+  {
     "name": "AttentionMark",
     "group": "Work links",
     "summary": "The mark beside a piece of work: a dot in the waiting colour when it needs the person, a breathing dot while it is at work, a small grey ring when it is new, and nothing otherwise.",

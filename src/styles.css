@@ -44,3 +44,5 @@
 @import './components/key-field/key-field.css';
 @import './components/notification-card/notification-card.css';
 @import './components/try-frame/try-frame.css';
+@import './components/try-list/try-list.css';
+@import './components/try-answer/try-answer.css';

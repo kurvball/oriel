@@ -40,3 +40,5 @@ export * from './components/status-banner/index.ts';
 export * from './components/key-field/index.ts';
 export * from './components/notification-card/index.ts';
 export * from './components/try-frame/index.ts';
+export * from './components/try-list/index.ts';
+export * from './components/try-answer/index.ts';
