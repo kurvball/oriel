@@ -1,4 +1,5 @@
 import type { MarkdownLink } from '../../primitives/host.tsx';
+import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { Markdown } from './Markdown.tsx';
 
 const FULL = [
@@ -55,9 +56,9 @@ export const Terms = {
 
 const drawLink = ({ href, children }: MarkdownLink) =>
   href.startsWith('work:') ? (
-    <button type="button" data-work={href.slice('work:'.length)}>
+    <OrielButton slot="work-open" data-work={href.slice('work:'.length)}>
       {children}
-    </button>
+    </OrielButton>
   ) : undefined;
 
 export const LinkHook = {
