@@ -1,0 +1,44 @@
+@layer oriel {
+  [data-slot='try-failures'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+    color: var(--foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='try-failures-broke'] {
+    margin: 0;
+    padding-inline-start: var(--oriel-space-2);
+    border-inline-start: 3px solid var(--oriel-failed);
+  }
+
+  [data-slot='try-failures-label'] {
+    margin: 0;
+    font-size: var(--oriel-text-sm);
+    font-weight: 600;
+  }
+
+  [data-slot='try-failures-list'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-slot='try-failure'] {
+    padding-inline-start: var(--oriel-space-2);
+    border-inline-start: 3px solid var(--oriel-failed);
+  }
+
+  [data-slot='try-failure-where'] {
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='try-failure-expected'] {
+    color: var(--muted-foreground);
+  }
+}

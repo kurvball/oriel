@@ -1,0 +1,103 @@
+@layer oriel {
+  [data-slot='call-view'] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--oriel-space-3);
+    color: var(--foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='call-view-title'] {
+    grid-column: 1 / -1;
+  }
+
+  [data-slot='call-view'] > [data-slot='try-failures'] {
+    grid-column: 1 / -1;
+  }
+
+  [data-slot='call-view-title'],
+  [data-slot='call-view-request-label'],
+  [data-slot='call-view-answer-label'] {
+    margin: 0;
+    font-size: var(--oriel-text-sm);
+    font-weight: 600;
+  }
+
+  [data-slot='call-view-request'],
+  [data-slot='call-view-answer'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+    min-width: 0;
+  }
+
+  [data-slot='call-view-request-text'],
+  [data-slot='call-view-body'] {
+    margin: 0;
+    padding: var(--oriel-space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+    background: var(--muted);
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-xs);
+    line-height: var(--oriel-line-tight);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='call-view-tools'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--oriel-space-2);
+  }
+
+  [data-slot='call-view-meta'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--oriel-space-2);
+    margin: 0;
+  }
+
+  [data-slot='call-view-status'] {
+    padding: 0 var(--oriel-space-1);
+    border: 1px solid var(--oriel-failed);
+    border-radius: var(--oriel-radius-sm);
+    font-family: var(--oriel-font-mono);
+    font-weight: 600;
+  }
+
+  [data-slot='call-view-status'][data-ok] {
+    border-color: var(--oriel-done);
+  }
+
+  [data-slot='call-view-status'][data-changed],
+  [data-slot='call-view-type'][data-changed] {
+    background: var(--oriel-inserted);
+    color: var(--oriel-inserted-foreground);
+  }
+
+  [data-slot='call-view'][data-side='base'] [data-changed] {
+    background: var(--oriel-deleted);
+    color: var(--oriel-deleted-foreground);
+  }
+
+  [data-slot='call-view-was'],
+  [data-slot='call-view-who'],
+  [data-slot='call-view-not-run'] {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='call-view-type'] {
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-xs);
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='call-view-status'][data-changed],
+    [data-slot='call-view-type'][data-changed] {
+      text-decoration: underline;
+    }
+  }
+}

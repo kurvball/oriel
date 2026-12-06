@@ -42,3 +42,7 @@ export * from './components/notification-card/index.ts';
 export * from './components/try-frame/index.ts';
 export * from './components/try-list/index.ts';
 export * from './components/try-answer/index.ts';
+export * from './components/try-failures/index.ts';
+export * from './components/call-view/index.ts';
+export * from './components/file-view/index.ts';
+export * from './components/piece-view/index.ts';

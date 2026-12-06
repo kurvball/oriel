@@ -158,3 +158,174 @@ A `TryRecord` has `works`, a `note`, the `mode` it was tried in, `at`, an ISO ti
 | `modes`    | `{ base: 'on the base', head: 'on the head', diff: 'on what changed' }`                          |
 | `when`     | `(at) => ` the date and time, short, in the reader's locale, or `at` itself when it isn't a time |
 | `by`       | `` (person) => `by ${person}` ``                                                                 |
+
+## `TryFailures`
+
+<Since v="unreleased" />
+
+What failed in a try, each with where it is, a line or a step, and what was expected against what came, or why the try
+didn't run at all. With neither, it draws nothing. `CallView`, `FileView` and `PieceView` each draw it for their side.
+
+```tsx title="Stage.tsx"
+<TryFailures failures={observation.failures} broke={observation.broke} />
+```
+
+| Prop       | Type                        | Default              | Added in                 | What it does                       |
+| ---------- | --------------------------- | -------------------- | ------------------------ | ---------------------------------- |
+| `failures` | `TryFailure[]`              | `[]`                 | <Since v="unreleased" /> | What failed                        |
+| `broke`    | `TryBroke` or `null`        | none                 | <Since v="unreleased" /> | Why the try didn't run             |
+| `level`    | `2` to `6`                  | `3`                  | <Since v="unreleased" /> | The level of the failures' heading |
+| `words`    | `Partial<TryFailuresWords>` | `TRY_FAILURES_WORDS` | <Since v="unreleased" /> | The words it shows                 |
+
+A `TryFailure` has a `line` or a `step`, its `text`, and `expected` and `got`, each a string, `null` or left out. A `TryBroke` has
+the `step` that broke and what it `says`.
+
+| Word       | Default                                                                              |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `label`    | `Fails`                                                                              |
+| `line`     | `` (line) => `Line ${line}` ``                                                       |
+| `step`     | `` (step) => `Step ${step}` ``                                                       |
+| `expected` | `` (expected, got) => `Expected ${expected}, got ${got}.` ``, `nothing` for a `null` |
+| `broke`    | `` ({ step, says }) => `It didn’t run (${step}): ${says}` ``                         |
+
+## `CallView`
+
+<Since v="unreleased" />
+
+An API call on one side: the request, the answer's status, content type and who sent it, and its body. Given the other
+side's answer as `against`, it marks a status or content type that changed with what it was, and each body line the
+other side lacks, by a line diff; a JSON body is compared without its trailing commas. The app's own controls, such as Send, go in `tools`, under the request. In the `diff` mode, put one for
+each side next to each other.
+
+```tsx title="CallTry.tsx"
+<CallView
+  side="head"
+  request={head.observed.request}
+  answer={head.observed}
+  against={mode === 'diff' ? base.observed : null}
+  failures={head.failures}
+  tools={<SendButton side="head" />}
+/>
+```
+
+| Prop       | Type                     | Default           | Added in                 | What it does                                          |
+| ---------- | ------------------------ | ----------------- | ------------------------ | ----------------------------------------------------- |
+| `side`     | `'base'` or `'head'`     | none: required    | <Since v="unreleased" /> | The side it shows, which names it                     |
+| `title`    | string                   | `words.on[side]`  | <Since v="unreleased" /> | Its own name, such as Sent to the head                |
+| `request`  | string                   | none              | <Since v="unreleased" /> | The call, as text                                     |
+| `answer`   | `CallAnswer` or `null`   | none              | <Since v="unreleased" /> | The answer; none says it hasn't run                   |
+| `against`  | `CallAnswer` or `null`   | none              | <Since v="unreleased" /> | The other side's answer, to mark what it lacks        |
+| `failures` | `TryFailure[]`           | none              | <Since v="unreleased" /> | What failed                                           |
+| `broke`    | `TryBroke` or `null`     | none              | <Since v="unreleased" /> | Why it didn't run                                     |
+| `tools`    | `ReactNode`              | none              | <Since v="unreleased" /> | The app's own controls, under the request             |
+| `level`    | `2` to `6`               | `3`               | <Since v="unreleased" /> | The level of its heading; its parts take the next one |
+| `words`    | `Partial<CallViewWords>` | `CALL_VIEW_WORDS` | <Since v="unreleased" /> | The words it shows                                    |
+
+A `CallAnswer` has a `status` and a `contentType`, each possibly `null` or left out, a `body` of any kind, shown as it
+is when it is a string and as JSON otherwise, and `who` sent it. Each is optional, as Rehearse's are.
+
+| Word      | Default                                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| `on`      | `{ base: 'On the base', head: 'On the head' }`                                                            |
+| `request` | `Request`                                                                                                 |
+| `answer`  | `Answer`                                                                                                  |
+| `status`  | `Status`, before the status, for screen readers                                                           |
+| `none`    | `none`, for a status or content type that isn't there                                                     |
+| `was`     | `` (value) => `was ${value}` ``                                                                           |
+| `as`      | `` (who) => `as ${who}` ``                                                                                |
+| `notRun`  | `Not run yet.`                                                                                            |
+| `only`    | `{ base: 'Only on the base: ', head: 'Only on the head: ' }`, before each marked line, for screen readers |
+
+## `FileView`
+
+<Since v="unreleased" />
+
+What a job wrote on one side, from the input it was given: each file as a table of rows, its lines, or its JSON, a folder
+as the files in it, and a file that wasn't written or is set to be skipped. Given the other side's files as `against`, it
+marks a cell that changed with what it was, a row or a column the other side lacks, and each line it lacks. Rows pair by
+position, as Rehearse's do, so a row added at the top marks each row after it; JSON is compared without its trailing
+commas. A wide table scrolls.
+
+```tsx title="FileTry.tsx"
+<FileView
+  side="head"
+  input={<a href={input.url}>{input.name}</a>}
+  outputs={head.observed.outputs}
+  against={mode === 'diff' ? base.observed.outputs : null}
+  failures={head.failures}
+/>
+```
+
+| Prop       | Type                     | Default           | Added in                 | What it does                                           |
+| ---------- | ------------------------ | ----------------- | ------------------------ | ------------------------------------------------------ |
+| `side`     | `'base'` or `'head'`     | none: required    | <Since v="unreleased" /> | The side it shows, which names it                      |
+| `title`    | string                   | `words.on[side]`  | <Since v="unreleased" /> | Its own name                                           |
+| `input`    | `ReactNode`              | none              | <Since v="unreleased" /> | The input, such as a link to it                        |
+| `outputs`  | `FileOutput[]` or `null` | none              | <Since v="unreleased" /> | What it wrote; none says it hasn't run                 |
+| `against`  | `FileOutput[]` or `null` | none              | <Since v="unreleased" /> | What the other side wrote, to mark what it lacks       |
+| `failures` | `TryFailure[]`           | none              | <Since v="unreleased" /> | What failed                                            |
+| `broke`    | `TryBroke` or `null`     | none              | <Since v="unreleased" /> | Why it didn't run                                      |
+| `level`    | `2` to `6`               | `3`               | <Since v="unreleased" /> | The level of its heading; each file takes the next one |
+| `words`    | `Partial<FileViewWords>` | `FILE_VIEW_WORDS` | <Since v="unreleased" /> | The words it shows                                     |
+
+A `FileOutput` has its `file`, a `layout`, and what it holds: `columns` and `rows`, `lines`, `json`, or `entries`, the
+files in a folder. A `layout` of `'missing'` says it wasn't written, and `'skip'` that it is set to be skipped.
+
+| Word      | Default                                                      |
+| --------- | ------------------------------------------------------------ |
+| `on`      | `{ base: 'On the base', head: 'On the head' }`               |
+| `input`   | `Input`                                                      |
+| `row`     | `Row`, over the rows' numbers                                |
+| `missing` | `` (file) => `${file} wasn’t written.` ``                    |
+| `skipped` | `Not compared: it is set to be skipped.`                     |
+| `none`    | `It wrote nothing.`                                          |
+| `was`     | `` (value) => `was ${value}` ``, or `was empty`              |
+| `notRun`  | `Not run yet.`                                               |
+| `only`    | `{ base: 'Only on the base: ', head: 'Only on the head: ' }` |
+
+## `PieceView`
+
+<Since v="unreleased" />
+
+A component on one side: the app's live view of it, then, for each color scheme, its accessibility tree, or what it
+threw, its accessibility problems, its console errors and a screenshot. Given the other side's schemes as `against`, it
+marks each line of the tree the other side lacks. Oriel serves nothing: the live view is the app's own, such as a
+webview, and each `screenshot` is a URL the app serves. Rehearse keeps a scheme's screenshot among its artifacts, of kind
+`screenshot` with the scheme as its `label`, not in the scheme: the app adds it as `screenshot`, or leaves it out.
+
+```tsx title="PieceTry.tsx"
+<PieceView
+  side="head"
+  schemes={head.observed.schemes}
+  against={mode === 'diff' ? base.observed.schemes : null}
+>
+  <webview src={piece.url} title={`${scenario.name}, on the head`} />
+</PieceView>
+```
+
+| Prop       | Type                                    | Default            | Added in                 | What it does                                                              |
+| ---------- | --------------------------------------- | ------------------ | ------------------------ | ------------------------------------------------------------------------- |
+| `side`     | `'base'` or `'head'`                    | none: required     | <Since v="unreleased" /> | The side it shows, which names it                                         |
+| `title`    | string                                  | `words.on[side]`   | <Since v="unreleased" /> | Its own name                                                              |
+| `schemes`  | `Record<string, PieceScheme>` or `null` | none               | <Since v="unreleased" /> | What was seen in each scheme; none, with no live view, says it hasn't run |
+| `against`  | `Record<string, PieceScheme>` or `null` | none               | <Since v="unreleased" /> | What the other side showed, to mark what it lacks                         |
+| `failures` | `TryFailure[]`                          | none               | <Since v="unreleased" /> | What failed                                                               |
+| `broke`    | `TryBroke` or `null`                    | none               | <Since v="unreleased" /> | Why it didn't run                                                         |
+| `children` | `ReactNode`                             | none               | <Since v="unreleased" /> | The app's live view                                                       |
+| `level`    | `2` to `6`                              | `3`                | <Since v="unreleased" /> | The level of its heading; each scheme takes the next one                  |
+| `words`    | `Partial<PieceViewWords>`               | `PIECE_VIEW_WORDS` | <Since v="unreleased" /> | The words it shows                                                        |
+
+A `PieceScheme` has its `tree` and what it `threw`, each possibly `null`, its console `errors`, its `violations`, each
+an `id` and its `help`, and an optional `screenshot`.
+
+| Word         | Default                                                                          |
+| ------------ | -------------------------------------------------------------------------------- |
+| `on`         | `{ base: 'On the base', head: 'On the head' }`                                   |
+| `scheme`     | `` (scheme) => `The ${scheme} scheme` ``                                         |
+| `tree`       | `Its accessibility tree`                                                         |
+| `threw`      | `` (message) => `It threw: ${message}` ``                                        |
+| `violations` | `Accessibility problems`                                                         |
+| `errors`     | `Errors in the console`                                                          |
+| `screenshot` | `` (scheme) => `The component in the ${scheme} scheme` ``, the screenshot's text |
+| `notRun`     | `Not run yet.`                                                                   |
+| `only`       | `{ base: 'Only on the base: ', head: 'Only on the head: ' }`                     |
