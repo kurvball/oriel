@@ -3,7 +3,7 @@ import type { Attention } from '../../core/index.ts';
 import { CheckMark, ChevronMark, CloseMark, ReplyMark } from '../../primitives/icons.tsx';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { OrielTip } from '../../primitives/popups.tsx';
-import { useFocusOnChange } from '../../primitives/useFocus.ts';
+import { useFocusOnce } from '../../primitives/useFocus.ts';
 import { useWords } from '../../primitives/words.tsx';
 import { AttentionMark } from '../attention-mark/index.ts';
 
@@ -173,7 +173,10 @@ export function PhasePlan({
     if (open === undefined) setOwn(next);
     onOpenChange?.(next);
   };
-  const focusGoTo = useFocusOnChange(goTo && found ? `${goTo.phase}:${goTo.count}` : undefined);
+  const { target: focusGoTo } = useFocusOnce(
+    goTo && found ? `${goTo.phase}:${goTo.count}` : undefined,
+    false,
+  );
   const [Heading, PhaseHeading, PartHeading] = HEADINGS[level];
   const allOpen = phases.length > 0 && phases.every((phase) => opened.includes(phase.id));
   const body = loading ? (

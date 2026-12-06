@@ -93,9 +93,10 @@ the plan shows, and asks nothing of its own.
 />
 ```
 
-`goTo` takes the phase and a count: each new count opens that phase and moves focus to it, so a link or a need can
-bring the person there again. An app that keeps `open` adds the phase to it itself; sent while the plan opens, focus
-moves once the phase is there. `onAsk` gets the phase, and the item when it is one, for "ask the agent about this".
+`goTo` takes the phase and a count: each new count opens that phase and moves focus to it, once, so a link or a need
+can bring the person there again. Phases that reload, or a phase that leaves and comes back, don't move focus again for
+the same count. An app that keeps `open` adds the phase to it itself; sent while the plan opens, focus moves once the
+phase is there. `onAsk` gets the phase, and the item when it is one, for "ask the agent about this".
 
 | Prop           | Type                       | Default                             | Added in            | What it does                                                    |
 | -------------- | -------------------------- | ----------------------------------- | ------------------- | --------------------------------------------------------------- |
