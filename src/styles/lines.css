@@ -1,0 +1,31 @@
+@layer oriel {
+  [data-slot='try-line'] {
+    display: inline;
+  }
+
+  [data-side='head'] [data-slot='try-line'][data-only] {
+    background: var(--oriel-inserted);
+    color: var(--oriel-inserted-foreground);
+  }
+
+  [data-side='base'] [data-slot='try-line'][data-only] {
+    background: var(--oriel-deleted);
+    color: var(--oriel-deleted-foreground);
+  }
+
+  [data-side='head'] [data-slot='try-line'][data-only]::before {
+    content: '+ ';
+    content: '+ ' / '';
+  }
+
+  [data-side='base'] [data-slot='try-line'][data-only]::before {
+    content: '− ';
+    content: '− ' / '';
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='try-line'][data-only] {
+      text-decoration: underline;
+    }
+  }
+}

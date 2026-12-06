@@ -506,6 +506,97 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `try-answer-when`          | `time`                     | When                                                  |
 | `try-answer-who`           | `span`                     | By whom                                               |
 
+## Lines in `CallView`, `FileView` and `PieceView`
+
+<Since v="unreleased" />
+
+| Slot       | Element | What it holds                                                                                                                                   |
+| ---------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `try-line` | `span`  | One line of an answer's body, a file, or a tree. `data-only` when the other side lacks it, after a visually hidden "Only on the head:" or base. |
+
+## `TryFailures`
+
+<Since v="unreleased" />
+
+| Slot                   | Element                    | What it holds                     |
+| ---------------------- | -------------------------- | --------------------------------- |
+| `try-failures`         | `div`                      | What failed, or why it didn't run |
+| `try-failures-broke`   | `p`                        | Why it didn't run                 |
+| `try-failures-label`   | `h3`, or the `level` given | The failures' heading             |
+| `try-failures-list`    | `ul`                       | The failures                      |
+| `try-failure`          | `li`                       | One                               |
+| `try-failure-where`    | `span`                     | Its line or step                  |
+| `try-failure-text`     | `span`                     | What failed                       |
+| `try-failure-expected` | `span`                     | What was expected, and what came  |
+
+## `CallView`
+
+<Since v="unreleased" />
+
+| Slot                      | Element                         | What it holds                                                                       |
+| ------------------------- | ------------------------------- | ----------------------------------------------------------------------------------- |
+| `call-view`               | `section`                       | One side's call, named by its heading. `data-side`.                                 |
+| `call-view-title`         | `h3`, or the `level` given      | Its heading                                                                         |
+| `call-view-request`       | `div`                           | The request and the app's tools                                                     |
+| `call-view-request-label` | `h4`, a level under the heading | The request's heading                                                               |
+| `call-view-request-text`  | `pre`                           | The request                                                                         |
+| `call-view-tools`         | `div`                           | The app's tools                                                                     |
+| `call-view-answer`        | `div`                           | The answer                                                                          |
+| `call-view-answer-label`  | `h4`, a level under the heading | The answer's heading                                                                |
+| `call-view-meta`          | `p`                             | Its status, content type and who sent it                                            |
+| `call-view-status`        | `span`                          | The status. `data-ok` when under 400; `data-changed` when the other side's differs. |
+| `call-view-type`          | `span`                          | The content type. `data-changed` when the other side's differs.                     |
+| `call-view-was`           | `span`                          | What the other side had                                                             |
+| `call-view-who`           | `span`                          | Who sent it                                                                         |
+| `call-view-body`          | `pre`                           | The body, one `try-line` per line                                                   |
+| `call-view-not-run`       | `p`                             | Says it hasn't run                                                                  |
+
+## `FileView`
+
+<Since v="unreleased" />
+
+| Slot                    | Element                               | What it holds                                                                                         |
+| ----------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `file-view`             | `section`                             | What one side wrote, named by its heading. `data-side`.                                               |
+| `file-view-title`       | `h3`, or the `level` given            | Its heading                                                                                           |
+| `file-view-input`       | `p`                                   | The input                                                                                             |
+| `file-view-input-label` | `span`                                | Its label                                                                                             |
+| `file-view-output`      | `div`                                 | One file. `data-layout`.                                                                              |
+| `file-view-file`        | `h4`, a level under the one around it | Its name                                                                                              |
+| `file-view-table-box`   | `div`                                 | Its rows, scrolling when wide                                                                         |
+| `file-view-table`       | `table`                               | Its rows, named by the file                                                                           |
+| `file-view-column`      | `th`                                  | One column's name. `data-only` when the other side lacks the column.                                  |
+| `file-view-row`         | `tr`                                  | One row. `data-only` when the other side lacks it.                                                    |
+| `file-view-row-number`  | `th`                                  | The rows' numbers, and their heading                                                                  |
+| `file-view-cell`        | `td`                                  | One cell. `data-changed` when the other side's differs; `data-only` in a column the other side lacks. |
+| `file-view-was`         | `span`                                | What the other side had                                                                               |
+| `file-view-text`        | `pre`                                 | Its lines or its JSON, one `try-line` per line                                                        |
+| `file-view-missing`     | `p`                                   | Says it wasn't written                                                                                |
+| `file-view-skipped`     | `p`                                   | Says it is set to be skipped                                                                          |
+| `file-view-none`        | `p`                                   | Says it wrote nothing                                                                                 |
+| `file-view-not-run`     | `p`                                   | Says it hasn't run                                                                                    |
+
+## `PieceView`
+
+<Since v="unreleased" />
+
+| Slot                      | Element                         | What it holds                                            |
+| ------------------------- | ------------------------------- | -------------------------------------------------------- |
+| `piece-view`              | `section`                       | One side's component, named by its heading. `data-side`. |
+| `piece-view-title`        | `h3`, or the `level` given      | Its heading                                              |
+| `piece-view-live`         | `div`                           | The app's live view                                      |
+| `piece-view-scheme`       | `div`                           | What was seen in one scheme. `data-scheme`.              |
+| `piece-view-scheme-title` | `h4`, a level under the heading | The scheme's heading                                     |
+| `piece-view-label`        | `p`                             | The label over its tree, its problems or its errors      |
+| `piece-view-tree`         | `pre`                           | Its accessibility tree, one `try-line` per line          |
+| `piece-view-threw`        | `p`                             | What it threw                                            |
+| `piece-view-violations`   | `ul`                            | Its accessibility problems, named by their label         |
+| `piece-view-violation`    | `li`                            | One                                                      |
+| `piece-view-rule`         | `code`                          | The rule it breaks                                       |
+| `piece-view-errors`       | `pre`                           | Its console errors                                       |
+| `piece-view-screenshot`   | `img`                           | Its screenshot                                           |
+| `piece-view-not-run`      | `p`                             | Says it hasn't run                                       |
+
 ## `ProseDiff`
 
 <Since v="0.3.0" />

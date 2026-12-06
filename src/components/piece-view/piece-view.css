@@ -1,0 +1,87 @@
+@layer oriel {
+  [data-slot='piece-view'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-3);
+    color: var(--foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='piece-view-title'],
+  [data-slot='piece-view-scheme-title'] {
+    margin: 0;
+    font-size: var(--oriel-text-sm);
+    font-weight: 600;
+  }
+
+  [data-slot='piece-view-live'] {
+    min-height: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+    overflow: hidden;
+  }
+
+  [data-slot='piece-view-scheme'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+    min-width: 0;
+  }
+
+  [data-slot='piece-view-label'] {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='piece-view-threw'] {
+    margin: 0;
+    padding-inline-start: var(--oriel-space-2);
+    border-inline-start: 3px solid var(--oriel-failed);
+  }
+
+  [data-slot='piece-view-tree'],
+  [data-slot='piece-view-errors'] {
+    margin: 0;
+    padding: var(--oriel-space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+    background: var(--muted);
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-xs);
+    line-height: var(--oriel-line-tight);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='piece-view-violations'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-slot='piece-view-violation'] {
+    padding-inline-start: var(--oriel-space-2);
+    border-inline-start: 3px solid var(--oriel-waiting);
+  }
+
+  [data-slot='piece-view-rule'] {
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='piece-view-screenshot'] {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+  }
+
+  [data-slot='piece-view-not-run'] {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+}

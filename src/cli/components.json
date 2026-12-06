@@ -5251,6 +5251,593 @@
     "docs": "https://oriel.kurvball.ca/reference/components/tries/#tryanswer"
   },
   {
+    "name": "TryFailures",
+    "group": "Tries",
+    "summary": "What failed in a try, each with where it is, a line or a step, and what was expected against what came, or why the try didn't run at all.",
+    "description": "What failed in a try, each with where it is, a line or a step, and what was expected against what came, or why the try didn't run at all. With neither, it draws nothing. `CallView`, `FileView` and `PieceView` each draw it for their side.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<TryFailures failures={observation.failures} broke={observation.broke} />",
+    "props": [
+      {
+        "name": "failures",
+        "type": "TryFailure[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "What failed"
+      },
+      {
+        "name": "broke",
+        "type": "TryBroke or null",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why the try didn't run"
+      },
+      {
+        "name": "level",
+        "type": "2 to 6",
+        "default": "3",
+        "required": false,
+        "since": "unreleased",
+        "does": "The level of the failures' heading"
+      },
+      {
+        "name": "words",
+        "type": "Partial<TryFailuresWords>",
+        "default": "TRY_FAILURES_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Fails"
+      },
+      {
+        "name": "line",
+        "default": "(line) => `Line ${line}`"
+      },
+      {
+        "name": "step",
+        "default": "(step) => `Step ${step}`"
+      },
+      {
+        "name": "expected",
+        "default": "(expected, got) => `Expected ${expected}, got ${got}.`, nothing for a null"
+      },
+      {
+        "name": "broke",
+        "default": "({ step, says }) => `It didn’t run (${step}): ${says}`"
+      }
+    ],
+    "slots": [
+      "try-failures",
+      "try-failures-broke",
+      "try-failures-label",
+      "try-failures-list",
+      "try-failure",
+      "try-failure-where",
+      "try-failure-text",
+      "try-failure-expected"
+    ],
+    "attributes": [],
+    "states": [
+      {
+        "name": "Fails",
+        "page": "#/c/try-failures/fails"
+      },
+      {
+        "name": "DidntRun",
+        "page": "#/c/try-failures/didnt-run"
+      }
+    ],
+    "page": "#/c/try-failures",
+    "docs": "https://oriel.kurvball.ca/reference/components/tries/#tryfailures"
+  },
+  {
+    "name": "CallView",
+    "group": "Tries",
+    "summary": "An API call on one side: the request, the answer's status, content type and who sent it, and its body.",
+    "description": "An API call on one side: the request, the answer's status, content type and who sent it, and its body. Given the other side's answer as `against`, it marks a status or content type that changed with what it was, and each body line the other side lacks, by a line diff; a JSON body is compared without its trailing commas. The app's own controls, such as Send, go in `tools`, under the request. In the `diff` mode, put one for each side next to each other.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<CallView\n  side=\"head\"\n  request={head.observed.request}\n  answer={head.observed}\n  against={mode === 'diff' ? base.observed : null}\n  failures={head.failures}\n  tools={<SendButton side=\"head\" />}\n/>",
+    "props": [
+      {
+        "name": "side",
+        "type": "'base' or 'head'",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The side it shows, which names it"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "default": "words.on[side]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Its own name, such as Sent to the head"
+      },
+      {
+        "name": "request",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The call, as text"
+      },
+      {
+        "name": "answer",
+        "type": "CallAnswer or null",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The answer; none says it hasn't run"
+      },
+      {
+        "name": "against",
+        "type": "CallAnswer or null",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The other side's answer, to mark what it lacks"
+      },
+      {
+        "name": "failures",
+        "type": "TryFailure[]",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What failed"
+      },
+      {
+        "name": "broke",
+        "type": "TryBroke or null",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why it didn't run"
+      },
+      {
+        "name": "tools",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The app's own controls, under the request"
+      },
+      {
+        "name": "level",
+        "type": "2 to 6",
+        "default": "3",
+        "required": false,
+        "since": "unreleased",
+        "does": "The level of its heading; its parts take the next one"
+      },
+      {
+        "name": "words",
+        "type": "Partial<CallViewWords>",
+        "default": "CALL_VIEW_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "on",
+        "default": "{ base: 'On the base', head: 'On the head' }"
+      },
+      {
+        "name": "request",
+        "default": "Request"
+      },
+      {
+        "name": "answer",
+        "default": "Answer"
+      },
+      {
+        "name": "status",
+        "default": "Status, before the status, for screen readers"
+      },
+      {
+        "name": "none",
+        "default": "none, for a status or content type that isn't there"
+      },
+      {
+        "name": "was",
+        "default": "(value) => `was ${value}`"
+      },
+      {
+        "name": "as",
+        "default": "(who) => `as ${who}`"
+      },
+      {
+        "name": "notRun",
+        "default": "Not run yet."
+      },
+      {
+        "name": "only",
+        "default": "{ base: 'Only on the base: ', head: 'Only on the head: ' }, before each marked line, for screen readers"
+      }
+    ],
+    "slots": [
+      "call-view",
+      "call-view-title",
+      "call-view-request",
+      "call-view-request-label",
+      "call-view-request-text",
+      "call-view-tools",
+      "call-view-answer",
+      "call-view-answer-label",
+      "call-view-meta",
+      "call-view-status",
+      "call-view-was",
+      "call-view-type",
+      "call-view-who",
+      "call-view-body",
+      "call-view-not-run"
+    ],
+    "attributes": [
+      "data-changed",
+      "data-ok",
+      "data-side"
+    ],
+    "states": [
+      {
+        "name": "Answered",
+        "page": "#/c/call-view/answered"
+      },
+      {
+        "name": "WithTools",
+        "page": "#/c/call-view/with-tools"
+      },
+      {
+        "name": "Fails",
+        "page": "#/c/call-view/fails"
+      },
+      {
+        "name": "NotRun",
+        "page": "#/c/call-view/not-run"
+      }
+    ],
+    "page": "#/c/call-view",
+    "docs": "https://oriel.kurvball.ca/reference/components/tries/#callview"
+  },
+  {
+    "name": "FileView",
+    "group": "Tries",
+    "summary": "What a job wrote on one side, from the input it was given: each file as a table of rows, its lines, or its JSON, a folder as the files in it, and a file that wasn't written or is set to be skipped.",
+    "description": "What a job wrote on one side, from the input it was given: each file as a table of rows, its lines, or its JSON, a folder as the files in it, and a file that wasn't written or is set to be skipped. Given the other side's files as `against`, it marks a cell that changed with what it was, a row or a column the other side lacks, and each line it lacks. Rows pair by position, as Rehearse's do, so a row added at the top marks each row after it; JSON is compared without its trailing commas. A wide table scrolls.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<FileView\n  side=\"head\"\n  input={<a href={input.url}>{input.name}</a>}\n  outputs={head.observed.outputs}\n  against={mode === 'diff' ? base.observed.outputs : null}\n  failures={head.failures}\n/>",
+    "props": [
+      {
+        "name": "side",
+        "type": "'base' or 'head'",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The side it shows, which names it"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "default": "words.on[side]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Its own name"
+      },
+      {
+        "name": "input",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The input, such as a link to it"
+      },
+      {
+        "name": "outputs",
+        "type": "FileOutput[] or null",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What it wrote; none says it hasn't run"
+      },
+      {
+        "name": "against",
+        "type": "FileOutput[] or null",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What the other side wrote, to mark what it lacks"
+      },
+      {
+        "name": "failures",
+        "type": "TryFailure[]",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What failed"
+      },
+      {
+        "name": "broke",
+        "type": "TryBroke or null",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why it didn't run"
+      },
+      {
+        "name": "level",
+        "type": "2 to 6",
+        "default": "3",
+        "required": false,
+        "since": "unreleased",
+        "does": "The level of its heading; each file takes the next one"
+      },
+      {
+        "name": "words",
+        "type": "Partial<FileViewWords>",
+        "default": "FILE_VIEW_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "on",
+        "default": "{ base: 'On the base', head: 'On the head' }"
+      },
+      {
+        "name": "input",
+        "default": "Input"
+      },
+      {
+        "name": "row",
+        "default": "Row, over the rows' numbers"
+      },
+      {
+        "name": "missing",
+        "default": "(file) => `${file} wasn’t written.`"
+      },
+      {
+        "name": "skipped",
+        "default": "Not compared: it is set to be skipped."
+      },
+      {
+        "name": "none",
+        "default": "It wrote nothing."
+      },
+      {
+        "name": "was",
+        "default": "(value) => `was ${value}`, or was empty"
+      },
+      {
+        "name": "notRun",
+        "default": "Not run yet."
+      },
+      {
+        "name": "only",
+        "default": "{ base: 'Only on the base: ', head: 'Only on the head: ' }"
+      }
+    ],
+    "slots": [
+      "file-view-table-box",
+      "file-view-table",
+      "file-view-row-number",
+      "file-view-column",
+      "file-view-row",
+      "file-view-cell",
+      "file-view-was",
+      "file-view-missing",
+      "file-view-skipped",
+      "file-view-text",
+      "file-view-output",
+      "file-view-file",
+      "file-view",
+      "file-view-title",
+      "file-view-input",
+      "file-view-input-label",
+      "file-view-not-run",
+      "file-view-none"
+    ],
+    "attributes": [
+      "data-changed",
+      "data-layout",
+      "data-only",
+      "data-side"
+    ],
+    "states": [
+      {
+        "name": "Rows",
+        "page": "#/c/file-view/rows"
+      },
+      {
+        "name": "Lines",
+        "page": "#/c/file-view/lines"
+      },
+      {
+        "name": "NotWritten",
+        "page": "#/c/file-view/not-written"
+      },
+      {
+        "name": "NotRun",
+        "page": "#/c/file-view/not-run"
+      }
+    ],
+    "page": "#/c/file-view",
+    "docs": "https://oriel.kurvball.ca/reference/components/tries/#fileview"
+  },
+  {
+    "name": "PieceView",
+    "group": "Tries",
+    "summary": "A component on one side: the app's live view of it, then, for each color scheme, its accessibility tree, or what it threw, its accessibility problems, its console errors and a screenshot.",
+    "description": "A component on one side: the app's live view of it, then, for each color scheme, its accessibility tree, or what it threw, its accessibility problems, its console errors and a screenshot. Given the other side's schemes as `against`, it marks each line of the tree the other side lacks. Oriel serves nothing: the live view is the app's own, such as a webview, and each `screenshot` is a URL the app serves. Rehearse keeps a scheme's screenshot among its artifacts, of kind `screenshot` with the scheme as its `label`, not in the scheme: the app adds it as `screenshot`, or leaves it out.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<PieceView\n  side=\"head\"\n  schemes={head.observed.schemes}\n  against={mode === 'diff' ? base.observed.schemes : null}\n>\n  <webview src={piece.url} title={`${scenario.name}, on the head`} />\n</PieceView>",
+    "props": [
+      {
+        "name": "side",
+        "type": "'base' or 'head'",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The side it shows, which names it"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "default": "words.on[side]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Its own name"
+      },
+      {
+        "name": "schemes",
+        "type": "Record<string, PieceScheme> or null",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What was seen in each scheme; none, with no live view, says it hasn't run"
+      },
+      {
+        "name": "against",
+        "type": "Record<string, PieceScheme> or null",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What the other side showed, to mark what it lacks"
+      },
+      {
+        "name": "failures",
+        "type": "TryFailure[]",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What failed"
+      },
+      {
+        "name": "broke",
+        "type": "TryBroke or null",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why it didn't run"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The app's live view"
+      },
+      {
+        "name": "level",
+        "type": "2 to 6",
+        "default": "3",
+        "required": false,
+        "since": "unreleased",
+        "does": "The level of its heading; each scheme takes the next one"
+      },
+      {
+        "name": "words",
+        "type": "Partial<PieceViewWords>",
+        "default": "PIECE_VIEW_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "on",
+        "default": "{ base: 'On the base', head: 'On the head' }"
+      },
+      {
+        "name": "scheme",
+        "default": "(scheme) => `The ${scheme} scheme`"
+      },
+      {
+        "name": "tree",
+        "default": "Its accessibility tree"
+      },
+      {
+        "name": "threw",
+        "default": "(message) => `It threw: ${message}`"
+      },
+      {
+        "name": "violations",
+        "default": "Accessibility problems"
+      },
+      {
+        "name": "errors",
+        "default": "Errors in the console"
+      },
+      {
+        "name": "screenshot",
+        "default": "(scheme) => `The component in the ${scheme} scheme`, the screenshot's text"
+      },
+      {
+        "name": "notRun",
+        "default": "Not run yet."
+      },
+      {
+        "name": "only",
+        "default": "{ base: 'Only on the base: ', head: 'Only on the head: ' }"
+      }
+    ],
+    "slots": [
+      "piece-view",
+      "piece-view-title",
+      "piece-view-live",
+      "piece-view-scheme",
+      "piece-view-scheme-title",
+      "piece-view-threw",
+      "piece-view-label",
+      "piece-view-tree",
+      "piece-view-violations",
+      "piece-view-violation",
+      "piece-view-rule",
+      "piece-view-errors",
+      "piece-view-screenshot",
+      "piece-view-not-run"
+    ],
+    "attributes": [
+      "data-scheme",
+      "data-side"
+    ],
+    "states": [
+      {
+        "name": "Seen",
+        "page": "#/c/piece-view/seen"
+      },
+      {
+        "name": "Live",
+        "page": "#/c/piece-view/live"
+      },
+      {
+        "name": "Threw",
+        "page": "#/c/piece-view/threw"
+      },
+      {
+        "name": "NotRun",
+        "page": "#/c/piece-view/not-run"
+      }
+    ],
+    "page": "#/c/piece-view",
+    "docs": "https://oriel.kurvball.ca/reference/components/tries/#pieceview"
+  },
+  {
     "name": "AttentionMark",
     "group": "Work links",
     "summary": "The mark beside a piece of work: a dot in the waiting colour when it needs the person, a breathing dot while it is at work, a small grey ring when it is new, and nothing otherwise.",
