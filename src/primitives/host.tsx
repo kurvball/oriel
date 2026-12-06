@@ -49,6 +49,14 @@ export interface MenuProps {
   side: 'top' | 'bottom';
 }
 
+export interface MarkdownLink {
+  href: string;
+  title?: string;
+  children: ReactNode;
+}
+
+export type DrawLink = (link: MarkdownLink) => ReactNode | undefined;
+
 export interface Highlighted {
   lines: { text: string; token?: string }[][];
 }
@@ -61,6 +69,7 @@ export interface Host {
   revealPath: ((path: string) => void) | null;
   copy: (text: string) => Promise<void>;
   allowImage: (src: string) => boolean;
+  drawLink: DrawLink | null;
   portal: HTMLElement | null;
   Button: ComponentType<ButtonProps> | 'button';
   highlighter: Highlighter | null;
@@ -119,6 +128,7 @@ export const webHost: Host = {
     await clipboard.writeText(text);
   },
   allowImage: sameOrigin,
+  drawLink: null,
   portal: null,
   Button: 'button',
   highlighter: null,

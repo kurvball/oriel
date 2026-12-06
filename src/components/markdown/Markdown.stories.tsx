@@ -1,3 +1,5 @@
+import type { MarkdownLink } from '../../primitives/host.tsx';
+import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { Markdown } from './Markdown.tsx';
 
 const FULL = [
@@ -43,5 +45,26 @@ export const BlockedImage = {
   args: {
     profile: 'full',
     text: 'Here is the chart:\n\n![The basket totals before and after](https://tracker.example.com/chart.png)\n\n<img src=x onerror="alert(1)">',
+  },
+};
+
+export const Terms = {
+  args: {
+    text: 'The [coupon](# "A code a shopper types at checkout") takes 10% off the [basket](# "Everything in the cart, before shipping").',
+  },
+};
+
+const drawLink = ({ href, children }: MarkdownLink) =>
+  href.startsWith('work:') ? (
+    <OrielButton slot="work-open" data-work={href.slice('work:'.length)}>
+      {children}
+    </OrielButton>
+  ) : undefined;
+
+export const LinkHook = {
+  args: {
+    profile: 'full',
+    drawLink,
+    text: 'The fix waits on [saved carts](work:saved-carts). The [coupon rules](https://example.com/coupons "Updated in March") say why.',
   },
 };

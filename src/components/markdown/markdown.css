@@ -59,6 +59,23 @@
     text-underline-offset: 0.15em;
   }
 
+  [data-slot='markdown-term'] {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+    cursor: help;
+  }
+
+  [data-slot='markdown-term']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--oriel-radius-sm);
+  }
+
   [data-slot='markdown-image'] {
     max-width: 100%;
     height: auto;

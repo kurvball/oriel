@@ -1,8 +1,9 @@
 import type { Element } from 'hast';
 import { toJsxRuntime, type Components } from 'hast-util-to-jsx-runtime';
-import { memo, useMemo, type ReactNode } from 'react';
+import { Children, memo, useMemo, type ReactNode } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
-import { isAway, safeHref, useHost } from '../../primitives/host.tsx';
+import { isAway, safeHref, useHost, type DrawLink } from '../../primitives/host.tsx';
+import { OrielTip } from '../../primitives/popups.tsx';
 import { CodeBlock } from '../code-block/index.ts';
 import { blocksOf, codeOf, treeOf, type AlertTone, type Profile } from './parse.ts';
 import { useWords } from '../../primitives/words.tsx';
@@ -25,34 +26,58 @@ export interface MarkdownProps {
   text: string;
   profile?: Profile;
   streaming?: boolean;
+  drawLink?: DrawLink;
   words?: Partial<MarkdownWords>;
 }
 
-type Anchor = { href?: string; children?: ReactNode };
+type Anchor = { href?: string; title?: string; children?: ReactNode };
+
+const described = (title: string | undefined): title is string => (title ?? '').trim() !== '';
+
+const worded = (children: ReactNode) => Children.toArray(children).some((child) => child !== '');
 type Image = { src?: string; alt?: string };
 type Box = { checked?: boolean; type?: string };
 
 function useParts(
   profile: Profile,
   said: MarkdownWords,
+  given: DrawLink | undefined,
 ): { settled: Partial<Components>; open: Partial<Components> } {
   const host = useHost();
+  const drawLink = given ?? host.drawLink;
   return useMemo(() => {
     const blocked = ({ alt }: Image) => (
       <span data-slot="markdown-image-blocked">{said.imageBlocked(alt ?? '')}</span>
     );
-    const text = ({ children }: Anchor) => <span data-slot="markdown-link-text">{children}</span>;
+    const hooked = ({ href, title, children }: Anchor) => drawLink?.({ href: href ?? '', title, children });
+    const text = ({ title, children }: Anchor) =>
+      described(title) && worded(children) ? (
+        <OrielTip content={title} look="note">
+          <button type="button" data-slot="markdown-term">
+            {children}
+          </button>
+        </OrielTip>
+      ) : (
+        <span data-slot="markdown-link-text">{children}</span>
+      );
     if (profile === 'safe') {
-      const safe = { a: text, img: blocked };
+      const a = (anchor: Anchor) => {
+        const custom = hooked(anchor);
+        return custom === undefined ? text(anchor) : custom;
+      };
+      const safe = { a, img: blocked };
       return { settled: safe, open: safe };
     }
     const settled: Partial<Components> = {
-      a: ({ href, children }: Anchor) => {
+      a: (anchor: Anchor) => {
+        const custom = hooked(anchor);
+        if (custom !== undefined) return custom;
+        const { href, title, children } = anchor;
         const safe = safeHref(href ?? '');
-        if (!safe) return text({ children });
+        if (!safe || (described(title) && safe === '#')) return text(anchor);
         const away = isAway(safe);
         const open = host.openLink;
-        return (
+        const drawn = (
           <a
             data-slot="markdown-link"
             href={safe}
@@ -68,6 +93,13 @@ function useParts(
           >
             {children}
           </a>
+        );
+        return described(title) ? (
+          <OrielTip content={title} look="note">
+            {drawn}
+          </OrielTip>
+        ) : (
+          drawn
         );
       },
       img: ({ src, alt }: Image) =>
@@ -98,7 +130,7 @@ function useParts(
       },
     };
     return { settled, open };
-  }, [profile, said, host]);
+  }, [profile, said, host, drawLink]);
 }
 
 interface BlockProps {
@@ -126,9 +158,9 @@ const Block = memo(
     before.alerts === after.alerts,
 );
 
-export function Markdown({ text, profile = 'safe', streaming = false, words }: MarkdownProps) {
+export function Markdown({ text, profile = 'safe', streaming = false, drawLink, words }: MarkdownProps) {
   const said = useWords('Markdown', MARKDOWN_WORDS, words);
-  const parts = useParts(profile, said);
+  const parts = useParts(profile, said, drawLink);
   const { blocks, definitions } = useMemo(() => blocksOf(text), [text]);
   return (
     <div data-slot="markdown" data-profile={profile} data-streaming={streaming || undefined}>

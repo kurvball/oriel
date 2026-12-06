@@ -122,18 +122,19 @@ The text of a turn so far, with a caret while it streams, and a waiting line bef
 
 <Since v="0.2.0" />
 
-Markdown a model wrote, drawn as React elements, never as an HTML string. The `safe` profile draws text, emphasis, lists, quotes and code, with links as text. The `full` profile adds tables, task lists, GitHub alerts, links through the host and code blocks. Raw HTML shows as text, and an image loads only when the host allows its address.
+Markdown a model wrote, drawn as React elements, never as an HTML string. The `safe` profile draws text, emphasis, lists, quotes and code, with links as text unless `drawLink` draws them. The `full` profile adds tables, task lists, GitHub alerts, links through the host and code blocks. Raw HTML shows as text, and an image loads only when the host allows its address.
 
 ```tsx title="Markdown.tsx"
 <Markdown text={reply} profile="full" />
 ```
 
-| Prop        | Type                     | Default          | Added in            | What it does                     |
-| ----------- | ------------------------ | ---------------- | ------------------- | -------------------------------- |
-| `text`      | string                   | none: required   | <Since v="0.2.0" /> | The Markdown                     |
-| `profile`   | `'safe'` or `'full'`     | `'safe'`         | <Since v="0.2.0" /> | What it draws                    |
-| `streaming` | boolean                  | `false`          | <Since v="0.2.0" /> | Marks the text as still arriving |
-| `words`     | `Partial<MarkdownWords>` | `MARKDOWN_WORDS` | <Since v="0.2.0" /> | The words it shows               |
+| Prop        | Type                     | Default          | Added in                 | What it does                     |
+| ----------- | ------------------------ | ---------------- | ------------------------ | -------------------------------- |
+| `text`      | string                   | none: required   | <Since v="0.2.0" />      | The Markdown                     |
+| `profile`   | `'safe'` or `'full'`     | `'safe'`         | <Since v="0.2.0" />      | What it draws                    |
+| `streaming` | boolean                  | `false`          | <Since v="0.2.0" />      | Marks the text as still arriving |
+| `drawLink`  | `DrawLink`               | the host's       | <Since v="unreleased" /> | Draws a link the app's own way   |
+| `words`     | `Partial<MarkdownWords>` | `MARKDOWN_WORDS` | <Since v="0.2.0" />      | The words it shows               |
 
 | Word           | Default                                          |
 | -------------- | ------------------------------------------------ |
@@ -141,6 +142,33 @@ Markdown a model wrote, drawn as React elements, never as an HTML string. The `s
 | `alerts`       | `Note`, `Tip`, `Important`, `Warning`, `Caution` |
 | `taskDone`     | `Done`                                           |
 | `taskOpen`     | `Not done`                                       |
+
+### Terms and the app's links
+
+<Since v="unreleased" />
+
+A link with a title and no target, `[words](# "context")`, is a term: underlined, with its context in a tip on hover and
+keyboard focus. In the `full` profile, a link that has a target shows its title in the same tip. The `safe` profile
+follows no link, so every titled link there is a term.
+
+`drawLink` draws a link the app's own way, in either profile. It gets each link's `href` as written, unchecked, with its
+`title` and its `children`, and returns what to draw, or `undefined` to leave the link to Oriel. In the `safe` profile
+it is the only way a link a person can follow appears, so check `href` with `safeHref` before drawing one. The host's
+`drawLink` does the same for every Markdown in the app, and the prop overrides it. Pass a function that keeps its
+identity between renders, declared outside the component or held with `useCallback`: a new one redraws every link.
+
+This hook draws `work:` links as buttons that open that work, and leaves every other link to Oriel.
+
+```tsx title="links.tsx"
+const drawLink: DrawLink = ({ href, children }) =>
+  href.startsWith('work:') ? (
+    <button type="button" onClick={() => openWork(href.slice('work:'.length))}>
+      {children}
+    </button>
+  ) : undefined;
+
+<Markdown text={reply} profile="full" drawLink={drawLink} />;
+```
 
 ## `CodeBlock`
 

@@ -108,16 +108,17 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 
 <Since v="0.2.0" />
 
-| Slot                     | Element | What it holds                                                                            |
-| ------------------------ | ------- | ---------------------------------------------------------------------------------------- |
-| `markdown`               | `div`   | The text. `data-profile`: `safe` or `full`.                                              |
-| `markdown-link`          | `a`     | A link                                                                                   |
-| `markdown-link-text`     | `span`  | A link drawn as text                                                                     |
-| `markdown-image`         | `img`   | An image the host allowed                                                                |
-| `markdown-image-blocked` | `span`  | An image that wasn't loaded, in words                                                    |
-| `markdown-alert`         | `div`   | A GitHub alert, with the role `note`. `data-tone`: its kind.                             |
-| `markdown-alert-title`   | `p`     | The alert's word                                                                         |
-| `markdown-task`          | `span`  | A task list's box, with the role `img` and its state as its name. `data-done` when done. |
+| Slot                     | Element  | What it holds                                                                            |
+| ------------------------ | -------- | ---------------------------------------------------------------------------------------- |
+| `markdown`               | `div`    | The text. `data-profile`: `safe` or `full`.                                              |
+| `markdown-link`          | `a`      | A link                                                                                   |
+| `markdown-link-text`     | `span`   | A link drawn as text                                                                     |
+| `markdown-term`          | `button` | A term: a titled link drawn without its target, its title in a tip                       |
+| `markdown-image`         | `img`    | An image the host allowed                                                                |
+| `markdown-image-blocked` | `span`   | An image that wasn't loaded, in words                                                    |
+| `markdown-alert`         | `div`    | A GitHub alert, with the role `note`. `data-tone`: its kind.                             |
+| `markdown-alert-title`   | `p`      | The alert's word                                                                         |
+| `markdown-task`          | `span`   | A task list's box, with the role `img` and its state as its name. `data-done` when done. |
 
 ## `CodeBlock`
 

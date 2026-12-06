@@ -1004,7 +1004,7 @@
     "name": "Markdown",
     "group": "Conversation",
     "summary": "Markdown a model wrote, drawn as React elements, never as an HTML string.",
-    "description": "Markdown a model wrote, drawn as React elements, never as an HTML string. The `safe` profile draws text, emphasis, lists, quotes and code, with links as text. The `full` profile adds tables, task lists, GitHub alerts, links through the host and code blocks. Raw HTML shows as text, and an image loads only when the host allows its address.",
+    "description": "Markdown a model wrote, drawn as React elements, never as an HTML string. The `safe` profile draws text, emphasis, lists, quotes and code, with links as text unless `drawLink` draws them. The `full` profile adds tables, task lists, GitHub alerts, links through the host and code blocks. Raw HTML shows as text, and an image loads only when the host allows its address.",
     "import": "@kurvball/oriel",
     "since": "0.2.0",
     "example": "<Markdown text={reply} profile=\"full\" />",
@@ -1032,6 +1032,14 @@
         "required": false,
         "since": "0.2.0",
         "does": "Marks the text as still arriving"
+      },
+      {
+        "name": "drawLink",
+        "type": "DrawLink",
+        "default": "the host's",
+        "required": false,
+        "since": "unreleased",
+        "does": "Draws a link the app's own way"
       },
       {
         "name": "words",
@@ -1062,6 +1070,7 @@
     ],
     "slots": [
       "markdown-image-blocked",
+      "markdown-term",
       "markdown-link-text",
       "markdown-link",
       "markdown-image",
@@ -1096,6 +1105,14 @@
       {
         "name": "BlockedImage",
         "page": "#/c/markdown/blocked-image"
+      },
+      {
+        "name": "Terms",
+        "page": "#/c/markdown/terms"
+      },
+      {
+        "name": "LinkHook",
+        "page": "#/c/markdown/link-hook"
       }
     ],
     "page": "#/c/markdown",
