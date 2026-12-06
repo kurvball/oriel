@@ -122,7 +122,7 @@ An answered or withdrawn ask, in one line: approved, declined or answered (from 
 
 ## `NeedsBanner`
 
-<Since v="unreleased" />
+<Since v="1.6.0" />
 
 What needs the person, most pressing first, for the place above a composer. The first need is now: its ask, why it
 waits and what waiting costs, and a split button with its main action and a ⋯ menu of the rest. The others fold under a
@@ -140,29 +140,29 @@ the need aside, and `own` is the app's own. The banner hands every choice to `on
 <NeedsBanner needs={needs} summary={<Markdown text={lead.summary} />} onAct={act} onQuote={quote} />
 ```
 
-| Prop             | Type                                       | Default              | Added in                 | What it does                                                                    |
-| ---------------- | ------------------------------------------ | -------------------- | ------------------------ | ------------------------------------------------------------------------------- |
-| `needs`          | `Need[]`                                   | none: required       | <Since v="unreleased" /> | What needs the person, most pressing first                                      |
-| `summary`        | `ReactNode`                                | none                 | <Since v="unreleased" /> | The lead's summary, shown when open                                             |
-| `rewriting`      | boolean                                    | `false`              | <Since v="unreleased" /> | Says the summary is being rewritten                                             |
-| `summaryActions` | `ReactNode`                                | none                 | <Since v="unreleased" /> | Controls beside the summary's heading                                           |
-| `aside`          | `SetAside[]`                               | `[]`                 | <Since v="unreleased" /> | Needs set aside, each with when it comes back                                   |
-| `closed`         | `{ text: string; next: string }`           | none                 | <Since v="unreleased" /> | A need just closed: what happened, and what comes next                          |
-| `cleared`        | boolean                                    | `false`              | <Since v="unreleased" /> | Keeps a line when nothing needs the person                                      |
-| `carriesOn`      | string                                     | none                 | <Since v="unreleased" /> | What goes on, under that line                                                   |
-| `unavailable`    | string                                     | none                 | <Since v="unreleased" /> | Why what needs the person can't be loaded                                       |
-| `onRetry`        | `() => void`                               | none                 | <Since v="unreleased" /> | Shows Retry beside that reason                                                  |
-| `retrying`       | boolean                                    | `false`              | <Since v="unreleased" /> | Shows Retry as trying                                                           |
-| `open`           | boolean                                    | none                 | <Since v="unreleased" /> | Holds the banner open or folded                                                 |
-| `defaultOpen`    | boolean                                    | `false`              | <Since v="unreleased" /> | Opens it at first                                                               |
-| `onOpenChange`   | `(open: boolean) => void`                  | none                 | <Since v="unreleased" /> | Hears it open and fold                                                          |
-| `marked`         | string                                     | none                 | <Since v="unreleased" /> | A need's id: the banner opens to it and focuses its main action when it changes |
-| `onAct`          | `(need: Need, action: NeedAction) => void` | none: required       | <Since v="unreleased" /> | Does what a person chose                                                        |
-| `onQuote`        | `(need: Need) => void`                     | none                 | <Since v="unreleased" /> | Adds Ask about this to each need's menu                                         |
-| `onBringBack`    | `(need: Need) => void`                     | none                 | <Since v="unreleased" /> | Shows Bring it back now on a need set aside                                     |
-| `more`           | `(need: Need) => MenuItem[]`               | none                 | <Since v="unreleased" /> | The app's own items for a need's menu                                           |
-| `level`          | `2` to `6`                                 | `3`                  | <Since v="unreleased" /> | The level of each list's heading                                                |
-| `words`          | `Partial<NeedsBannerWords>`                | `NEEDS_BANNER_WORDS` | <Since v="unreleased" /> | The words it shows                                                              |
+| Prop             | Type                                       | Default              | Added in            | What it does                                                                    |
+| ---------------- | ------------------------------------------ | -------------------- | ------------------- | ------------------------------------------------------------------------------- |
+| `needs`          | `Need[]`                                   | none: required       | <Since v="1.6.0" /> | What needs the person, most pressing first                                      |
+| `summary`        | `ReactNode`                                | none                 | <Since v="1.6.0" /> | The lead's summary, shown when open                                             |
+| `rewriting`      | boolean                                    | `false`              | <Since v="1.6.0" /> | Says the summary is being rewritten                                             |
+| `summaryActions` | `ReactNode`                                | none                 | <Since v="1.6.0" /> | Controls beside the summary's heading                                           |
+| `aside`          | `SetAside[]`                               | `[]`                 | <Since v="1.6.0" /> | Needs set aside, each with when it comes back                                   |
+| `closed`         | `{ text: string; next: string }`           | none                 | <Since v="1.6.0" /> | A need just closed: what happened, and what comes next                          |
+| `cleared`        | boolean                                    | `false`              | <Since v="1.6.0" /> | Keeps a line when nothing needs the person                                      |
+| `carriesOn`      | string                                     | none                 | <Since v="1.6.0" /> | What goes on, under that line                                                   |
+| `unavailable`    | string                                     | none                 | <Since v="1.6.0" /> | Why what needs the person can't be loaded                                       |
+| `onRetry`        | `() => void`                               | none                 | <Since v="1.6.0" /> | Shows Retry beside that reason                                                  |
+| `retrying`       | boolean                                    | `false`              | <Since v="1.6.0" /> | Shows Retry as trying                                                           |
+| `open`           | boolean                                    | none                 | <Since v="1.6.0" /> | Holds the banner open or folded                                                 |
+| `defaultOpen`    | boolean                                    | `false`              | <Since v="1.6.0" /> | Opens it at first                                                               |
+| `onOpenChange`   | `(open: boolean) => void`                  | none                 | <Since v="1.6.0" /> | Hears it open and fold                                                          |
+| `marked`         | string                                     | none                 | <Since v="1.6.0" /> | A need's id: the banner opens to it and focuses its main action when it changes |
+| `onAct`          | `(need: Need, action: NeedAction) => void` | none: required       | <Since v="1.6.0" /> | Does what a person chose                                                        |
+| `onQuote`        | `(need: Need) => void`                     | none                 | <Since v="1.6.0" /> | Adds Ask about this to each need's menu                                         |
+| `onBringBack`    | `(need: Need) => void`                     | none                 | <Since v="1.6.0" /> | Shows Bring it back now on a need set aside                                     |
+| `more`           | `(need: Need) => MenuItem[]`               | none                 | <Since v="1.6.0" /> | The app's own items for a need's menu                                           |
+| `level`          | `2` to `6`                                 | `3`                  | <Since v="1.6.0" /> | The level of each list's heading                                                |
+| `words`          | `Partial<NeedsBannerWords>`                | `NEEDS_BANNER_WORDS` | <Since v="1.6.0" /> | The words it shows                                                              |
 
 A `Need` has an `id`, an `ask`, a `why`, an optional `cost`, its `actions`, the first of them the main one, and `for`,
 `{ name, role? }`, when it waits on a teammate. A `NeedAction` has an `id`, a `label`, what it `does`, and an optional

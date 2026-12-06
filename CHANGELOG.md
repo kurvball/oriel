@@ -2,6 +2,25 @@
 
 Every version of Oriel, newest first.
 
+## 1.6.0
+
+_Released 2026-12-06._
+
+### Minor Changes
+
+- `NeedsBanner`: what needs the person, most pressing first, for the place above a composer. The first need is now, with its ask, why it waits, what waiting costs, and a split button: its main action and a menu of the rest (`Need`, `NeedAction` and what it `does`: open, answer, tell, later or the app's own). The others fold under a count, beside the lead's summary and the needs set aside until later (`SetAside`). It also says whom a teammate's need waits on, what just closed and what comes next, when nothing needs the person, and when what needs them can't be loaded.
+
+- `Composer` gains slash commands, a reply and a + menu. With `commands` (`ComposerCommand`), a slash and a word list the commands it matches above the composer, moved through with the arrow keys and picked with Enter or Tab while the text area keeps focus; `matchCommands` gives the same order. `reply` shows what the message answers, `add` opens the host's menu from a + button, and `live` puts what the agent does now in the bar.
+
+- Tips, cards and menus can come from the host: `HostProvider` takes `Tip`, `Card` and `Menu` components (`TipProps`, `TipLook`, `CardProps`, `MenuProps`, `MenuGroup`, `MenuItem`, `TriggerProps`), so the ones Oriel's next components open can be the app's own, such as shadcn's `Tooltip`, `HoverCard` and `DropdownMenu` on Base UI. Without them, Oriel draws a plain tip and card on hover and focus, and a menu in the browser's popover layer. `Host` gains three fields, so code that builds a whole `Host` by hand, rather than passing part of one to `HostProvider`, adds them as `null`. A button that can't be used now keeps any description it was given beside its reason.
+- Markdown draws a link with a title and no target, `[words](# "context")`, as a term with its context in a tip, and shows a linked title in the same tip. `drawLink`, on `Markdown` or on the host for every Markdown in the app, draws a link the app's own way, such as a `work:` link as a button that opens that work (`DrawLink`, `MarkdownLink`). `Host` gains `drawLink`, so code that builds a whole `Host` by hand adds it as `null`.
+
+- Tokens for a desktop app: a denser text scale (`data-text-scale="dense"`), shadows (`--oriel-shadow-sm`, `-md`, `-lg`), motion (`--oriel-duration-fast`, `-medium`, `-slow` and `-breathe`, `--oriel-ease-out` and `--oriel-ease-in-out`; `-fast`, `-medium` and `-slow` take no time under reduced motion), the needs-you ink (`--oriel-waiting-ink`), and shadcn's `--radius`, `--sidebar` and `--chart` variables, so shadcn's components take Oriel's look. The Tailwind theme adds the `shadow-oriel-*`, `ease-oriel-*` and `oriel-waiting-ink` utilities, the `oriel-theme.css` that `oriel init` writes now carries the shadows and the ink, and the Steps chevron turns on `--oriel-ease-out`.
+
+- `StatusBanner`: what goes on now, in one line, for the place above a composer when nothing needs the person. While anyone is at work, a count opens it to who is at work, on what and for how long, and what comes next (`Doing`).
+
+- Work links, for a sidebar that lists an agent's work: `AttentionMark` (what a piece of work asks of the person: it needs them, it is at work, or it is new), `WorkLink` (a row with its mark, its name, the ask or the latest news, a hover card and a menu), `WorkLinkCard` (where it stands, what it is and a few facts) and `WorkLinkGroup` (a folding group that shows, while closed, the attention it is given). `@kurvball/oriel/core` adds `Attention`, `ATTENTION_ORDER` and `mostAttention`.
+
 ## 1.5.1
 
 _Released 2026-12-04._
