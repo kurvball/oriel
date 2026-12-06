@@ -2489,6 +2489,381 @@
     "docs": "https://oriel.kurvball.ca/reference/components/decisions/#decided"
   },
   {
+    "name": "NeedsBanner",
+    "group": "Decisions",
+    "summary": "What needs the person, most pressing first, for the place above a composer.",
+    "description": "What needs the person, most pressing first, for the place above a composer. The first need is now: its ask, why it waits and what waiting costs, and a split button with its main action and a ⋯ menu of the rest. The others fold under a count. Opened, the banner shows the lead's summary, the needs after this one, and those set aside until later, and focus moves to Show less and back. A need for a teammate says whom it waits on and has no mark. A need that was just closed leaves a notice of what happened and what comes next; with nothing left, `cleared` keeps a line that says so. While what needs the person can't be loaded, every action stays in place, unavailable, beside Retry. A held `open` stays as the app holds it, so open the banner yourself when you set `marked` on a need that isn't now.\n\nEach action says what it does: `open` shows something to look at, `answer` answers, `tell` starts a reply, `later` sets the need aside, and `own` is the app's own. The banner hands every choice to `onAct`, and marks the main action with `data-does` so a stylesheet can tell them apart.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<NeedsBanner needs={needs} summary={<Markdown text={lead.summary} />} onAct={act} onQuote={quote} />",
+    "props": [
+      {
+        "name": "needs",
+        "type": "Need[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "What needs the person, most pressing first"
+      },
+      {
+        "name": "summary",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The lead's summary, shown when open"
+      },
+      {
+        "name": "rewriting",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Says the summary is being rewritten"
+      },
+      {
+        "name": "summaryActions",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Controls beside the summary's heading"
+      },
+      {
+        "name": "aside",
+        "type": "SetAside[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Needs set aside, each with when it comes back"
+      },
+      {
+        "name": "closed",
+        "type": "{ text: string; next: string }",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "A need just closed: what happened, and what comes next"
+      },
+      {
+        "name": "cleared",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Keeps a line when nothing needs the person"
+      },
+      {
+        "name": "carriesOn",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What goes on, under that line"
+      },
+      {
+        "name": "unavailable",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why what needs the person can't be loaded"
+      },
+      {
+        "name": "onRetry",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows Retry beside that reason"
+      },
+      {
+        "name": "retrying",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows Retry as trying"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Holds the banner open or folded"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Opens it at first"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Hears it open and fold"
+      },
+      {
+        "name": "marked",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "A need's id: the banner opens to it and focuses its main action when it changes"
+      },
+      {
+        "name": "onAct",
+        "type": "(need: Need, action: NeedAction) => void",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Does what a person chose"
+      },
+      {
+        "name": "onQuote",
+        "type": "(need: Need) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Adds Ask about this to each need's menu"
+      },
+      {
+        "name": "onBringBack",
+        "type": "(need: Need) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows Bring it back now on a need set aside"
+      },
+      {
+        "name": "more",
+        "type": "(need: Need) => MenuItem[]",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The app's own items for a need's menu"
+      },
+      {
+        "name": "level",
+        "type": "2 to 6",
+        "default": "3",
+        "required": false,
+        "since": "unreleased",
+        "does": "The level of each list's heading"
+      },
+      {
+        "name": "words",
+        "type": "Partial<NeedsBannerWords>",
+        "default": "NEEDS_BANNER_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Needs you"
+      },
+      {
+        "name": "summary",
+        "default": "Summary"
+      },
+      {
+        "name": "now",
+        "default": "Now"
+      },
+      {
+        "name": "forWhom",
+        "default": "(name) => `For ${name}`"
+      },
+      {
+        "name": "forRole",
+        "default": "(role) => `, ${role}: `, or : , said after it"
+      },
+      {
+        "name": "apart",
+        "default": "·, between two parts of one line"
+      },
+      {
+        "name": "more",
+        "default": "(count) => `${count} more`"
+      },
+      {
+        "name": "why",
+        "default": "Why"
+      },
+      {
+        "name": "setAsideCount",
+        "default": "(count) => `${count} set aside`"
+      },
+      {
+        "name": "less",
+        "default": "Show less"
+      },
+      {
+        "name": "next",
+        "default": "Then"
+      },
+      {
+        "name": "setAside",
+        "default": "Set aside"
+      },
+      {
+        "name": "back",
+        "default": "(when) => `Back at ${when}`"
+      },
+      {
+        "name": "bringBack",
+        "default": "Bring it back now"
+      },
+      {
+        "name": "actions",
+        "default": "More actions"
+      },
+      {
+        "name": "quote",
+        "default": "Ask about this"
+      },
+      {
+        "name": "rewriting",
+        "default": "Rewriting this, now that what needs you has changed…"
+      },
+      {
+        "name": "clear",
+        "default": "Nothing needs you now"
+      },
+      {
+        "name": "nothingElse",
+        "default": "nothing else needs you"
+      },
+      {
+        "name": "outOfDate",
+        "default": "What needs you may be out of date."
+      },
+      {
+        "name": "retry",
+        "default": "Retry"
+      },
+      {
+        "name": "retrying",
+        "default": "Trying…"
+      }
+    ],
+    "slots": [
+      "needs-banner-main",
+      "needs-banner-icon",
+      "needs-banner-need",
+      "needs-banner-sign",
+      "needs-banner-body",
+      "needs-banner-ask",
+      "needs-banner-now",
+      "needs-banner-for",
+      "needs-banner-why",
+      "needs-banner-actions",
+      "needs-banner-menu",
+      "needs-banner",
+      "needs-banner-done",
+      "needs-banner-notice",
+      "needs-banner-notice-text",
+      "needs-banner-retry",
+      "needs-banner-open",
+      "needs-banner-head",
+      "needs-banner-who",
+      "needs-banner-head-actions",
+      "needs-banner-less",
+      "needs-banner-more",
+      "needs-banner-rewriting",
+      "needs-banner-rewriting-line",
+      "needs-banner-summary",
+      "needs-banner-part",
+      "needs-banner-list",
+      "needs-banner-bring-back",
+      "needs-banner-toggle"
+    ],
+    "attributes": [
+      "data-aside",
+      "data-does",
+      "data-for",
+      "data-look",
+      "data-marked",
+      "data-more",
+      "data-need",
+      "data-now",
+      "data-open",
+      "data-shown",
+      "data-split",
+      "data-state",
+      "data-unavailable"
+    ],
+    "states": [
+      {
+        "name": "Several",
+        "page": "#/c/needs-banner/several"
+      },
+      {
+        "name": "Open",
+        "page": "#/c/needs-banner/open"
+      },
+      {
+        "name": "One",
+        "page": "#/c/needs-banner/one"
+      },
+      {
+        "name": "Rewriting",
+        "page": "#/c/needs-banner/rewriting"
+      },
+      {
+        "name": "ForATeammate",
+        "page": "#/c/needs-banner/for-ateammate"
+      },
+      {
+        "name": "SetAside",
+        "page": "#/c/needs-banner/set-aside"
+      },
+      {
+        "name": "JustClosed",
+        "page": "#/c/needs-banner/just-closed"
+      },
+      {
+        "name": "AllClear",
+        "page": "#/c/needs-banner/all-clear"
+      },
+      {
+        "name": "Unavailable",
+        "page": "#/c/needs-banner/unavailable"
+      },
+      {
+        "name": "Marked",
+        "page": "#/c/needs-banner/marked"
+      },
+      {
+        "name": "Retrying",
+        "page": "#/c/needs-banner/retrying"
+      },
+      {
+        "name": "IconAction",
+        "page": "#/c/needs-banner/icon-action"
+      },
+      {
+        "name": "OnlySetAside",
+        "page": "#/c/needs-banner/only-set-aside"
+      },
+      {
+        "name": "ClosedAllClear",
+        "page": "#/c/needs-banner/closed-all-clear"
+      }
+    ],
+    "page": "#/c/needs-banner",
+    "docs": "https://oriel.kurvball.ca/reference/components/decisions/#needsbanner"
+  },
+  {
     "name": "SelectionAsk",
     "group": "Decisions",
     "summary": "Wraps text so a person can select words in it and ask about them: a popover anchored to the selection quotes it and takes a question.",

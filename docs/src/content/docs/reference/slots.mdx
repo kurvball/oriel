@@ -326,6 +326,42 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `decided-by`      | `span`   | Who answered                                                                         |
 | `decided-change`  | `button` | Change                                                                               |
 
+## `NeedsBanner`
+
+<Since v="unreleased" />
+
+| Slot                          | Element                    | What it holds                                                                                                     |
+| ----------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `needs-banner`                | `section`                  | The banner. `data-open`, `data-more`, `data-unavailable`, and `data-state="clear"` when nothing needs the person. |
+| `needs-banner-need`           | `div`                      | One need. `data-need`, `data-now`, `data-for`, `data-marked` and `data-aside`.                                    |
+| `needs-banner-sign`           | `span`                     | Its mark                                                                                                          |
+| `needs-banner-done`           | `span`                     | The check when nothing needs the person                                                                           |
+| `needs-banner-body`           | `span`                     | Its ask and why                                                                                                   |
+| `needs-banner-ask`            | `span`                     | What it asks                                                                                                      |
+| `needs-banner-now`            | `span`                     | The Now label                                                                                                     |
+| `needs-banner-for`            | `span`                     | Whom it waits on                                                                                                  |
+| `needs-banner-why`            | `span`                     | Why it waits, and what waiting costs                                                                              |
+| `needs-banner-actions`        | `span`                     | The split button. `data-look`: `primary` or `outline`; `data-split` and `data-unavailable`.                       |
+| `needs-banner-main`           | `button`                   | The main action. `data-does` and `data-shown`.                                                                    |
+| `needs-banner-icon`           | `span`                     | The main action's icon                                                                                            |
+| `needs-banner-menu`           | `button`                   | The ⋯ button that opens the rest                                                                                  |
+| `needs-banner-toggle`         | `button`                   | The count that opens the banner                                                                                   |
+| `needs-banner-open`           | `div`                      | What shows when open                                                                                              |
+| `needs-banner-head`           | `div`                      | Its heading row                                                                                                   |
+| `needs-banner-who`            | `span`                     | Its heading                                                                                                       |
+| `needs-banner-head-actions`   | `span`                     | The summary's controls and Show less                                                                              |
+| `needs-banner-less`           | `button`                   | Show less                                                                                                         |
+| `needs-banner-more`           | `div`                      | The summary and the lists                                                                                         |
+| `needs-banner-summary`        | `div`                      | The lead's summary                                                                                                |
+| `needs-banner-rewriting`      | `div`                      | The summary while it is rewritten                                                                                 |
+| `needs-banner-rewriting-line` | `span`                     | A placeholder line                                                                                                |
+| `needs-banner-part`           | `h3`, or the `level` given | A list's heading                                                                                                  |
+| `needs-banner-list`           | `ol`                       | The needs after this one, or those set aside                                                                      |
+| `needs-banner-bring-back`     | `button`                   | Bring it back now                                                                                                 |
+| `needs-banner-notice`         | `div`                      | A notice. `data-look`: `closed` or `unavailable`.                                                                 |
+| `needs-banner-notice-text`    | `span`                     | What it says                                                                                                      |
+| `needs-banner-retry`          | `button`                   | Retry                                                                                                             |
+
 ## `ProseDiff`
 
 <Since v="0.3.0" />

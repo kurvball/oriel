@@ -1,0 +1,7 @@
+name: A person opens what else needs them and sees the lead's summary
+piece: src/components/needs-banner/NeedsBanner.stories.tsx#Several
+steps:
+  - click: 2 more
+    role: button
+  - snapshot: Show less
+    role: button
