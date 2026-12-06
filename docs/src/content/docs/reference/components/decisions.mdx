@@ -310,7 +310,7 @@ Without `onFollow` or `unavailable`, it is text, not a button.
 
 ## `NeedsInbox`
 
-<Since v="unreleased" />
+<Since v="1.9.0" />
 
 What needs the person across sessions, one row for each session: the app picks the need that blocks the most in each,
 and gives each a unique `id`. Rows are grouped by
@@ -351,12 +351,12 @@ that isn't a time counts as none; `waited` is
 how long, as the app writes it, after the `waited` word; `goes` is where the row goes, shown at its end; `icon` is the
 session's kind.
 
-| Prop       | Type                       | Default             | Added in                 | What it does                                    |
-| ---------- | -------------------------- | ------------------- | ------------------------ | ----------------------------------------------- |
-| `needs`    | `InboxNeed[]`              | none: required      | <Since v="unreleased" /> | One need for each session that needs the person |
-| `onFollow` | `(id: string) => void`     | none                | <Since v="unreleased" /> | Makes each row a button that goes to its need   |
-| `level`    | `2 \| 3 \| 4 \| 5`         | `2`                 | <Since v="unreleased" /> | The heading's level; the groups' is one below   |
-| `words`    | `Partial<NeedsInboxWords>` | `NEEDS_INBOX_WORDS` | <Since v="unreleased" /> | The words it shows                              |
+| Prop       | Type                       | Default             | Added in            | What it does                                    |
+| ---------- | -------------------------- | ------------------- | ------------------- | ----------------------------------------------- |
+| `needs`    | `InboxNeed[]`              | none: required      | <Since v="1.9.0" /> | One need for each session that needs the person |
+| `onFollow` | `(id: string) => void`     | none                | <Since v="1.9.0" /> | Makes each row a button that goes to its need   |
+| `level`    | `2 \| 3 \| 4 \| 5`         | `2`                 | <Since v="1.9.0" /> | The heading's level; the groups' is one below   |
+| `words`    | `Partial<NeedsInboxWords>` | `NEEDS_INBOX_WORDS` | <Since v="1.9.0" /> | The words it shows                              |
 
 | Word         | Default                                                                                             |
 | ------------ | --------------------------------------------------------------------------------------------------- |
