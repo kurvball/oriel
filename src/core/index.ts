@@ -1,5 +1,7 @@
 import type { RunModel, RunRecord, Source } from '@kurvball/acta';
 
+export { ATTENTION_ORDER, mostAttention, type Attention } from './attention.ts';
+
 export {
   ASK_KINDS,
   ASK_STATES,

@@ -1,0 +1,149 @@
+---
+title: Work links
+description: 'The rows a sidebar lists work with: what needs the person, what is at work, and a card that says where each stands.'
+type: reference
+---
+
+import Since from '../../../../components/Since.astro';
+
+Import them from `@kurvball/oriel`. [`WordsProvider`](/reference/hooks/#wordsprovider) sets their words for every
+component inside it; the attention words are `AttentionMark`'s, and the others say them too. Each piece of work has an
+`Attention`: `'needs'` when it waits on the person, `'running'` while an agent works on it, `'new'` when something
+happened since they last opened it, and `'none'`. [`mostAttention(list)`](/reference/core/#attention), from
+`@kurvball/oriel/core`, gives the most pressing of a list.
+
+## `AttentionMark`
+
+<Since v="unreleased" />
+
+The mark beside a piece of work: a dot in the waiting colour when it needs the person, a breathing dot while it is at
+work, a small grey ring when it is new, and nothing otherwise. It is silent unless `spoken` is set, since the row around
+it usually says the same in words.
+
+```tsx title="AttentionMark.tsx"
+<AttentionMark attention="needs" spoken />
+```
+
+| Prop        | Type                          | Default                | Added in                 | What it does                 |
+| ----------- | ----------------------------- | ---------------------- | ------------------------ | ---------------------------- |
+| `attention` | `Attention`                   | none: required         | <Since v="unreleased" /> | Which mark                   |
+| `spoken`    | boolean                       | `false`                | <Since v="unreleased" /> | Says the attention in words  |
+| `words`     | `Partial<AttentionMarkWords>` | `ATTENTION_MARK_WORDS` | <Since v="unreleased" /> | The words it says, here only |
+
+| Word        | Default                                                                 |
+| ----------- | ----------------------------------------------------------------------- |
+| `attention` | `Needs you`, `At work` and `New since you last opened it`, by attention |
+
+## `WorkLink`
+
+<Since v="unreleased" />
+
+One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink
+or the latest news in grey. The row is a button that opens the work, so an app that routes by address calls its router
+in `onOpen`; the current one is marked and does nothing. Its label, for a screen reader, is its title, then its
+attention and its line, or its reason when there is no line. Give it a `card` and the card opens beside the row on hover and focus, through the host's
+[`Card`](/reference/hooks/#tips-cards-and-menus); give it `actions` and a menu button shows on hover and focus, opening
+the host's `Menu`.
+
+```tsx title="WorkLink.tsx"
+<WorkLink
+  name="Saved carts"
+  attention="needs"
+  line="Approve step 2's plan"
+  onOpen={() => openWork('saved-carts')}
+  card={
+    <WorkLinkCard
+      title="Saved carts across devices"
+      attention="needs"
+      reason="Step 2's plan needs your approval"
+    />
+  }
+/>
+```
+
+| Prop        | Type                     | Default           | Added in                 | What it does                                                                    |
+| ----------- | ------------------------ | ----------------- | ------------------------ | ------------------------------------------------------------------------------- |
+| `name`      | string                   | none: required    | <Since v="unreleased" /> | The short name the row shows                                                    |
+| `title`     | string                   | `name`            | <Since v="unreleased" /> | The full title it says, after the name if it leaves the name out                |
+| `attention` | `Attention`              | `'none'`          | <Since v="unreleased" /> | Its mark                                                                        |
+| `line`      | string                   | none              | <Since v="unreleased" /> | A second line: the ask when it needs the person, or the news                    |
+| `reason`    | string                   | none              | <Since v="unreleased" /> | Why it stands where it does: said when there is no line, and shown by the card  |
+| `finished`  | boolean                  | `false`           | <Since v="unreleased" /> | Greys a piece of work that is done, and says so when there is no line or reason |
+| `current`   | boolean                  | `false`           | <Since v="unreleased" /> | Marks the one open now                                                          |
+| `onOpen`    | `() => void`             | none              | <Since v="unreleased" /> | Opens it                                                                        |
+| `card`      | `ReactNode`              | none              | <Since v="unreleased" /> | What opens beside it, usually a `WorkLinkCard`                                  |
+| `actions`   | `MenuItem[]`             | none              | <Since v="unreleased" /> | Its menu                                                                        |
+| `words`     | `Partial<WorkLinkWords>` | `WORK_LINK_WORDS` | <Since v="unreleased" /> | The words it says                                                               |
+
+| Word       | Default                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `label`    | the title (after the name if it leaves the name out), then `. <attention>: <line>`, given a `WorkLinkSpoken` |
+| `finished` | `Done`                                                                                                       |
+| `more`     | `More for <title>`                                                                                           |
+
+## `WorkLinkCard`
+
+<Since v="unreleased" />
+
+Where a piece of work stands, for the card a `WorkLink` opens: a band with its attention, its state and the line that
+matters, what happens next, then what it is, where it lives, its title, a sentence about it and a few facts. Every part
+but the title is optional, and a `reason` the same as the `line` shows once. It takes no words of its own.
+
+```tsx title="WorkLinkCard.tsx"
+<WorkLinkCard
+  title="Saved carts across devices"
+  attention="needs"
+  state="Decision"
+  line="Approve step 2's plan"
+  next="Nothing moves until then"
+  kind="Feature"
+  place="Shop"
+  facts={[{ name: 'Repository', value: 'shop' }]}
+/>
+```
+
+| Prop        | Type             | Default        | Added in                 | What it does                             |
+| ----------- | ---------------- | -------------- | ------------------------ | ---------------------------------------- |
+| `title`     | string           | none: required | <Since v="unreleased" /> | Its title                                |
+| `attention` | `Attention`      | `'none'`       | <Since v="unreleased" /> | Its mark, and the word beside it         |
+| `state`     | string           | none           | <Since v="unreleased" /> | Its state in a word, such as `Decision`  |
+| `line`      | string           | none           | <Since v="unreleased" /> | The line that matters now                |
+| `reason`    | string           | none           | <Since v="unreleased" /> | Why it stands there                      |
+| `next`      | string           | none           | <Since v="unreleased" /> | What happens next, or what waiting costs |
+| `kind`      | string           | none           | <Since v="unreleased" /> | What it is                               |
+| `place`     | string           | none           | <Since v="unreleased" /> | Where it lives                           |
+| `icon`      | `ReactNode`      | none           | <Since v="unreleased" /> | An icon before the kind                  |
+| `tag`       | string           | none           | <Since v="unreleased" /> | A tag at the end of that line            |
+| `about`     | string           | none           | <Since v="unreleased" /> | A sentence about it                      |
+| `facts`     | `WorkLinkFact[]` | `[]`           | <Since v="unreleased" /> | Named facts, each `{ name, value }`      |
+
+## `WorkLinkGroup`
+
+<Since v="unreleased" />
+
+A folding group of work links under a label. Closed, it shows the `attention` it is given and says it: pass the
+`mostAttention` of its links. Each child becomes a list item, keyed by its own key, so a fragment counts as one.
+
+```tsx title="WorkLinkGroup.tsx"
+<WorkLinkGroup label="Shop" attention={mostAttention(work.map((item) => item.attention))} defaultOpen>
+  {work.map((item) => (
+    <WorkLink key={item.id} name={item.name} attention={item.attention} onOpen={() => openWork(item.id)} />
+  ))}
+</WorkLinkGroup>
+```
+
+| Prop           | Type                          | Default                 | Added in                 | What it does                              |
+| -------------- | ----------------------------- | ----------------------- | ------------------------ | ----------------------------------------- |
+| `label`        | string                        | none: required          | <Since v="unreleased" /> | Its label                                 |
+| `attention`    | `Attention`                   | `'none'`                | <Since v="unreleased" /> | The mark it shows while closed            |
+| `open`         | boolean                       | none                    | <Since v="unreleased" /> | Holds it open or closed                   |
+| `defaultOpen`  | boolean                       | `false`                 | <Since v="unreleased" /> | Whether it starts open                    |
+| `onOpenChange` | `(open: boolean) => void`     | none                    | <Since v="unreleased" /> | Called when the person opens or closes it |
+| `actions`      | `MenuItem[]`                  | none                    | <Since v="unreleased" /> | Its menu                                  |
+| `children`     | `ReactNode`                   | none                    | <Since v="unreleased" /> | Its work links, each put in a list item   |
+| `words`        | `Partial<WorkLinkGroupWords>` | `WORK_LINK_GROUP_WORDS` | <Since v="unreleased" /> | The words it says                         |
+
+| Word     | Default                |
+| -------- | ---------------------- |
+| `closed` | `<label>. <attention>` |
+| `more`   | `More for <label>`     |
