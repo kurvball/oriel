@@ -1,6 +1,6 @@
 ---
 title: Decisions
-description: 'The components where a person decides: an ask, a row of one, the list across runs, the decided trail, what needs the person now, a key to give, and asking about selected words.'
+description: 'The components where a person decides: an ask, a row of one, the list across runs, the decided trail, what needs the person now, a key to give, a notification, and asking about selected words.'
 type: reference
 ---
 
@@ -265,6 +265,48 @@ A `KeyRefusal` is why the key was refused, a string, or nothing.
 | `failed`  | `The key couldn’t be saved. Try again.` |
 | `cancel`  | `Cancel`                                |
 | `save`    | `Save the key`                          |
+
+## `NotificationCard`
+
+<Since v="unreleased" />
+
+A notification as the computer shows one: the app's mark and name, when, the work it is about, what it needs, and what
+waits on it. Pressed, it follows `onFollow` to the exact need. Put it in the app's own toast or list; it draws no
+container, timer or live region of its own. Its button holds the work and what it needs, so its name is the words on
+it, and covers the whole card but Dismiss; the app, when, and what waits describe it, so tabbing through a list of
+them reads each by its work first. With `unavailable`, it stays in place, out of reach, and says why on the card.
+Without `onFollow` or `unavailable`, it is text, not a button.
+
+```tsx title="Notice.tsx"
+<NotificationCard
+  app="Agent desk"
+  title="Saved carts"
+  text="Approve step 2’s plan"
+  waits="Step 3 waits on it"
+  time="9:03"
+  at="2026-01-15T09:03:00Z"
+  onFollow={() => open(need)}
+  onDismiss={() => dismiss(need)}
+/>
+```
+
+| Prop          | Type                             | Default                   | Added in                 | What it does                                     |
+| ------------- | -------------------------------- | ------------------------- | ------------------------ | ------------------------------------------------ |
+| `app`         | string                           | none: required            | <Since v="unreleased" /> | The app's name                                   |
+| `icon`        | `ReactNode`                      | the name's first letter   | <Since v="unreleased" /> | The app's mark                                   |
+| `title`       | string                           | none: required            | <Since v="unreleased" /> | The work it is about                             |
+| `text`        | string                           | none: required            | <Since v="unreleased" /> | What it needs                                    |
+| `waits`       | string                           | none                      | <Since v="unreleased" /> | What waits on it                                 |
+| `time`        | string                           | none                      | <Since v="unreleased" /> | When, as the app writes it                       |
+| `at`          | string                           | none                      | <Since v="unreleased" /> | When, as an ISO time; without it, `time` is text |
+| `onFollow`    | `() => void`                     | none                      | <Since v="unreleased" /> | Makes it a button that goes to what it is about  |
+| `unavailable` | string                           | none                      | <Since v="unreleased" /> | Why it can't be followed now                     |
+| `onDismiss`   | `() => void`                     | none                      | <Since v="unreleased" /> | Shows a button that dismisses it                 |
+| `words`       | `Partial<NotificationCardWords>` | `NOTIFICATION_CARD_WORDS` | <Since v="unreleased" /> | The words it shows                               |
+
+| Word      | Default                             |
+| --------- | ----------------------------------- |
+| `dismiss` | `` (title) => `Dismiss ${title}` `` |
 
 ## `SelectionAsk`
 
