@@ -3330,6 +3330,143 @@
     "docs": "https://oriel.kurvball.ca/reference/components/decisions/#notificationcard"
   },
   {
+    "name": "NeedsInbox",
+    "group": "Decisions",
+    "summary": "What needs the person across sessions, one row for each session: the app picks the need that blocks the most in each, and gives each a unique `id`.",
+    "description": "What needs the person across sessions, one row for each session: the app picks the need that blocks the most in each, and gives each a unique `id`. Rows are grouped by what waiting blocks (`stopped`: nothing moves; `held`: held until the person answers; `ahead`: goes ahead unless they say), and in each group what has waited longest comes first, by `since`; rows without one come after, in the order given. Each row is a button named by its ask and described by the session and its project, how long it has waited, why, what waiting costs and where it goes, so tabbing through the inbox reads each by what to do first. Pressed, it calls `onFollow` with the need's `id`, for the app to open the session on that need or the try it is about. With `unavailable`, a row stays in place, out of reach, and says why. Without `onFollow`, the rows are text, and a row out of reach still says why.\n\nThe heading says how many sessions need the person, or that nothing does, in a status that stays in place, so a screen reader hears the count change. A need whose `weight` is none of the three is left out, and out of the count. The inbox draws no page around it: put it in the app's own page or pane.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<NeedsInbox\n  needs={[\n    {\n      id: 'checkout',\n      ask: 'OK phase 2’s plan',\n      weight: 'held',\n      session: 'Checkout path',\n      project: 'Corner shop',\n      why: 'Its plan is written',\n      cost: 'Phases 2 and 3 wait on it',\n      since: '2026-01-15T09:12:00Z',\n      waited: 'since 9:12',\n      goes: 'Open',\n    },\n  ]}\n  onFollow={(id) => openNeed(id)}\n/>",
+    "props": [
+      {
+        "name": "needs",
+        "type": "InboxNeed[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "One need for each session that needs the person"
+      },
+      {
+        "name": "onFollow",
+        "type": "(id: string) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Makes each row a button that goes to its need"
+      },
+      {
+        "name": "level",
+        "type": "2 | 3 | 4 | 5",
+        "default": "2",
+        "required": false,
+        "since": "unreleased",
+        "does": "The heading's level; the groups' is one below"
+      },
+      {
+        "name": "words",
+        "type": "Partial<NeedsInboxWords>",
+        "default": "NEEDS_INBOX_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "title",
+        "default": "(count) => `${count} sessions need you`, 1 session needs you for one"
+      },
+      {
+        "name": "about",
+        "default": "What blocks the most work comes first, then what has waited longest. Each opens on what it needs."
+      },
+      {
+        "name": "groups",
+        "default": "Nothing moves until you answer, Held until you answer, Goes ahead unless you say"
+      },
+      {
+        "name": "waited",
+        "default": "(since) => `Waiting ${since}`"
+      },
+      {
+        "name": "empty",
+        "default": "Nothing needs you"
+      },
+      {
+        "name": "emptyAbout",
+        "default": "Every session goes on without you for now. What needs you shows here."
+      }
+    ],
+    "slots": [
+      "needs-inbox",
+      "needs-inbox-head",
+      "needs-inbox-none",
+      "needs-inbox-status",
+      "needs-inbox-title",
+      "needs-inbox-about",
+      "needs-inbox-group",
+      "needs-inbox-heading",
+      "needs-inbox-items",
+      "needs-inbox-item",
+      "needs-inbox-mark",
+      "needs-inbox-body",
+      "needs-inbox-ask",
+      "needs-inbox-waited",
+      "needs-inbox-detail",
+      "needs-inbox-why",
+      "needs-inbox-cost",
+      "needs-inbox-where",
+      "needs-inbox-icon",
+      "needs-inbox-session",
+      "needs-inbox-project",
+      "needs-inbox-unavailable",
+      "needs-inbox-go",
+      "needs-inbox-goes"
+    ],
+    "attributes": [
+      "data-empty",
+      "data-follows",
+      "data-unavailable",
+      "data-weight"
+    ],
+    "states": [
+      {
+        "name": "Waiting",
+        "page": "#/c/needs-inbox/waiting"
+      },
+      {
+        "name": "OneSession",
+        "page": "#/c/needs-inbox/one-session"
+      },
+      {
+        "name": "OutOfReach",
+        "page": "#/c/needs-inbox/out-of-reach"
+      },
+      {
+        "name": "ReadOnly",
+        "page": "#/c/needs-inbox/read-only"
+      },
+      {
+        "name": "InAPane",
+        "page": "#/c/needs-inbox/in-apane"
+      },
+      {
+        "name": "Plain",
+        "page": "#/c/needs-inbox/plain"
+      },
+      {
+        "name": "LongWords",
+        "page": "#/c/needs-inbox/long-words"
+      },
+      {
+        "name": "NothingNeedsYou",
+        "page": "#/c/needs-inbox/nothing-needs-you"
+      }
+    ],
+    "page": "#/c/needs-inbox",
+    "docs": "https://oriel.kurvball.ca/reference/components/decisions/#needsinbox"
+  },
+  {
     "name": "SelectionAsk",
     "group": "Decisions",
     "summary": "Wraps text so a person can select words in it and ask about them: a popover anchored to the selection quotes it and takes a question.",

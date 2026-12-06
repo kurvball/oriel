@@ -490,6 +490,37 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `notification-card-go`      | `span`                                     | The arrow that says it can be followed, hidden while it can't                                                  |
 | `notification-card-dismiss` | `button`                                   | Dismiss                                                                                                        |
 
+## `NeedsInbox`
+
+<Since v="unreleased" />
+
+| Slot                      | Element                             | What it holds                                                                                         |
+| ------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `needs-inbox`             | `div`                               | The inbox. `data-empty` when nothing needs the person.                                                |
+| `needs-inbox-head`        | `div`                               | Its heading and what it says about the order                                                          |
+| `needs-inbox-none`        | `span`                              | The check shown when nothing needs the person                                                         |
+| `needs-inbox-status`      | `div`                               | The status that holds the heading                                                                     |
+| `needs-inbox-title`       | `h2` to `h5`                        | How many sessions need the person, or that none does                                                  |
+| `needs-inbox-about`       | `p`                                 | How the rows are ordered, or that nothing needs the person                                            |
+| `needs-inbox-group`       | `section`                           | A group, named by its heading. `data-weight`: `stopped`, `held` or `ahead`.                           |
+| `needs-inbox-heading`     | `h3` to `h6`                        | What waiting blocks in this group                                                                     |
+| `needs-inbox-items`       | `ul`                                | The group's rows                                                                                      |
+| `needs-inbox-item`        | `li`                                | A row. `data-weight`, `data-follows` with `onFollow`, and `data-unavailable` when it is out of reach. |
+| `needs-inbox-mark`        | `span`                              | Its needs-you mark                                                                                    |
+| `needs-inbox-body`        | `span`                              | What it says                                                                                          |
+| `needs-inbox-ask`         | `button` with `onFollow`, or `span` | What to do. As a button, it covers the whole row.                                                     |
+| `needs-inbox-waited`      | `time`, or `span` without `since`   | How long it has waited                                                                                |
+| `needs-inbox-detail`      | `span`                              | Why, and what waiting costs                                                                           |
+| `needs-inbox-why`         | `span`                              | Why it needs the person                                                                               |
+| `needs-inbox-cost`        | `span`                              | What waiting costs                                                                                    |
+| `needs-inbox-where`       | `span`                              | The session, its kind and its project                                                                 |
+| `needs-inbox-icon`        | `span`                              | The session's kind                                                                                    |
+| `needs-inbox-session`     | `span`                              | The session                                                                                           |
+| `needs-inbox-project`     | `span`                              | Its project                                                                                           |
+| `needs-inbox-unavailable` | `span`                              | Why it is out of reach                                                                                |
+| `needs-inbox-go`          | `span`                              | Where it goes and the arrow, with `onFollow`; hidden while it is out of reach                         |
+| `needs-inbox-goes`        | `span`                              | Where it goes                                                                                         |
+
 ## `TryFrame`
 
 <Since v="1.7.0" />

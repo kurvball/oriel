@@ -43,6 +43,7 @@ export * from './components/try-frame/index.ts';
 export * from './components/phase-plan/index.ts';
 export * from './components/review-rounds/index.ts';
 export * from './components/agent-roster/index.ts';
+export * from './components/needs-inbox/index.ts';
 export * from './components/try-list/index.ts';
 export * from './components/try-answer/index.ts';
 export * from './components/try-failures/index.ts';
