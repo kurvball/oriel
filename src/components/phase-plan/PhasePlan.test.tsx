@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { checkStories, type StoryModule } from '../../../test/stories.tsx';
 import { PhasePlan, type PlanPhase } from './PhasePlan.tsx';
 import * as stories from './PhasePlan.stories.tsx';
@@ -133,6 +133,36 @@ describe('PhasePlan', () => {
     const later = screen.getByRole('button', { name: 'Phase 3 of 3: Alerts' });
     expect(later.getAttribute('aria-expanded')).toBe('true');
     expect(document.activeElement).toBe(later);
+  });
+
+  it('moves focus once for each count, not again when its phases reload or a phase comes back', () => {
+    const elsewhere = document.createElement('button');
+    document.body.append(elsewhere);
+    onTestFinished(() => elsewhere.remove());
+    const goTo = { phase: 'c', count: 1 };
+    const { rerender } = render(<PhasePlan title="Saved searches" phases={phases} goTo={goTo} />);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Phase 3 of 3: Alerts' }));
+    elsewhere.focus();
+    rerender(<PhasePlan title="Saved searches" phases={[]} loading goTo={goTo} />);
+    rerender(<PhasePlan title="Saved searches" phases={phases} goTo={goTo} />);
+    expect(document.activeElement).toBe(elsewhere);
+    rerender(<PhasePlan title="Saved searches" phases={phases.slice(0, 2)} goTo={goTo} />);
+    rerender(<PhasePlan title="Saved searches" phases={phases} goTo={goTo} />);
+    expect(document.activeElement).toBe(elsewhere);
+    rerender(<PhasePlan title="Saved searches" phases={phases} goTo={{ phase: 'c', count: 2 }} />);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Phase 3 of 3: Alerts' }));
+  });
+
+  it('moves focus again to a phase sent anew after another', () => {
+    const later = () => screen.getByRole('button', { name: 'Phase 3 of 3: Alerts' });
+    const { rerender } = render(
+      <PhasePlan title="Saved searches" phases={phases} goTo={{ phase: 'c', count: 1 }} />,
+    );
+    expect(document.activeElement).toBe(later());
+    rerender(<PhasePlan title="Saved searches" phases={phases} goTo={{ phase: 'b', count: 2 }} />);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Phase 2 of 3: Save a search' }));
+    rerender(<PhasePlan title="Saved searches" phases={phases} goTo={{ phase: 'c', count: 1 }} />);
+    expect(document.activeElement).toBe(later());
   });
 
   it('leaves opening to the app that keeps open, and still moves focus', () => {
