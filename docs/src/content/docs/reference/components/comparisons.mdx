@@ -145,13 +145,13 @@ head the two columns, so an app that says Before and After passes those:
 <TextDiff base={before} head={after} layout="split" words={{ base: 'Before', head: 'After' }} />
 ```
 
-| Prop      | Type                     | Default           | Added in                 | What it does                                     |
-| --------- | ------------------------ | ----------------- | ------------------------ | ------------------------------------------------ |
-| `base`    | string or `null`         | none: required    | <Since v="1.4.0" />      | The text on the base, `null` when there is none  |
-| `head`    | string or `null`         | none: required    | <Since v="1.4.0" />      | The text on the head, `null` when there is none  |
-| `context` | number                   | `3`               | <Since v="1.4.0" />      | How many unchanged lines stay around each change |
-| `layout`  | `'lines'` or `'split'`   | `'lines'`         | <Since v="unreleased" /> | One column of lines, or the base beside the head |
-| `words`   | `Partial<TextDiffWords>` | `TEXT_DIFF_WORDS` | <Since v="1.4.0" />      | The words it shows                               |
+| Prop      | Type                     | Default           | Added in            | What it does                                     |
+| --------- | ------------------------ | ----------------- | ------------------- | ------------------------------------------------ |
+| `base`    | string or `null`         | none: required    | <Since v="1.4.0" /> | The text on the base, `null` when there is none  |
+| `head`    | string or `null`         | none: required    | <Since v="1.4.0" /> | The text on the head, `null` when there is none  |
+| `context` | number                   | `3`               | <Since v="1.4.0" /> | How many unchanged lines stay around each change |
+| `layout`  | `'lines'` or `'split'`   | `'lines'`         | <Since v="1.7.0" /> | One column of lines, or the base beside the head |
+| `words`   | `Partial<TextDiffWords>` | `TEXT_DIFF_WORDS` | <Since v="1.4.0" /> | The words it shows                               |
 
 | Word        | Default                                     |
 | ----------- | ------------------------------------------- |

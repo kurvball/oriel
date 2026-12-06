@@ -2,6 +2,24 @@
 
 Every version of Oriel, newest first.
 
+## 1.7.0
+
+_Released 2026-12-06._
+
+### Minor Changes
+
+- `TryFrame`: the frame around one try of a change, as a browser draws a page. Back, Forward and Reload for a page; the mode to show (`TryMode`: base, head or what changed), each out of reach with why when the stage can't show it; the address, named for what is tried (`TryKind`: a flow, a call, a file or a piece); the app's own tools; and under them what the app draws. The shapes are those of Rehearse's stage.
+
+- `KeyField`: the form for one secret key an agent's work needs, inside the app's own dialog. It says what the key is, what it is for, the name it is saved as, where to find it and what keeps it, and hides the key until Show the key is pressed. The key stays in the field, out of the page's markup and Oriel's state. Save the key stays out of reach until a key is there, or while `unavailable` says why; `check` refuses a key before it leaves the field; and `onSave` gets the key, trimmed, and returns or resolves to why it was refused (`KeyRefusal`). Saved, the field forgets the key; refused, it keeps it and says why.
+
+- `CallView`, `FileView` and `PieceView`, for what a try shows on each side, and `TryFailures`, for what failed in it. `CallView` shows an API call's request and answer (`CallAnswer`), `FileView` what a job wrote (`FileOutput`), as rows, lines, JSON or a folder, and `PieceView` a component's live view and, for each color scheme, its accessibility tree, problems, errors and screenshot (`PieceScheme`). Given the other side as `against`, each marks what that side lacks: a changed status or cell with what it was, a row, and each line. `TryFailures` lists each failure (`TryFailure`) with its line or step and what was expected, or why the try didn't run (`TryBroke`).
+
+- `TryList` and `TryAnswer`, for trying a change before it merges. `TryList` numbers the tries to pick from, each named by its verdict (`TryVerdict`: same, said, unsaid, new or fails) and what the person said of it last (`TryItem`). `TryAnswer` asks whether a try works, with a note: Save stays out of reach until the person says, and `onAnswer` returns or resolves to why the app refused it (`TryAnswerGiven`, `TryRefusal`). Earlier tries (`TryRecord`) say what was said, on which side, the note, when and by whom, in the shape of Rehearse's tries.
+
+- `NotificationCard`: a notification as the computer shows one, for the app's own toast or list. It says the app, when, the work it is about, what it needs and what waits on it; pressed, it follows `onFollow` to the exact need. `unavailable` keeps it in place and says why, and `onDismiss` adds Dismiss.
+
+- `TextDiff` gains `layout="split"`: the base beside the head, as a file's diff in a review. Each removed line sits beside the added line it pairs with, a side stays blank where the other has a line it doesn't, long lines wrap so both sides stay in view, and unchanged lines fold as they do in one column. The new `base` and `head` words head the two columns.
+
 ## 1.6.0
 
 _Released 2026-12-06._

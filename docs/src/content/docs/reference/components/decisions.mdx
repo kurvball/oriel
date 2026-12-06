@@ -197,7 +197,7 @@ is `{ need, back }`, where `back` says when it comes back.
 
 ## `KeyField`
 
-<Since v="unreleased" />
+<Since v="1.7.0" />
 
 The form for one secret key an agent's work needs, such as a payment provider's test key. It says what the key is, what
 it is for and the name it is saved as, where to find it, and what keeps it. The key is hidden until Show the key is
@@ -237,20 +237,20 @@ is said once:
 Give each key its own `key`, as above, so a field never carries one key's state to the next. The field holds one line:
 a key that spans lines, such as a PEM file, needs the app's own field.
 
-| Prop          | Type                                                 | Default           | Added in                 | What it does                                           |
-| ------------- | ---------------------------------------------------- | ----------------- | ------------------------ | ------------------------------------------------------ |
-| `name`        | string                                               | none: required    | <Since v="unreleased" /> | What the key is, as the form's heading                 |
-| `part`        | string                                               | none              | <Since v="unreleased" /> | What it is for                                         |
-| `variable`    | string                                               | none              | <Since v="unreleased" /> | The name it is saved as                                |
-| `where`       | `ReactNode`                                          | none              | <Since v="unreleased" /> | Where to find it                                       |
-| `kept`        | `ReactNode`                                          | none              | <Since v="unreleased" /> | What keeps it, and who gets it; it describes the field |
-| `check`       | `(key: string) => string \| undefined`               | none              | <Since v="unreleased" /> | Why a key is refused before it is saved, if it is      |
-| `unavailable` | string                                               | none              | <Since v="unreleased" /> | Why the app can't save a key now                       |
-| `level`       | `2` to `6`                                           | `2`               | <Since v="unreleased" /> | The level of its heading                               |
-| `titleId`     | string                                               | its own           | <Since v="unreleased" /> | The heading's id, to label the app's dialog by         |
-| `onSave`      | `(key: string) => KeyRefusal \| Promise<KeyRefusal>` | none: required    | <Since v="unreleased" /> | Saves the key, and says why it was refused, if it was  |
-| `onCancel`    | `() => void`                                         | none              | <Since v="unreleased" /> | Shows Cancel                                           |
-| `words`       | `Partial<KeyFieldWords>`                             | `KEY_FIELD_WORDS` | <Since v="unreleased" /> | The words it shows                                     |
+| Prop          | Type                                                 | Default           | Added in            | What it does                                           |
+| ------------- | ---------------------------------------------------- | ----------------- | ------------------- | ------------------------------------------------------ |
+| `name`        | string                                               | none: required    | <Since v="1.7.0" /> | What the key is, as the form's heading                 |
+| `part`        | string                                               | none              | <Since v="1.7.0" /> | What it is for                                         |
+| `variable`    | string                                               | none              | <Since v="1.7.0" /> | The name it is saved as                                |
+| `where`       | `ReactNode`                                          | none              | <Since v="1.7.0" /> | Where to find it                                       |
+| `kept`        | `ReactNode`                                          | none              | <Since v="1.7.0" /> | What keeps it, and who gets it; it describes the field |
+| `check`       | `(key: string) => string \| undefined`               | none              | <Since v="1.7.0" /> | Why a key is refused before it is saved, if it is      |
+| `unavailable` | string                                               | none              | <Since v="1.7.0" /> | Why the app can't save a key now                       |
+| `level`       | `2` to `6`                                           | `2`               | <Since v="1.7.0" /> | The level of its heading                               |
+| `titleId`     | string                                               | its own           | <Since v="1.7.0" /> | The heading's id, to label the app's dialog by         |
+| `onSave`      | `(key: string) => KeyRefusal \| Promise<KeyRefusal>` | none: required    | <Since v="1.7.0" /> | Saves the key, and says why it was refused, if it was  |
+| `onCancel`    | `() => void`                                         | none              | <Since v="1.7.0" /> | Shows Cancel                                           |
+| `words`       | `Partial<KeyFieldWords>`                             | `KEY_FIELD_WORDS` | <Since v="1.7.0" /> | The words it shows                                     |
 
 A `KeyRefusal` is why the key was refused, a string, or nothing.
 
@@ -268,7 +268,7 @@ A `KeyRefusal` is why the key was refused, a string, or nothing.
 
 ## `NotificationCard`
 
-<Since v="unreleased" />
+<Since v="1.7.0" />
 
 A notification as the computer shows one: the app's mark and name, when, the work it is about, what it needs, and what
 waits on it. Pressed, it follows `onFollow` to the exact need. Put it in the app's own toast or list; it draws no
@@ -290,19 +290,19 @@ Without `onFollow` or `unavailable`, it is text, not a button.
 />
 ```
 
-| Prop          | Type                             | Default                   | Added in                 | What it does                                     |
-| ------------- | -------------------------------- | ------------------------- | ------------------------ | ------------------------------------------------ |
-| `app`         | string                           | none: required            | <Since v="unreleased" /> | The app's name                                   |
-| `icon`        | `ReactNode`                      | the name's first letter   | <Since v="unreleased" /> | The app's mark                                   |
-| `title`       | string                           | none: required            | <Since v="unreleased" /> | The work it is about                             |
-| `text`        | string                           | none: required            | <Since v="unreleased" /> | What it needs                                    |
-| `waits`       | string                           | none                      | <Since v="unreleased" /> | What waits on it                                 |
-| `time`        | string                           | none                      | <Since v="unreleased" /> | When, as the app writes it                       |
-| `at`          | string                           | none                      | <Since v="unreleased" /> | When, as an ISO time; without it, `time` is text |
-| `onFollow`    | `() => void`                     | none                      | <Since v="unreleased" /> | Makes it a button that goes to what it is about  |
-| `unavailable` | string                           | none                      | <Since v="unreleased" /> | Why it can't be followed now                     |
-| `onDismiss`   | `() => void`                     | none                      | <Since v="unreleased" /> | Shows a button that dismisses it                 |
-| `words`       | `Partial<NotificationCardWords>` | `NOTIFICATION_CARD_WORDS` | <Since v="unreleased" /> | The words it shows                               |
+| Prop          | Type                             | Default                   | Added in            | What it does                                     |
+| ------------- | -------------------------------- | ------------------------- | ------------------- | ------------------------------------------------ |
+| `app`         | string                           | none: required            | <Since v="1.7.0" /> | The app's name                                   |
+| `icon`        | `ReactNode`                      | the name's first letter   | <Since v="1.7.0" /> | The app's mark                                   |
+| `title`       | string                           | none: required            | <Since v="1.7.0" /> | The work it is about                             |
+| `text`        | string                           | none: required            | <Since v="1.7.0" /> | What it needs                                    |
+| `waits`       | string                           | none                      | <Since v="1.7.0" /> | What waits on it                                 |
+| `time`        | string                           | none                      | <Since v="1.7.0" /> | When, as the app writes it                       |
+| `at`          | string                           | none                      | <Since v="1.7.0" /> | When, as an ISO time; without it, `time` is text |
+| `onFollow`    | `() => void`                     | none                      | <Since v="1.7.0" /> | Makes it a button that goes to what it is about  |
+| `unavailable` | string                           | none                      | <Since v="1.7.0" /> | Why it can't be followed now                     |
+| `onDismiss`   | `() => void`                     | none                      | <Since v="1.7.0" /> | Shows a button that dismisses it                 |
+| `words`       | `Partial<NotificationCardWords>` | `NOTIFICATION_CARD_WORDS` | <Since v="1.7.0" /> | The words it shows                               |
 
 | Word      | Default                             |
 | --------- | ----------------------------------- |

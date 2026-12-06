@@ -464,7 +464,7 @@
         "type": "'lines' or 'split'",
         "default": "'lines'",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "One column of lines, or the base beside the head"
       },
       {
@@ -3001,7 +3001,7 @@
     "summary": "The form for one secret key an agent's work needs, such as a payment provider's test key.",
     "description": "The form for one secret key an agent's work needs, such as a payment provider's test key. It says what the key is, what it is for and the name it is saved as, where to find it, and what keeps it. The key is hidden until Show the key is pressed, and the field asks the browser and the common password managers to leave it alone, though a browser may still offer to remember it. The key stays in the field itself, never in the page's markup or in Oriel's state.\n\nSave the key stays out of reach until a key is there, and while `unavailable` says why the app can't save one now. `check` refuses a key before it leaves the field, such as a live key where only test keys go. `onSave` gets the key, trimmed, and returns, or resolves to, why the app refused it, or nothing once it is saved. Saved, the field forgets the key; refused, it keeps it, says why, and moves focus back to it. A throw or a rejection says `failed`. While it saves, the key can't change; Cancel forgets the key, and an answer that comes after it is set aside. Closing the dialog and saying the key is saved are the app's, in `onSave`, as below.\n\n`KeyField` draws no dialog: put it in the app's own. A dialog that focuses its first control focuses the key, unless `where` holds a link. With `titleId`, the heading takes that id and the form leaves its name to the dialog, so the name is said once:",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.7.0",
     "example": "<Dialog open={asked} onOpenChange={setAsked} aria-labelledby=\"payments-key\">\n  <KeyField\n    key={variable}\n    name=\"Payments test key\"\n    part=\"the checkout service\"\n    variable={variable}\n    titleId=\"payments-key\"\n    check={(key) => (key.includes('live_') ? 'Only test keys go here.' : undefined)}\n    onSave={async (key) => {\n      const refused = await store.save(variable, key);\n      if (!refused) setAsked(false);\n      return refused;\n    }}\n    onCancel={() => setAsked(false)}\n  />\n</Dialog>",
     "props": [
       {
@@ -3009,7 +3009,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What the key is, as the form's heading"
       },
       {
@@ -3017,7 +3017,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What it is for"
       },
       {
@@ -3025,7 +3025,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The name it is saved as"
       },
       {
@@ -3033,7 +3033,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Where to find it"
       },
       {
@@ -3041,7 +3041,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What keeps it, and who gets it; it describes the field"
       },
       {
@@ -3049,7 +3049,7 @@
         "type": "(key: string) => string | undefined",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Why a key is refused before it is saved, if it is"
       },
       {
@@ -3057,7 +3057,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Why the app can't save a key now"
       },
       {
@@ -3065,7 +3065,7 @@
         "type": "2 to 6",
         "default": "2",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The level of its heading"
       },
       {
@@ -3073,7 +3073,7 @@
         "type": "string",
         "default": "its own",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The heading's id, to label the app's dialog by"
       },
       {
@@ -3081,7 +3081,7 @@
         "type": "(key: string) => KeyRefusal | Promise<KeyRefusal>",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Saves the key, and says why it was refused, if it was"
       },
       {
@@ -3089,7 +3089,7 @@
         "type": "() => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Shows Cancel"
       },
       {
@@ -3097,7 +3097,7 @@
         "type": "Partial<KeyFieldWords>",
         "default": "KEY_FIELD_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The words it shows"
       }
     ],
@@ -3187,7 +3187,7 @@
     "summary": "A notification as the computer shows one: the app's mark and name, when, the work it is about, what it needs, and what waits on it.",
     "description": "A notification as the computer shows one: the app's mark and name, when, the work it is about, what it needs, and what waits on it. Pressed, it follows `onFollow` to the exact need. Put it in the app's own toast or list; it draws no container, timer or live region of its own. Its button holds the work and what it needs, so its name is the words on it, and covers the whole card but Dismiss; the app, when, and what waits describe it, so tabbing through a list of them reads each by its work first. With `unavailable`, it stays in place, out of reach, and says why on the card. Without `onFollow` or `unavailable`, it is text, not a button.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.7.0",
     "example": "<NotificationCard\n  app=\"Agent desk\"\n  title=\"Saved carts\"\n  text=\"Approve step 2’s plan\"\n  waits=\"Step 3 waits on it\"\n  time=\"9:03\"\n  at=\"2026-01-15T09:03:00Z\"\n  onFollow={() => open(need)}\n  onDismiss={() => dismiss(need)}\n/>",
     "props": [
       {
@@ -3195,7 +3195,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The app's name"
       },
       {
@@ -3203,7 +3203,7 @@
         "type": "ReactNode",
         "default": "the name's first letter",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The app's mark"
       },
       {
@@ -3211,7 +3211,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The work it is about"
       },
       {
@@ -3219,7 +3219,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What it needs"
       },
       {
@@ -3227,7 +3227,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What waits on it"
       },
       {
@@ -3235,7 +3235,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "When, as the app writes it"
       },
       {
@@ -3243,7 +3243,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "When, as an ISO time; without it, `time` is text"
       },
       {
@@ -3251,7 +3251,7 @@
         "type": "() => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Makes it a button that goes to what it is about"
       },
       {
@@ -3259,7 +3259,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Why it can't be followed now"
       },
       {
@@ -3267,7 +3267,7 @@
         "type": "() => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Shows a button that dismisses it"
       },
       {
@@ -3275,7 +3275,7 @@
         "type": "Partial<NotificationCardWords>",
         "default": "NOTIFICATION_CARD_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The words it shows"
       }
     ],
@@ -4783,7 +4783,7 @@
     "summary": "The frame around one try, as a browser draws a page: Back, Forward and Reload for a page, the mode to show, the address, the app's own tools, and under them what the app draws, such as its page in a webview, or a view of a call, a file or a piece.",
     "description": "The frame around one try, as a browser draws a page: Back, Forward and Reload for a page, the mode to show, the address, the app's own tools, and under them what the app draws, such as its page in a webview, or a view of a call, a file or a piece. Each mode is a radio, so the arrow keys move between them, shown with `onModeChange` when there is more than one; `mode` is one of `modes`. A mode the stage can't show, such as the base of a new scenario, stays out of reach, still focusable, and says why. While `loading`, the view is busy and a status says so. The address's label follows the kind: an address for a page, a request for a call, a command for a file, a component for a piece.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.7.0",
     "example": "<TryFrame\n  name={scenario.name}\n  kind=\"flow\"\n  mode={mode}\n  modes={['base', 'head', 'diff']}\n  onModeChange={setMode}\n  unavailable={scenario.base ? {} : { base: 'Not on the base: this scenario is new.' }}\n  address={page.url}\n  onBack={page.back}\n  onForward={page.forward}\n  onReload={page.reload}\n  canGoBack={page.history.back}\n  canGoForward={page.history.forward}\n  tools={<InboxButton />}\n>\n  {page.view}\n</TryFrame>",
     "props": [
       {
@@ -4791,7 +4791,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What is tried, as the frame's name"
       },
       {
@@ -4799,7 +4799,7 @@
         "type": "TryKind",
         "default": "'flow'",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What is tried, which names the address"
       },
       {
@@ -4807,7 +4807,7 @@
         "type": "TryMode",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The mode shown"
       },
       {
@@ -4815,7 +4815,7 @@
         "type": "TryMode[]",
         "default": "['base', 'head']",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The modes to choose from; one alone shows no choice"
       },
       {
@@ -4823,7 +4823,7 @@
         "type": "(mode: TryMode) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Hears a mode chosen; without it, no choice shows"
       },
       {
@@ -4831,7 +4831,7 @@
         "type": "Partial<Record<TryMode, string>>",
         "default": "{}",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Why a mode can't be shown"
       },
       {
@@ -4839,7 +4839,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The page's address, the call, the command or the component"
       },
       {
@@ -4847,7 +4847,7 @@
         "type": "() => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Shows Back"
       },
       {
@@ -4855,7 +4855,7 @@
         "type": "() => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Shows Forward"
       },
       {
@@ -4863,7 +4863,7 @@
         "type": "() => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Shows Reload, out of reach while loading"
       },
       {
@@ -4871,7 +4871,7 @@
         "type": "boolean",
         "default": "true",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Keeps Back out of reach when false"
       },
       {
@@ -4879,7 +4879,7 @@
         "type": "boolean",
         "default": "true",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Keeps Forward out of reach when false"
       },
       {
@@ -4887,7 +4887,7 @@
         "type": "boolean",
         "default": "false",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Marks what it shows as busy, and says so"
       },
       {
@@ -4895,7 +4895,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The app's own tools, at the end of the bar"
       },
       {
@@ -4903,7 +4903,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What the mode shows"
       },
       {
@@ -4911,7 +4911,7 @@
         "type": "Partial<TryFrameWords>",
         "default": "TRY_FRAME_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The words it shows"
       }
     ],
@@ -5014,7 +5014,7 @@
     "summary": "The tries to pick from, numbered, each marked with what the person said of it last.",
     "description": "The tries to pick from, numbered, each marked with what the person said of it last. Each is a button named by its number, its name, its verdict and what was said, which its tip shows too, and the one shown is the current step. The verdicts are those of Rehearse's stage.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.7.0",
     "example": "<TryList\n  tries={scenarios.map(({ id, name, verdict, works }) => ({ id, name, verdict, works }))}\n  current={shown}\n  onPick={show}\n/>",
     "props": [
       {
@@ -5022,7 +5022,7 @@
         "type": "TryItem[]",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The tries, in order"
       },
       {
@@ -5030,7 +5030,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The id of the one shown"
       },
       {
@@ -5038,7 +5038,7 @@
         "type": "(id: string) => void",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Shows the one picked"
       },
       {
@@ -5046,7 +5046,7 @@
         "type": "Partial<TryListWords>",
         "default": "TRY_LIST_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The words it shows"
       }
     ],
@@ -5108,7 +5108,7 @@
     "summary": "Whether a try works, in the person's words, and the tries before it.",
     "description": "Whether a try works, in the person's words, and the tries before it. Works and Doesn't work are pressed buttons; Save stays out of reach until one is pressed, and while `unavailable` says why. `onAnswer` gets `{ works, note }`, the note trimmed, and returns, or resolves to, why the app refused it, or nothing once it is saved. Saved, the answer clears; refused, it stays, says why and moves focus to the note. While it saves, the answer can't change. Earlier tries, newest first, say what was said, on which side, the note, when and by whom: the shape of a line of Rehearse's `.rehearse/tries.jsonl`. The default `when` writes the time in the reader's own locale and time zone, and a time it can't read as it came.\n\nAn answer belongs to one try: give each try its own `key`, as below, so a note begun on one never carries to the next.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.7.0",
     "example": "<TryAnswer\n  key={scenario.id}\n  tries={scenario.tries}\n  onAnswer={({ works, note }) => stage.saveTry(scenario.id, { works, note, mode })}\n/>",
     "props": [
       {
@@ -5116,7 +5116,7 @@
         "type": "TryRecord[]",
         "default": "[]",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Earlier tries, newest first"
       },
       {
@@ -5124,7 +5124,7 @@
         "type": "(answer: TryAnswerGiven) => TryRefusal | Promise<TryRefusal>",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Saves the answer, and says why it was refused, if it was"
       },
       {
@@ -5132,7 +5132,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Why an answer can't be saved now"
       },
       {
@@ -5140,7 +5140,7 @@
         "type": "2 to 6",
         "default": "3",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The level of the earlier tries' heading"
       },
       {
@@ -5148,7 +5148,7 @@
         "type": "Partial<TryAnswerWords>",
         "default": "TRY_ANSWER_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The words it shows"
       }
     ],
@@ -5256,7 +5256,7 @@
     "summary": "What failed in a try, each with where it is, a line or a step, and what was expected against what came, or why the try didn't run at all.",
     "description": "What failed in a try, each with where it is, a line or a step, and what was expected against what came, or why the try didn't run at all. With neither, it draws nothing. `CallView`, `FileView` and `PieceView` each draw it for their side.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.7.0",
     "example": "<TryFailures failures={observation.failures} broke={observation.broke} />",
     "props": [
       {
@@ -5264,7 +5264,7 @@
         "type": "TryFailure[]",
         "default": "[]",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What failed"
       },
       {
@@ -5272,7 +5272,7 @@
         "type": "TryBroke or null",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Why the try didn't run"
       },
       {
@@ -5280,7 +5280,7 @@
         "type": "2 to 6",
         "default": "3",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The level of the failures' heading"
       },
       {
@@ -5288,7 +5288,7 @@
         "type": "Partial<TryFailuresWords>",
         "default": "TRY_FAILURES_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The words it shows"
       }
     ],
@@ -5344,7 +5344,7 @@
     "summary": "An API call on one side: the request, the answer's status, content type and who sent it, and its body.",
     "description": "An API call on one side: the request, the answer's status, content type and who sent it, and its body. Given the other side's answer as `against`, it marks a status or content type that changed with what it was, and each body line the other side lacks, by a line diff; a JSON body is compared without its trailing commas. The app's own controls, such as Send, go in `tools`, under the request. In the `diff` mode, put one for each side next to each other.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.7.0",
     "example": "<CallView\n  side=\"head\"\n  request={head.observed.request}\n  answer={head.observed}\n  against={mode === 'diff' ? base.observed : null}\n  failures={head.failures}\n  tools={<SendButton side=\"head\" />}\n/>",
     "props": [
       {
@@ -5352,7 +5352,7 @@
         "type": "'base' or 'head'",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The side it shows, which names it"
       },
       {
@@ -5360,7 +5360,7 @@
         "type": "string",
         "default": "words.on[side]",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Its own name, such as Sent to the head"
       },
       {
@@ -5368,7 +5368,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The call, as text"
       },
       {
@@ -5376,7 +5376,7 @@
         "type": "CallAnswer or null",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The answer; none says it hasn't run"
       },
       {
@@ -5384,7 +5384,7 @@
         "type": "CallAnswer or null",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The other side's answer, to mark what it lacks"
       },
       {
@@ -5392,7 +5392,7 @@
         "type": "TryFailure[]",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What failed"
       },
       {
@@ -5400,7 +5400,7 @@
         "type": "TryBroke or null",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Why it didn't run"
       },
       {
@@ -5408,7 +5408,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The app's own controls, under the request"
       },
       {
@@ -5416,7 +5416,7 @@
         "type": "2 to 6",
         "default": "3",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The level of its heading; its parts take the next one"
       },
       {
@@ -5424,7 +5424,7 @@
         "type": "Partial<CallViewWords>",
         "default": "CALL_VIEW_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The words it shows"
       }
     ],
@@ -5515,7 +5515,7 @@
     "summary": "What a job wrote on one side, from the input it was given: each file as a table of rows, its lines, or its JSON, a folder as the files in it, and a file that wasn't written or is set to be skipped.",
     "description": "What a job wrote on one side, from the input it was given: each file as a table of rows, its lines, or its JSON, a folder as the files in it, and a file that wasn't written or is set to be skipped. Given the other side's files as `against`, it marks a cell that changed with what it was, a row or a column the other side lacks, and each line it lacks. Rows pair by position, as Rehearse's do, so a row added at the top marks each row after it; JSON is compared without its trailing commas. A wide table scrolls.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.7.0",
     "example": "<FileView\n  side=\"head\"\n  input={<a href={input.url}>{input.name}</a>}\n  outputs={head.observed.outputs}\n  against={mode === 'diff' ? base.observed.outputs : null}\n  failures={head.failures}\n/>",
     "props": [
       {
@@ -5523,7 +5523,7 @@
         "type": "'base' or 'head'",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The side it shows, which names it"
       },
       {
@@ -5531,7 +5531,7 @@
         "type": "string",
         "default": "words.on[side]",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Its own name"
       },
       {
@@ -5539,7 +5539,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The input, such as a link to it"
       },
       {
@@ -5547,7 +5547,7 @@
         "type": "FileOutput[] or null",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What it wrote; none says it hasn't run"
       },
       {
@@ -5555,7 +5555,7 @@
         "type": "FileOutput[] or null",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What the other side wrote, to mark what it lacks"
       },
       {
@@ -5563,7 +5563,7 @@
         "type": "TryFailure[]",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What failed"
       },
       {
@@ -5571,7 +5571,7 @@
         "type": "TryBroke or null",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Why it didn't run"
       },
       {
@@ -5579,7 +5579,7 @@
         "type": "2 to 6",
         "default": "3",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The level of its heading; each file takes the next one"
       },
       {
@@ -5587,7 +5587,7 @@
         "type": "Partial<FileViewWords>",
         "default": "FILE_VIEW_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The words it shows"
       }
     ],
@@ -5682,7 +5682,7 @@
     "summary": "A component on one side: the app's live view of it, then, for each color scheme, its accessibility tree, or what it threw, its accessibility problems, its console errors and a screenshot.",
     "description": "A component on one side: the app's live view of it, then, for each color scheme, its accessibility tree, or what it threw, its accessibility problems, its console errors and a screenshot. Given the other side's schemes as `against`, it marks each line of the tree the other side lacks. Oriel serves nothing: the live view is the app's own, such as a webview, and each `screenshot` is a URL the app serves. Rehearse keeps a scheme's screenshot among its artifacts, of kind `screenshot` with the scheme as its `label`, not in the scheme: the app adds it as `screenshot`, or leaves it out.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.7.0",
     "example": "<PieceView\n  side=\"head\"\n  schemes={head.observed.schemes}\n  against={mode === 'diff' ? base.observed.schemes : null}\n>\n  <webview src={piece.url} title={`${scenario.name}, on the head`} />\n</PieceView>",
     "props": [
       {
@@ -5690,7 +5690,7 @@
         "type": "'base' or 'head'",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The side it shows, which names it"
       },
       {
@@ -5698,7 +5698,7 @@
         "type": "string",
         "default": "words.on[side]",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Its own name"
       },
       {
@@ -5706,7 +5706,7 @@
         "type": "Record<string, PieceScheme> or null",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What was seen in each scheme; none, with no live view, says it hasn't run"
       },
       {
@@ -5714,7 +5714,7 @@
         "type": "Record<string, PieceScheme> or null",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What the other side showed, to mark what it lacks"
       },
       {
@@ -5722,7 +5722,7 @@
         "type": "TryFailure[]",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "What failed"
       },
       {
@@ -5730,7 +5730,7 @@
         "type": "TryBroke or null",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "Why it didn't run"
       },
       {
@@ -5738,7 +5738,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The app's live view"
       },
       {
@@ -5746,7 +5746,7 @@
         "type": "2 to 6",
         "default": "3",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The level of its heading; each scheme takes the next one"
       },
       {
@@ -5754,7 +5754,7 @@
         "type": "Partial<PieceViewWords>",
         "default": "PIECE_VIEW_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.7.0",
         "does": "The words it shows"
       }
     ],
