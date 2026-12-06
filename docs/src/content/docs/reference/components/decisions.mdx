@@ -1,6 +1,6 @@
 ---
 title: Decisions
-description: 'The components where a person decides: an ask, a row of one, the list across runs, the decided trail, what needs the person now, and asking about selected words.'
+description: 'The components where a person decides: an ask, a row of one, the list across runs, the decided trail, what needs the person now, a key to give, and asking about selected words.'
 type: reference
 ---
 
@@ -194,6 +194,58 @@ is `{ need, back }`, where `back` says when it comes back.
 | `outOfDate`     | `What needs you may be out of date.`                   |
 | `retry`         | `Retry`                                                |
 | `retrying`      | `Trying…`                                              |
+
+## `KeyField`
+
+<Since v="unreleased" />
+
+The form for one secret key an agent's work needs, such as a payment provider's test key. It says what the key is, what
+it is for and the name it is saved as, where to find it, and what keeps it. The key is hidden until Show the key is
+pressed, and nothing fills it in for the person. Save the key stays out of reach until a key is there; `check` refuses a
+key before it leaves the field, and `refused` says why the app couldn't save it. The key goes only to `onSave`, trimmed,
+and the field forgets it.
+
+`KeyField` draws no dialog. Put it in the app's own, and label the dialog by the form's heading with `titleId`, so the
+key is the first thing the dialog focuses:
+
+```tsx title="KeyDialog.tsx"
+<Dialog open={asked} onOpenChange={setAsked} aria-labelledby="payments-key">
+  <KeyField
+    name="Payments test key"
+    part="the checkout service"
+    variable="PAYMENTS_TEST_KEY"
+    titleId="payments-key"
+    check={(key) => (key.includes('live_') ? 'Only test keys go here.' : undefined)}
+    onSave={store}
+    onCancel={() => setAsked(false)}
+  />
+</Dialog>
+```
+
+| Prop       | Type                                   | Default           | Added in                 | What it does                                      |
+| ---------- | -------------------------------------- | ----------------- | ------------------------ | ------------------------------------------------- |
+| `name`     | string                                 | none: required    | <Since v="unreleased" /> | What the key is, as the form's heading            |
+| `part`     | string                                 | none              | <Since v="unreleased" /> | What it is for                                    |
+| `variable` | string                                 | none              | <Since v="unreleased" /> | The name it is saved as                           |
+| `where`    | `ReactNode`                            | none              | <Since v="unreleased" /> | Where to find it                                  |
+| `kept`     | string                                 | none              | <Since v="unreleased" /> | What keeps it, and who gets it, under the field   |
+| `check`    | `(key: string) => string \| undefined` | none              | <Since v="unreleased" /> | Why a key is refused before it is saved, if it is |
+| `refused`  | string                                 | none              | <Since v="unreleased" /> | Why the app couldn't save it                      |
+| `level`    | `2` to `6`                             | `2`               | <Since v="unreleased" /> | The level of its heading                          |
+| `titleId`  | string                                 | its own           | <Since v="unreleased" /> | The heading's id, to label the app's dialog by    |
+| `onSave`   | `(key: string) => void`                | none: required    | <Since v="unreleased" /> | Gets the key, trimmed                             |
+| `onCancel` | `() => void`                           | none              | <Since v="unreleased" /> | Shows Cancel                                      |
+| `words`    | `Partial<KeyFieldWords>`               | `KEY_FIELD_WORDS` | <Since v="unreleased" /> | The words it shows                                |
+
+| Word      | Default                       |
+| --------- | ----------------------------- |
+| `forPart` | `` (part) => `For ${part}` `` |
+| `savedAs` | `Saved as`, before the name   |
+| `key`     | `Key`                         |
+| `show`    | `Show the key`                |
+| `empty`   | `Paste the key first.`        |
+| `cancel`  | `Cancel`                      |
+| `save`    | `Save the key`                |
 
 ## `SelectionAsk`
 

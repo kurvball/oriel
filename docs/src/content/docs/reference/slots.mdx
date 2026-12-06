@@ -400,6 +400,30 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `needs-banner-notice-text`    | `span`                     | What it says                                                                                                      |
 | `needs-banner-retry`          | `button`                   | Retry                                                                                                             |
 
+## `KeyField`
+
+<Since v="unreleased" />
+
+| Slot                 | Element                    | What it holds                                                 |
+| -------------------- | -------------------------- | ------------------------------------------------------------- |
+| `key-field`          | `form`                     | The form. `data-refused` while it says why a key was refused. |
+| `key-field-head`     | `div`                      | Its mark and titles                                           |
+| `key-field-mark`     | `span`                     | The lock                                                      |
+| `key-field-titles`   | `span`                     | What the key is, what it is for and the name it is saved as   |
+| `key-field-title`    | `h2`, or the `level` given | What the key is                                               |
+| `key-field-for`      | `span`                     | What it is for                                                |
+| `key-field-variable` | `span`                     | The name it is saved as, in `code`                            |
+| `key-field-where`    | `div`                      | Where to find it                                              |
+| `key-field-label`    | `label`                    | The field's label                                             |
+| `key-field-box`      | `span`                     | The field and Show the key                                    |
+| `key-field-input`    | `input`                    | The key, as a password until shown                            |
+| `key-field-show`     | `button`                   | Show the key. `aria-pressed` while shown.                     |
+| `key-field-problem`  | `p`                        | Why the key was refused                                       |
+| `key-field-kept`     | `p`                        | What keeps it                                                 |
+| `key-field-actions`  | `div`                      | Cancel and Save the key                                       |
+| `key-field-cancel`   | `button`                   | Cancel                                                        |
+| `key-field-save`     | `button`                   | Save the key                                                  |
+
 ## `ProseDiff`
 
 <Since v="0.3.0" />
