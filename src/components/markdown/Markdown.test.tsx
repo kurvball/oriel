@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { checkStories, type StoryModule } from '../../../test/stories.tsx';
-import { HostProvider } from '../../primitives/host.tsx';
+import { HostProvider, type MarkdownLink, type TipProps } from '../../primitives/host.tsx';
 import { Markdown } from './Markdown.tsx';
 import * as stories from './Markdown.stories.tsx';
 import { splitBlocks } from './parse.ts';
@@ -20,6 +20,12 @@ const HOSTILE = [
   '[proto](//evil.example.com/x)',
   '[slash](/\\evil.example.com/x)',
 ].join('\n\n');
+
+const described = (element: HTMLElement) =>
+  (element.getAttribute('aria-describedby') ?? '')
+    .split(' ')
+    .map((id) => document.getElementById(id)?.textContent)
+    .join(' ');
 
 describe('Markdown', () => {
   it('passes axe and the gate rule in every story', async () => {
@@ -54,6 +60,119 @@ describe('Markdown', () => {
     );
     fireEvent.click(screen.getByRole('link', { name: 'the rules' }));
     expect(openLink).toHaveBeenCalledWith('https://example.com/rules');
+  });
+
+  it('draws a titled link with no target as a term described by its context, in either profile', () => {
+    const text = 'The [cart](# "What a shopper keeps between visits") moves with them.';
+    for (const profile of ['safe', 'full'] as const) {
+      const { unmount } = render(<Markdown text={text} profile={profile} />);
+      const term = screen.getByRole('button', { name: 'cart' });
+      expect(term.dataset.slot).toBe('markdown-term');
+      expect(described(term)).toBe('What a shopper keeps between visits');
+      expect(screen.queryByRole('link')).toBeNull();
+      unmount();
+    }
+  });
+
+  it('describes a titled link by its context in the full profile', () => {
+    render(
+      <Markdown profile="full" text={'See [the rules](https://example.com/rules "Updated in March").'} />,
+    );
+    expect(described(screen.getByRole('link', { name: 'the rules' }))).toBe('Updated in March');
+  });
+
+  it('lets the app draw a link, and falls back to its own when the hook returns nothing', () => {
+    const drawLink = vi.fn(({ href, children }: MarkdownLink) =>
+      href.startsWith('work:') ? (
+        <button type="button" data-href={href}>
+          {children}
+        </button>
+      ) : undefined,
+    );
+    render(
+      <Markdown
+        profile="full"
+        drawLink={drawLink}
+        text={
+          'Open [saved carts](work:saved-carts "Its own work") or read [the rules](https://example.com/rules).'
+        }
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'saved carts' }).dataset.href).toBe('work:saved-carts');
+    expect(screen.getByRole('link', { name: 'the rules' })).toBeTruthy();
+    expect(drawLink).toHaveBeenCalledWith(
+      expect.objectContaining({ href: 'work:saved-carts', title: 'Its own work' }),
+    );
+  });
+
+  it('gives the hook every link in the safe profile too, unchecked', () => {
+    const seen: string[] = [];
+    render(
+      <Markdown
+        text="[a](javascript:alert(1)) and [b](https://example.com)"
+        drawLink={({ href }) => {
+          seen.push(href);
+          return undefined;
+        }}
+      />,
+    );
+    expect(seen).toEqual(['javascript:alert(1)', 'https://example.com']);
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('keeps a titled unsafe link a term, never a link', () => {
+    render(<Markdown profile="full" text={'[run](javascript:alert(1) "Runs a script")'} />);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(described(screen.getByRole('button', { name: 'run' }))).toBe('Runs a script');
+  });
+
+  it('draws a term from a reference definition with a title', () => {
+    render(<Markdown text={'The [cart][c] moves.\n\n[c]: # "What a shopper keeps"'} />);
+    expect(described(screen.getByRole('button', { name: 'cart' }))).toBe('What a shopper keeps');
+  });
+
+  it('draws text, not a term, when the words or the title are empty', () => {
+    const { container } = render(<Markdown text={'[](# "context") and [cart](# " ")'} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(container.querySelectorAll('[data-slot="markdown-link-text"]')).toHaveLength(2);
+  });
+
+  it('draws nothing for a link the hook returns null for, in either profile', () => {
+    for (const profile of ['safe', 'full'] as const) {
+      const { container, unmount } = render(
+        <Markdown profile={profile} text="See [saved carts](work:saved-carts)." drawLink={() => null} />,
+      );
+      expect(container.textContent).toBe('See .');
+      unmount();
+    }
+  });
+
+  it('describes a term through Oriel when the host draws the tip', () => {
+    const Tip = ({ children }: TipProps) => children;
+    render(
+      <HostProvider host={{ Tip }}>
+        <Markdown text={'The [cart](# "What a shopper keeps") moves.'} />
+      </HostProvider>,
+    );
+    expect(described(screen.getByRole('button', { name: 'cart' }))).toBe('What a shopper keeps');
+  });
+
+  it('takes the hook from the host, and lets a prop override it', () => {
+    const fromHost = ({ children }: MarkdownLink) => <mark>{children}</mark>;
+    const bold = ({ children }: MarkdownLink) => <b>{children}</b>;
+    const { container, rerender } = render(
+      <HostProvider host={{ drawLink: fromHost }}>
+        <Markdown text="[saved carts](work:saved-carts)" />
+      </HostProvider>,
+    );
+    expect(container.querySelector('mark')?.textContent).toBe('saved carts');
+    rerender(
+      <HostProvider host={{ drawLink: fromHost }}>
+        <Markdown text="[saved carts](work:saved-carts)" drawLink={bold} />
+      </HostProvider>,
+    );
+    expect(container.querySelector('mark')).toBeNull();
+    expect(container.querySelector('b')?.textContent).toBe('saved carts');
   });
 
   it('loads an image only when the host allows it', () => {

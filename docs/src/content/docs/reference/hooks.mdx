@@ -94,19 +94,20 @@ const { selected } = useSelection(ref);
 `<HostProvider host={...}>` gives every component inside it what only the app can do. Each field you leave out keeps
 its web default, and a provider inside another changes only what it names.
 
-| Field         | Type                                              | Default                           | What it does                                                                     |
-| ------------- | ------------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------- |
-| `openLink`    | `(href: string) => void` or `null`                | `null`: a plain link opens        | Opens a link a person follows                                                    |
-| `openFile`    | `(path: string, line?: number) => void` or `null` | `null`: paths are text            | Opens a file a component names                                                   |
-| `revealPath`  | `(path: string) => void` or `null`                | `null`                            | Shows a file in the system's file manager                                        |
-| `copy`        | `(text: string) => Promise<void>`                 | the browser's clipboard           | Copies text                                                                      |
-| `allowImage`  | `(src: string) => boolean`                        | same-origin addresses only        | Says whether an image may load                                                   |
-| `portal`      | `HTMLElement` or `null`                           | `null`: the component's own place | Where popups render; give one when a parent clips with `overflow` or a transform |
-| `Button`      | a component, or `'button'`                        | `'button'`                        | The button every component renders                                               |
-| `highlighter` | a highlighter, or `null`                          | `null`: code is drawn plain       | Colours code                                                                     |
-| `Tip`         | a component, or `null`                            | `null`: Oriel's own tip           | Draws a tip for a control: a label or a note                                     |
-| `Card`        | a component, or `null`                            | `null`: Oriel's own card          | Draws the card a control shows on hover and focus                                |
-| `Menu`        | a component, or `null`                            | `null`: Oriel's own menu          | Draws the menu a control opens                                                   |
+| Field         | Type                                              | Default                           | What it does                                                                                                                              |
+| ------------- | ------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `openLink`    | `(href: string) => void` or `null`                | `null`: a plain link opens        | Opens a link a person follows                                                                                                             |
+| `openFile`    | `(path: string, line?: number) => void` or `null` | `null`: paths are text            | Opens a file a component names                                                                                                            |
+| `revealPath`  | `(path: string) => void` or `null`                | `null`                            | Shows a file in the system's file manager                                                                                                 |
+| `copy`        | `(text: string) => Promise<void>`                 | the browser's clipboard           | Copies text                                                                                                                               |
+| `allowImage`  | `(src: string) => boolean`                        | same-origin addresses only        | Says whether an image may load                                                                                                            |
+| `drawLink`    | a `DrawLink`, or `null`                           | `null`: Oriel draws every link    | Draws a link in Markdown the app's own way: see [Terms and the app's links](/reference/components/conversation/#terms-and-the-apps-links) |
+| `portal`      | `HTMLElement` or `null`                           | `null`: the component's own place | Where popups render; give one when a parent clips with `overflow` or a transform                                                          |
+| `Button`      | a component, or `'button'`                        | `'button'`                        | The button every component renders                                                                                                        |
+| `highlighter` | a highlighter, or `null`                          | `null`: code is drawn plain       | Colours code                                                                                                                              |
+| `Tip`         | a component, or `null`                            | `null`: Oriel's own tip           | Draws a tip for a control: a label or a note                                                                                              |
+| `Card`        | a component, or `null`                            | `null`: Oriel's own card          | Draws the card a control shows on hover and focus                                                                                         |
+| `Menu`        | a component, or `null`                            | `null`: Oriel's own menu          | Draws the menu a control opens                                                                                                            |
 
 ```tsx title="main.tsx"
 <HostProvider host={{ openLink: (href) => shell.openExternal(href) }}>
