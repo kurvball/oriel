@@ -4778,6 +4778,237 @@
     "docs": "https://oriel.kurvball.ca/reference/components/status/#statusbanner"
   },
   {
+    "name": "TryFrame",
+    "group": "Tries",
+    "summary": "The frame around one try, as a browser draws a page: Back, Forward and Reload for a page, the mode to show, the address, the app's own tools, and under them what the app draws, such as its page in a webview, or a view of a call, a file or a piece.",
+    "description": "The frame around one try, as a browser draws a page: Back, Forward and Reload for a page, the mode to show, the address, the app's own tools, and under them what the app draws, such as its page in a webview, or a view of a call, a file or a piece. Each mode is a radio, so the arrow keys move between them, shown with `onModeChange` when there is more than one; `mode` is one of `modes`. A mode the stage can't show, such as the base of a new scenario, stays out of reach, still focusable, and says why. While `loading`, the view is busy and a status says so. The address's label follows the kind: an address for a page, a request for a call, a command for a file, a component for a piece.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<TryFrame\n  name={scenario.name}\n  kind=\"flow\"\n  mode={mode}\n  modes={['base', 'head', 'diff']}\n  onModeChange={setMode}\n  unavailable={scenario.base ? {} : { base: 'Not on the base: this scenario is new.' }}\n  address={page.url}\n  onBack={page.back}\n  onForward={page.forward}\n  onReload={page.reload}\n  canGoBack={page.history.back}\n  canGoForward={page.history.forward}\n  tools={<InboxButton />}\n>\n  {page.view}\n</TryFrame>",
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "What is tried, as the frame's name"
+      },
+      {
+        "name": "kind",
+        "type": "TryKind",
+        "default": "'flow'",
+        "required": false,
+        "since": "unreleased",
+        "does": "What is tried, which names the address"
+      },
+      {
+        "name": "mode",
+        "type": "TryMode",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The mode shown"
+      },
+      {
+        "name": "modes",
+        "type": "TryMode[]",
+        "default": "['base', 'head']",
+        "required": false,
+        "since": "unreleased",
+        "does": "The modes to choose from; one alone shows no choice"
+      },
+      {
+        "name": "onModeChange",
+        "type": "(mode: TryMode) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Hears a mode chosen; without it, no choice shows"
+      },
+      {
+        "name": "unavailable",
+        "type": "Partial<Record<TryMode, string>>",
+        "default": "{}",
+        "required": false,
+        "since": "unreleased",
+        "does": "Why a mode can't be shown"
+      },
+      {
+        "name": "address",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The page's address, the call, the command or the component"
+      },
+      {
+        "name": "onBack",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows Back"
+      },
+      {
+        "name": "onForward",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows Forward"
+      },
+      {
+        "name": "onReload",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows Reload, out of reach while loading"
+      },
+      {
+        "name": "canGoBack",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "since": "unreleased",
+        "does": "Keeps Back out of reach when false"
+      },
+      {
+        "name": "canGoForward",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "since": "unreleased",
+        "does": "Keeps Forward out of reach when false"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Marks what it shows as busy, and says so"
+      },
+      {
+        "name": "tools",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The app's own tools, at the end of the bar"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What the mode shows"
+      },
+      {
+        "name": "words",
+        "type": "Partial<TryFrameWords>",
+        "default": "TRY_FRAME_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "mode",
+        "default": "Show, the modes' label, for screen readers"
+      },
+      {
+        "name": "modes",
+        "default": "{ base: 'Base', head: 'Head', diff: 'What changed' }"
+      },
+      {
+        "name": "address",
+        "default": "{ flow: 'Address', call: 'Request', file: 'Command', piece: 'Component' }, for screen readers"
+      },
+      {
+        "name": "back",
+        "default": "Back"
+      },
+      {
+        "name": "forward",
+        "default": "Forward"
+      },
+      {
+        "name": "reload",
+        "default": "Reload"
+      },
+      {
+        "name": "loading",
+        "default": "Loading, for screen readers, while it loads"
+      }
+    ],
+    "slots": [
+      "try-frame",
+      "try-frame-bar",
+      "try-frame-moves",
+      "try-frame-back",
+      "try-frame-forward",
+      "try-frame-reload",
+      "try-frame-modes",
+      "try-frame-modes-label",
+      "try-frame-mode",
+      "try-frame-address",
+      "try-frame-address-label",
+      "try-frame-address-text",
+      "try-frame-tools",
+      "try-frame-why",
+      "try-frame-status",
+      "try-frame-view"
+    ],
+    "attributes": [
+      "data-kind",
+      "data-mode"
+    ],
+    "states": [
+      {
+        "name": "Page",
+        "page": "#/c/try-frame/page"
+      },
+      {
+        "name": "WithTools",
+        "page": "#/c/try-frame/with-tools"
+      },
+      {
+        "name": "WhatChanged",
+        "page": "#/c/try-frame/what-changed"
+      },
+      {
+        "name": "NewOnTheHead",
+        "page": "#/c/try-frame/new-on-the-head"
+      },
+      {
+        "name": "Loading",
+        "page": "#/c/try-frame/loading"
+      },
+      {
+        "name": "Call",
+        "page": "#/c/try-frame/call"
+      },
+      {
+        "name": "GoneFromTheHead",
+        "page": "#/c/try-frame/gone-from-the-head"
+      },
+      {
+        "name": "File",
+        "page": "#/c/try-frame/file"
+      },
+      {
+        "name": "Piece",
+        "page": "#/c/try-frame/piece"
+      }
+    ],
+    "page": "#/c/try-frame",
+    "docs": "https://oriel.kurvball.ca/reference/components/tries/#tryframe"
+  },
+  {
     "name": "AttentionMark",
     "group": "Work links",
     "summary": "The mark beside a piece of work: a dot in the waiting colour when it needs the person, a breathing dot while it is at work, a small grey ring when it is new, and nothing otherwise.",

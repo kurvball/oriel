@@ -1,0 +1,75 @@
+---
+title: Tries
+description: 'The components where a person tries a change before it merges: the frame around what they try, the tries to pick from, their answer, and an API call, a file a job writes and a component on its own.'
+type: reference
+---
+
+import Since from '../../../../components/Since.astro';
+
+Import them from `@kurvball/oriel`. Each takes `words`, and [`WordsProvider`](/reference/hooks/#wordsprovider) sets them
+for every component inside it. They draw what a stage that runs a change on the base and the head already found, in the
+shapes Rehearse's own stage uses: a try's `mode` is `base`, `head` or `diff`, and what it tries is a `flow` of steps on a
+page, an API `call`, a `file` a job writes, or a `piece`, a component on its own. None of them fetches, runs or serves
+anything.
+
+## `TryFrame`
+
+<Since v="unreleased" />
+
+The frame around one try, as a browser draws a page: Back, Forward and Reload for a page, the mode to show, the address,
+the app's own tools, and under them what the app draws, such as its page in a webview, or a view of a call, a file or a
+piece. Each mode is a radio, so the arrow keys move between them, shown with `onModeChange` when there is more than one;
+`mode` is one of `modes`. A mode the stage can't show, such as the base of a new scenario, stays out of reach, still
+focusable, and says why. While `loading`, the view is busy and a status says so. The address's label follows the kind: an address for a page, a request for a call, a
+command for a file, a component for a piece.
+
+```tsx title="Stage.tsx"
+<TryFrame
+  name={scenario.name}
+  kind="flow"
+  mode={mode}
+  modes={['base', 'head', 'diff']}
+  onModeChange={setMode}
+  unavailable={scenario.base ? {} : { base: 'Not on the base: this scenario is new.' }}
+  address={page.url}
+  onBack={page.back}
+  onForward={page.forward}
+  onReload={page.reload}
+  canGoBack={page.history.back}
+  canGoForward={page.history.forward}
+  tools={<InboxButton />}
+>
+  {page.view}
+</TryFrame>
+```
+
+| Prop           | Type                               | Default            | Added in                 | What it does                                               |
+| -------------- | ---------------------------------- | ------------------ | ------------------------ | ---------------------------------------------------------- |
+| `name`         | string                             | none: required     | <Since v="unreleased" /> | What is tried, as the frame's name                         |
+| `kind`         | `TryKind`                          | `'flow'`           | <Since v="unreleased" /> | What is tried, which names the address                     |
+| `mode`         | `TryMode`                          | none: required     | <Since v="unreleased" /> | The mode shown                                             |
+| `modes`        | `TryMode[]`                        | `['base', 'head']` | <Since v="unreleased" /> | The modes to choose from; one alone shows no choice        |
+| `onModeChange` | `(mode: TryMode) => void`          | none               | <Since v="unreleased" /> | Hears a mode chosen; without it, no choice shows           |
+| `unavailable`  | `Partial<Record<TryMode, string>>` | `{}`               | <Since v="unreleased" /> | Why a mode can't be shown                                  |
+| `address`      | string                             | none               | <Since v="unreleased" /> | The page's address, the call, the command or the component |
+| `onBack`       | `() => void`                       | none               | <Since v="unreleased" /> | Shows Back                                                 |
+| `onForward`    | `() => void`                       | none               | <Since v="unreleased" /> | Shows Forward                                              |
+| `onReload`     | `() => void`                       | none               | <Since v="unreleased" /> | Shows Reload, out of reach while loading                   |
+| `canGoBack`    | boolean                            | `true`             | <Since v="unreleased" /> | Keeps Back out of reach when false                         |
+| `canGoForward` | boolean                            | `true`             | <Since v="unreleased" /> | Keeps Forward out of reach when false                      |
+| `loading`      | boolean                            | `false`            | <Since v="unreleased" /> | Marks what it shows as busy, and says so                   |
+| `tools`        | `ReactNode`                        | none               | <Since v="unreleased" /> | The app's own tools, at the end of the bar                 |
+| `children`     | `ReactNode`                        | none               | <Since v="unreleased" /> | What the mode shows                                        |
+| `words`        | `Partial<TryFrameWords>`           | `TRY_FRAME_WORDS`  | <Since v="unreleased" /> | The words it shows                                         |
+
+A `TryKind` is `'flow'`, `'call'`, `'file'` or `'piece'`, and a `TryMode` is `'base'`, `'head'` or `'diff'`.
+
+| Word      | Default                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------- |
+| `mode`    | `Show`, the modes' label, for screen readers                                                    |
+| `modes`   | `{ base: 'Base', head: 'Head', diff: 'What changed' }`                                          |
+| `address` | `{ flow: 'Address', call: 'Request', file: 'Command', piece: 'Component' }`, for screen readers |
+| `back`    | `Back`                                                                                          |
+| `forward` | `Forward`                                                                                       |
+| `reload`  | `Reload`                                                                                        |
+| `loading` | `Loading`, for screen readers, while it loads                                                   |
