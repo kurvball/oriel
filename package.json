@@ -1,7 +1,6 @@
 {
   "name": "@kurvball/oriel",
   "version": "1.12.1",
-  "private": true,
   "description": "React components and hooks for AI products: the moments a person watches agents work, steps in and decides. They draw a neutral run model, and run nothing themselves.",
   "keywords": [
     "react",
@@ -59,6 +58,10 @@
     "./theme.css": "./dist/theme.css",
     "./schema/v1/*": "./schema/v1/*",
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "files": [
     "dist",
