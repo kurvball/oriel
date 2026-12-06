@@ -468,6 +468,44 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `try-frame-status`        | `p`        | Says it is loading, visually hidden; it mounts empty, then fills                                    |
 | `try-frame-view`          | `div`      | What the mode shows. `aria-busy` while loading.                                                     |
 
+## `TryList`
+
+<Since v="unreleased" />
+
+| Slot              | Element  | What it holds                                                                                                            |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `try-list`        | `nav`    | The tries, named Tries                                                                                                   |
+| `try-list-items`  | `ol`     | The list                                                                                                                 |
+| `try-list-item`   | `li`     | One try                                                                                                                  |
+| `try-list-pick`   | `button` | Picks it. `data-said`: `works`, `doesnt` or `untried`; `data-verdict`, `data-kind`, and `aria-current` on the one shown. |
+| `try-list-number` | `span`   | Its number                                                                                                               |
+| `try-list-said`   | `span`   | The mark for what was said                                                                                               |
+
+## `TryAnswer`
+
+<Since v="unreleased" />
+
+| Slot                       | Element                    | What it holds                                         |
+| -------------------------- | -------------------------- | ----------------------------------------------------- |
+| `try-answer`               | `section`                  | The answer and the tries before it, named Your try    |
+| `try-answer-form`          | `form`                     | The answer. `aria-busy` while it saves.               |
+| `try-answer-choices`       | `div`                      | Works and Doesn't work, a group named by the question |
+| `try-answer-question`      | `span`                     | The question                                          |
+| `try-answer-choice`        | `button`                   | One choice. `data-works`, and `aria-pressed`.         |
+| `try-answer-note-label`    | `label`                    | The note's label                                      |
+| `try-answer-note`          | `textarea`                 | The note                                              |
+| `try-answer-problem`       | `p`                        | Why the answer was refused                            |
+| `try-answer-actions`       | `div`                      | Save                                                  |
+| `try-answer-save`          | `button`                   | Save                                                  |
+| `try-answer-earlier-label` | `h3`, or the `level` given | The earlier tries' heading                            |
+| `try-answer-earlier`       | `ul`                       | The earlier tries                                     |
+| `try-answer-try`           | `li`                       | One. `data-works`.                                    |
+| `try-answer-said`          | `span`                     | What was said                                         |
+| `try-answer-mode`          | `span`                     | On which side                                         |
+| `try-answer-what`          | `q`                        | The note                                              |
+| `try-answer-when`          | `time`                     | When                                                  |
+| `try-answer-who`           | `span`                     | By whom                                               |
+
 ## `ProseDiff`
 
 <Since v="0.3.0" />

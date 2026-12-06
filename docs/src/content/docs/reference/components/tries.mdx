@@ -73,3 +73,88 @@ A `TryKind` is `'flow'`, `'call'`, `'file'` or `'piece'`, and a `TryMode` is `'b
 | `forward` | `Forward`                                                                                       |
 | `reload`  | `Reload`                                                                                        |
 | `loading` | `Loading`, for screen readers, while it loads                                                   |
+
+## `TryList`
+
+<Since v="unreleased" />
+
+The tries to pick from, numbered, each marked with what the person said of it last. Each is a button named by its number,
+its name, its verdict and what was said, which its tip shows too, and the one shown is the current step. The verdicts are
+those of Rehearse's stage.
+
+```tsx title="Stage.tsx"
+<TryList
+  tries={scenarios.map(({ id, name, verdict, works }) => ({ id, name, verdict, works }))}
+  current={shown}
+  onPick={show}
+/>
+```
+
+| Prop      | Type                    | Default          | Added in                 | What it does            |
+| --------- | ----------------------- | ---------------- | ------------------------ | ----------------------- |
+| `tries`   | `TryItem[]`             | none: required   | <Since v="unreleased" /> | The tries, in order     |
+| `current` | string                  | none             | <Since v="unreleased" /> | The id of the one shown |
+| `onPick`  | `(id: string) => void`  | none: required   | <Since v="unreleased" /> | Shows the one picked    |
+| `words`   | `Partial<TryListWords>` | `TRY_LIST_WORDS` | <Since v="unreleased" /> | The words it shows      |
+
+A `TryItem` has an `id`, a `name`, its `kind`, its `verdict`, and `works`: `true` when the person said it works, `false`
+when they said it doesn't, and none before they said. A `TryVerdict` is `'same'`, `'said'`, `'unsaid'`, `'new'` or
+`'fails'`.
+
+| Word       | Default                                                                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`    | `Tries`                                                                                                                                 |
+| `works`    | `Works`                                                                                                                                 |
+| `doesnt`   | `Doesn’t work`                                                                                                                          |
+| `untried`  | `Not tried yet`                                                                                                                         |
+| `verdicts` | `{ same: 'As on the base', said: 'Changed, and said so', unsaid: 'Changed without saying so', new: 'New', fails: 'Fails on the head' }` |
+| `item`     | `` ({ number, name, verdict, said }) => `${number}. ${name}. ${verdict}. ${said}` ``, leaving out a verdict it hasn't                   |
+
+## `TryAnswer`
+
+<Since v="unreleased" />
+
+Whether a try works, in the person's words, and the tries before it. Works and Doesn't work are pressed buttons; Save
+stays out of reach until one is pressed, and while `unavailable` says why. `onAnswer` gets `{ works, note }`, the note
+trimmed, and returns, or resolves to, why the app refused it, or nothing once it is saved. Saved, the answer clears;
+refused, it stays, says why and moves focus to the note. While it saves, the answer can't change. Earlier tries, newest
+first, say what was said, on which side, the note, when and by whom: the shape of a line of Rehearse's
+`.rehearse/tries.jsonl`. The default `when` writes the time in the reader's own locale and time zone, and a time it
+can't read as it came.
+
+An answer belongs to one try: give each try its own `key`, as below, so a note begun on one never carries to the next.
+
+```tsx title="Stage.tsx"
+<TryAnswer
+  key={scenario.id}
+  tries={scenario.tries}
+  onAnswer={({ works, note }) => stage.saveTry(scenario.id, { works, note, mode })}
+/>
+```
+
+| Prop          | Type                                                            | Default            | Added in                 | What it does                                             |
+| ------------- | --------------------------------------------------------------- | ------------------ | ------------------------ | -------------------------------------------------------- |
+| `tries`       | `TryRecord[]`                                                   | `[]`               | <Since v="unreleased" /> | Earlier tries, newest first                              |
+| `onAnswer`    | `(answer: TryAnswerGiven) => TryRefusal \| Promise<TryRefusal>` | none: required     | <Since v="unreleased" /> | Saves the answer, and says why it was refused, if it was |
+| `unavailable` | string                                                          | none               | <Since v="unreleased" /> | Why an answer can't be saved now                         |
+| `level`       | `2` to `6`                                                      | `3`                | <Since v="unreleased" /> | The level of the earlier tries' heading                  |
+| `words`       | `Partial<TryAnswerWords>`                                       | `TRY_ANSWER_WORDS` | <Since v="unreleased" /> | The words it shows                                       |
+
+A `TryRecord` has `works`, a `note`, the `mode` it was tried in, `at`, an ISO time, and the `person` who tried it. A
+`TryAnswerGiven` is `{ works, note }`, and a `TryRefusal` is why the answer was refused, a string, or nothing.
+
+| Word       | Default                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| `label`    | `Your try`                                                                                       |
+| `question` | `Did it work?`                                                                                   |
+| `works`    | `Works`                                                                                          |
+| `doesnt`   | `Doesn’t work`                                                                                   |
+| `note`     | `What you saw`                                                                                   |
+| `save`     | `Save`                                                                                           |
+| `choose`   | `Say whether it works first.`                                                                    |
+| `saving`   | `Saving`                                                                                         |
+| `failed`   | `Your try couldn’t be saved. Try again.`                                                         |
+| `earlier`  | `Earlier tries`                                                                                  |
+| `modes`    | `{ base: 'on the base', head: 'on the head', diff: 'on what changed' }`                          |
+| `when`     | `(at) => ` the date and time, short, in the reader's locale, or `at` itself when it isn't a time |
+| `by`       | `` (person) => `by ${person}` ``                                                                 |

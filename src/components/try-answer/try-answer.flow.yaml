@@ -1,0 +1,11 @@
+name: A person says a try works, with a note, and saves it
+piece: src/components/try-answer/TryAnswer.stories.tsx#First
+steps:
+  - click: Works
+    role: button
+  - fill: What you saw
+    with: The guest's order went through.
+  - click: Save
+    role: button
+  - snapshot: Your try
+    role: region

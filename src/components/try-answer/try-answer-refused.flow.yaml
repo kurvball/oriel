@@ -1,0 +1,11 @@
+name: A person saves a try the stage refuses, and is told why
+piece: src/components/try-answer/TryAnswer.stories.tsx#StageStopped
+steps:
+  - click: Doesn’t work
+    role: button
+  - fill: What you saw
+    with: The basket emptied itself.
+  - click: Save
+    role: button
+  - snapshot: Your try
+    role: region
