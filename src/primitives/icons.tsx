@@ -110,3 +110,20 @@ export function ReloadMark() {
     </svg>
   );
 }
+
+export function SpeakerMark() {
+  return (
+    <svg {...box} aria-hidden="true" focusable="false">
+      <path d="M2.5 6.25h2.25L8 3.5v9L4.75 9.75H2.5z" strokeLinejoin="round" />
+      <path d="M10.5 6a2.75 2.75 0 0 1 0 4M12.25 4.25a5.25 5.25 0 0 1 0 7.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function StopMark() {
+  return (
+    <svg {...box} aria-hidden="true" focusable="false">
+      <rect x="4.5" y="4.5" width="7" height="7" rx="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

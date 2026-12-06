@@ -8,6 +8,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { browserSpeech } from './speech.ts';
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { 'data-slot'?: string };
 
@@ -63,6 +64,17 @@ export interface Highlighted {
 
 export type Highlighter = (code: string, language: string) => Highlighted | Promise<Highlighted>;
 
+export interface SpeakOptions {
+  lang?: string;
+  done: () => void;
+}
+
+export interface Speech {
+  subscribe: (change: () => void) => () => void;
+  available: (lang?: string) => boolean;
+  speak: (text: string, options: SpeakOptions) => () => void;
+}
+
 export interface Host {
   openLink: ((href: string) => void) | null;
   openFile: ((path: string, line?: number) => void) | null;
@@ -76,6 +88,7 @@ export interface Host {
   Tip: ComponentType<TipProps> | null;
   Card: ComponentType<CardProps> | null;
   Menu: ComponentType<MenuProps> | null;
+  speech: Speech | null;
 }
 
 const SAFE_SCHEMES = new Set(['http:', 'https:', 'mailto:']);
@@ -135,6 +148,7 @@ export const webHost: Host = {
   Tip: null,
   Card: null,
   Menu: null,
+  speech: browserSpeech,
 };
 
 const HostContext = createContext<Host>(webHost);
