@@ -1,0 +1,11 @@
+name: A person shows the key field, pastes a live key, and is told only test keys go here
+piece: src/components/key-field/KeyField.stories.tsx#Asked
+steps:
+  - click: Show the key
+    role: button
+  - fill: Key
+    with: live_0000
+  - click: Save the key
+    role: button
+  - snapshot: Payments test key
+    role: form

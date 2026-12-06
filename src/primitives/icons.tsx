@@ -67,3 +67,21 @@ export function AlertMark() {
     </svg>
   );
 }
+
+export function LockMark() {
+  return (
+    <svg {...box} aria-hidden="true" focusable="false">
+      <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
+      <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function EyeMark() {
+  return (
+    <svg {...box} aria-hidden="true" focusable="false">
+      <path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" strokeLinejoin="round" />
+      <circle cx="8" cy="8" r="2" />
+    </svg>
+  );
+}

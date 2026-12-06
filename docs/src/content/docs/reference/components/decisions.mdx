@@ -1,6 +1,6 @@
 ---
 title: Decisions
-description: 'The components where a person decides: an ask, a row of one, the list across runs, the decided trail, what needs the person now, and asking about selected words.'
+description: 'The components where a person decides: an ask, a row of one, the list across runs, the decided trail, what needs the person now, a key to give, and asking about selected words.'
 type: reference
 ---
 
@@ -194,6 +194,77 @@ is `{ need, back }`, where `back` says when it comes back.
 | `outOfDate`     | `What needs you may be out of date.`                   |
 | `retry`         | `Retry`                                                |
 | `retrying`      | `Trying…`                                              |
+
+## `KeyField`
+
+<Since v="unreleased" />
+
+The form for one secret key an agent's work needs, such as a payment provider's test key. It says what the key is, what
+it is for and the name it is saved as, where to find it, and what keeps it. The key is hidden until Show the key is
+pressed, and the field asks the browser and the common password managers to leave it alone, though a browser may still
+offer to remember it. The key stays in the field itself, never in the page's markup or in Oriel's state.
+
+Save the key stays out of reach until a key is there, and while `unavailable` says why the app can't save one now.
+`check` refuses a key before it leaves the field, such as a live key where only test keys go. `onSave` gets the key,
+trimmed, and returns, or resolves to, why the app refused it, or nothing once it is saved. Saved, the field forgets the
+key; refused, it keeps it, says why, and moves focus back to it. A throw or a rejection says `failed`. While it
+saves, the key can't change; Cancel forgets the key, and an answer that comes after it is set aside. Closing the
+dialog and saying the key is saved are the app's, in `onSave`, as below.
+
+`KeyField` draws no dialog: put it in the app's own. A dialog that focuses its first control focuses the key, unless
+`where` holds a link. With `titleId`, the heading takes that id and the form leaves its name to the dialog, so the name
+is said once:
+
+```tsx title="KeyDialog.tsx"
+<Dialog open={asked} onOpenChange={setAsked} aria-labelledby="payments-key">
+  <KeyField
+    key={variable}
+    name="Payments test key"
+    part="the checkout service"
+    variable={variable}
+    titleId="payments-key"
+    check={(key) => (key.includes('live_') ? 'Only test keys go here.' : undefined)}
+    onSave={async (key) => {
+      const refused = await store.save(variable, key);
+      if (!refused) setAsked(false);
+      return refused;
+    }}
+    onCancel={() => setAsked(false)}
+  />
+</Dialog>
+```
+
+Give each key its own `key`, as above, so a field never carries one key's state to the next. The field holds one line:
+a key that spans lines, such as a PEM file, needs the app's own field.
+
+| Prop          | Type                                                 | Default           | Added in                 | What it does                                           |
+| ------------- | ---------------------------------------------------- | ----------------- | ------------------------ | ------------------------------------------------------ |
+| `name`        | string                                               | none: required    | <Since v="unreleased" /> | What the key is, as the form's heading                 |
+| `part`        | string                                               | none              | <Since v="unreleased" /> | What it is for                                         |
+| `variable`    | string                                               | none              | <Since v="unreleased" /> | The name it is saved as                                |
+| `where`       | `ReactNode`                                          | none              | <Since v="unreleased" /> | Where to find it                                       |
+| `kept`        | `ReactNode`                                          | none              | <Since v="unreleased" /> | What keeps it, and who gets it; it describes the field |
+| `check`       | `(key: string) => string \| undefined`               | none              | <Since v="unreleased" /> | Why a key is refused before it is saved, if it is      |
+| `unavailable` | string                                               | none              | <Since v="unreleased" /> | Why the app can't save a key now                       |
+| `level`       | `2` to `6`                                           | `2`               | <Since v="unreleased" /> | The level of its heading                               |
+| `titleId`     | string                                               | its own           | <Since v="unreleased" /> | The heading's id, to label the app's dialog by         |
+| `onSave`      | `(key: string) => KeyRefusal \| Promise<KeyRefusal>` | none: required    | <Since v="unreleased" /> | Saves the key, and says why it was refused, if it was  |
+| `onCancel`    | `() => void`                                         | none              | <Since v="unreleased" /> | Shows Cancel                                           |
+| `words`       | `Partial<KeyFieldWords>`                             | `KEY_FIELD_WORDS` | <Since v="unreleased" /> | The words it shows                                     |
+
+A `KeyRefusal` is why the key was refused, a string, or nothing.
+
+| Word      | Default                                 |
+| --------- | --------------------------------------- |
+| `forPart` | `` (part) => `For ${part}` ``           |
+| `savedAs` | `Saved as`, before the name             |
+| `key`     | `Key`                                   |
+| `show`    | `Show the key`                          |
+| `empty`   | `Paste the key first.`                  |
+| `saving`  | `Saving the key`                        |
+| `failed`  | `The key couldn’t be saved. Try again.` |
+| `cancel`  | `Cancel`                                |
+| `save`    | `Save the key`                          |
 
 ## `SelectionAsk`
 

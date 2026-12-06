@@ -2957,6 +2957,192 @@
     "docs": "https://oriel.kurvball.ca/reference/components/decisions/#needsbanner"
   },
   {
+    "name": "KeyField",
+    "group": "Decisions",
+    "summary": "The form for one secret key an agent's work needs, such as a payment provider's test key.",
+    "description": "The form for one secret key an agent's work needs, such as a payment provider's test key. It says what the key is, what it is for and the name it is saved as, where to find it, and what keeps it. The key is hidden until Show the key is pressed, and the field asks the browser and the common password managers to leave it alone, though a browser may still offer to remember it. The key stays in the field itself, never in the page's markup or in Oriel's state.\n\nSave the key stays out of reach until a key is there, and while `unavailable` says why the app can't save one now. `check` refuses a key before it leaves the field, such as a live key where only test keys go. `onSave` gets the key, trimmed, and returns, or resolves to, why the app refused it, or nothing once it is saved. Saved, the field forgets the key; refused, it keeps it, says why, and moves focus back to it. A throw or a rejection says `failed`. While it saves, the key can't change; Cancel forgets the key, and an answer that comes after it is set aside. Closing the dialog and saying the key is saved are the app's, in `onSave`, as below.\n\n`KeyField` draws no dialog: put it in the app's own. A dialog that focuses its first control focuses the key, unless `where` holds a link. With `titleId`, the heading takes that id and the form leaves its name to the dialog, so the name is said once:",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<Dialog open={asked} onOpenChange={setAsked} aria-labelledby=\"payments-key\">\n  <KeyField\n    key={variable}\n    name=\"Payments test key\"\n    part=\"the checkout service\"\n    variable={variable}\n    titleId=\"payments-key\"\n    check={(key) => (key.includes('live_') ? 'Only test keys go here.' : undefined)}\n    onSave={async (key) => {\n      const refused = await store.save(variable, key);\n      if (!refused) setAsked(false);\n      return refused;\n    }}\n    onCancel={() => setAsked(false)}\n  />\n</Dialog>",
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "What the key is, as the form's heading"
+      },
+      {
+        "name": "part",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What it is for"
+      },
+      {
+        "name": "variable",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The name it is saved as"
+      },
+      {
+        "name": "where",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Where to find it"
+      },
+      {
+        "name": "kept",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What keeps it, and who gets it; it describes the field"
+      },
+      {
+        "name": "check",
+        "type": "(key: string) => string | undefined",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why a key is refused before it is saved, if it is"
+      },
+      {
+        "name": "unavailable",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why the app can't save a key now"
+      },
+      {
+        "name": "level",
+        "type": "2 to 6",
+        "default": "2",
+        "required": false,
+        "since": "unreleased",
+        "does": "The level of its heading"
+      },
+      {
+        "name": "titleId",
+        "type": "string",
+        "default": "its own",
+        "required": false,
+        "since": "unreleased",
+        "does": "The heading's id, to label the app's dialog by"
+      },
+      {
+        "name": "onSave",
+        "type": "(key: string) => KeyRefusal | Promise<KeyRefusal>",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Saves the key, and says why it was refused, if it was"
+      },
+      {
+        "name": "onCancel",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows Cancel"
+      },
+      {
+        "name": "words",
+        "type": "Partial<KeyFieldWords>",
+        "default": "KEY_FIELD_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "forPart",
+        "default": "(part) => `For ${part}`"
+      },
+      {
+        "name": "savedAs",
+        "default": "Saved as, before the name"
+      },
+      {
+        "name": "key",
+        "default": "Key"
+      },
+      {
+        "name": "show",
+        "default": "Show the key"
+      },
+      {
+        "name": "empty",
+        "default": "Paste the key first."
+      },
+      {
+        "name": "saving",
+        "default": "Saving the key"
+      },
+      {
+        "name": "failed",
+        "default": "The key couldn’t be saved. Try again."
+      },
+      {
+        "name": "cancel",
+        "default": "Cancel"
+      },
+      {
+        "name": "save",
+        "default": "Save the key"
+      }
+    ],
+    "slots": [
+      "key-field",
+      "key-field-head",
+      "key-field-mark",
+      "key-field-titles",
+      "key-field-title",
+      "key-field-for",
+      "key-field-variable",
+      "key-field-where",
+      "key-field-label",
+      "key-field-box",
+      "key-field-input",
+      "key-field-show",
+      "key-field-problem",
+      "key-field-kept",
+      "key-field-actions",
+      "key-field-cancel",
+      "key-field-save"
+    ],
+    "attributes": [
+      "data-bwignore",
+      "data-form-type",
+      "data-lpignore",
+      "data-refused"
+    ],
+    "states": [
+      {
+        "name": "Asked",
+        "page": "#/c/key-field/asked"
+      },
+      {
+        "name": "Unavailable",
+        "page": "#/c/key-field/unavailable"
+      },
+      {
+        "name": "Plain",
+        "page": "#/c/key-field/plain"
+      }
+    ],
+    "page": "#/c/key-field",
+    "docs": "https://oriel.kurvball.ca/reference/components/decisions/#keyfield"
+  },
+  {
     "name": "SelectionAsk",
     "group": "Decisions",
     "summary": "Wraps text so a person can select words in it and ask about them: a popover anchored to the selection quotes it and takes a question.",
