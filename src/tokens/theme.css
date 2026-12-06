@@ -1,6 +1,7 @@
 @theme inline {
   --color-oriel-working: var(--oriel-working);
   --color-oriel-waiting: var(--oriel-waiting);
+  --color-oriel-waiting-ink: var(--oriel-waiting-ink);
   --color-oriel-done: var(--oriel-done);
   --color-oriel-failed: var(--oriel-failed);
   --color-oriel-stopped: var(--oriel-stopped);
@@ -15,6 +16,11 @@
   --color-oriel-code-string: var(--oriel-code-string);
   --color-oriel-code-constant: var(--oriel-code-constant);
   --color-oriel-code-comment: var(--oriel-code-comment);
+  --shadow-oriel-sm: var(--oriel-shadow-sm);
+  --shadow-oriel-md: var(--oriel-shadow-md);
+  --shadow-oriel-lg: var(--oriel-shadow-lg);
+  --ease-oriel-out: var(--oriel-ease-out);
+  --ease-oriel-in-out: var(--oriel-ease-in-out);
   --font-sans: var(--oriel-font-sans);
   --font-serif: var(--oriel-font-serif);
   --font-mono: var(--oriel-font-mono);

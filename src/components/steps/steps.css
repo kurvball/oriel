@@ -34,7 +34,7 @@
 
   [data-slot='chevron'] {
     flex: none;
-    transition: transform 120ms ease;
+    transition: transform var(--oriel-duration-fast) var(--oriel-ease-out);
   }
 
   [aria-expanded='true'] > [data-slot='chevron'] {

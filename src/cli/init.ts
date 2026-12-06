@@ -160,7 +160,7 @@ function planned(app: App, options: Options): { files: Planned[]; next: string[]
       app,
       theme,
       themeFile(tokensText(), classDark),
-      "Oriel's colours and fonts, light and dark, for you to change",
+      "Oriel's colours, shadows and fonts, light and dark, for you to change",
       options.force,
     ),
   );
