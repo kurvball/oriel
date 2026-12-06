@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { checkStories, type StoryModule } from '../../../test/stories.tsx';
 import { KeyField } from './KeyField.tsx';
@@ -13,6 +13,8 @@ const described = (element: Element) =>
 
 const field = () => screen.getByLabelText('Key') as HTMLInputElement;
 const save = () => screen.getByRole('button', { name: 'Save the key' });
+const type = (value: string) => fireEvent.change(field(), { target: { value } });
+const settle = () => act(async () => {});
 
 describe('KeyField', () => {
   it('passes axe and the gate rule in every story', async () => {
@@ -34,60 +36,110 @@ describe('KeyField', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Payments test key' })).toBeTruthy();
   });
 
-  it('keeps Save out of reach until a key is there, and hands over the key trimmed, then forgets it', () => {
+  it('keeps the key out of the markup, and tells password managers to leave it', () => {
+    render(<KeyField name="Payments test key" onSave={vi.fn()} />);
+    type('test_123');
+    expect(field().getAttribute('value')).toBe('');
+    expect(field().autocomplete).toBe('off');
+    expect(field().hasAttribute('name')).toBe(false);
+    expect(field().getAttribute('data-1p-ignore')).toBe('');
+    expect(field().getAttribute('data-lpignore')).toBe('true');
+  });
+
+  it('keeps Save out of reach until a key is there, even by Enter', async () => {
     const onSave = vi.fn();
     render(<KeyField name="Payments test key" onSave={onSave} />);
     expect(save().getAttribute('aria-disabled')).toBe('true');
     expect(described(save())).toContain('Paste the key first.');
-    fireEvent.click(save());
+    fireEvent.submit(screen.getByRole('form'));
+    type('   ');
+    fireEvent.submit(screen.getByRole('form'));
+    await settle();
     expect(onSave).not.toHaveBeenCalled();
-    fireEvent.change(field(), { target: { value: '  test_123  ' } });
+    expect(save().getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('hands over the key trimmed, then forgets it and hides the field again', async () => {
+    const onSave = vi.fn();
+    render(<KeyField name="Payments test key" onSave={onSave} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show the key' }));
+    expect(field().type).toBe('text');
+    type('  test_123  ');
     expect(save().getAttribute('aria-disabled')).toBeNull();
     fireEvent.click(save());
+    await settle();
     expect(onSave).toHaveBeenCalledWith('test_123');
     expect(field().value).toBe('');
-  });
-
-  it('hides the key until Show is pressed', () => {
-    render(<KeyField name="Payments test key" onSave={vi.fn()} />);
     expect(field().type).toBe('password');
-    expect(field().autocomplete).toBe('off');
-    const show = screen.getByRole('button', { name: 'Show the key' });
-    expect(show.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(show);
-    expect(field().type).toBe('text');
-    expect(show.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Show the key' }).getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('refuses a key the check refuses, says why, and clears it once the key changes', () => {
-    const onSave = vi.fn();
-    const check = (key: string) => (key.startsWith('live_') ? 'Only test keys go here.' : undefined);
-    render(<KeyField name="Payments test key" check={check} onSave={onSave} />);
-    fireEvent.change(field(), { target: { value: 'live_1' } });
+  it('keeps the key when the app refuses it, says why, and moves focus back to it', async () => {
+    let refuse: (why: string) => void = () => undefined;
+    const onSave = vi.fn(() => new Promise<string>((resolve) => (refuse = resolve)));
+    render(<KeyField name="Payments test key" onSave={onSave} />);
+    type('test_123');
+    fireEvent.click(save());
+    await settle();
+    expect(screen.getByRole('form').getAttribute('aria-busy')).toBe('true');
+    expect(described(save())).toContain('Saving the key');
     fireEvent.submit(screen.getByRole('form'));
-    expect(onSave).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert').textContent).toBe('Only test keys go here.');
+    await settle();
+    expect(onSave).toHaveBeenCalledTimes(1);
+    await act(async () => refuse('The key store is locked.'));
+    expect(screen.getByRole('alert').textContent).toBe('The key store is locked.');
+    expect(field().value).toBe('test_123');
     expect(field().getAttribute('aria-invalid')).toBe('true');
-    expect(described(field())).toBe('Only test keys go here.');
-    fireEvent.change(field(), { target: { value: 'test_1' } });
-    expect(screen.queryByRole('alert')).toBeNull();
-    expect(field().getAttribute('aria-invalid')).toBeNull();
+    expect(document.activeElement).toBe(field());
   });
 
-  it('says why the app refused it, and what keeps it', () => {
+  it('says the key could not be saved when saving throws', async () => {
     render(
       <KeyField
         name="Payments test key"
-        refused="The key store is locked."
-        kept="Kept in this computer’s key store."
-        onSave={vi.fn()}
+        onSave={() => {
+          throw new Error('store down');
+        }}
       />,
     );
-    expect(screen.getByRole('alert').textContent).toBe('The key store is locked.');
-    expect(described(field())).toBe('The key store is locked. Kept in this computer’s key store.');
+    type('test_123');
+    fireEvent.click(save());
+    await settle();
+    expect(screen.getByRole('alert').textContent).toBe('The key couldn’t be saved. Try again.');
+    expect(field().value).toBe('test_123');
   });
 
-  it('offers Cancel only when it can cancel, and labels the form by an id the app gives', () => {
+  it('refuses a key the check refuses, again on each try, and clears the refusal once the key changes', async () => {
+    const onSave = vi.fn();
+    const check = (key: string) => (key.startsWith('live_') ? 'Only test keys go here.' : undefined);
+    render(<KeyField name="Payments test key" check={check} onSave={onSave} kept="Kept on this computer." />);
+    type('live_1');
+    fireEvent.submit(screen.getByRole('form'));
+    const first = screen.getByRole('alert');
+    expect(first.textContent).toBe('Only test keys go here.');
+    expect(described(field())).toBe('Only test keys go here. Kept on this computer.');
+    expect(document.activeElement).toBe(field());
+    fireEvent.submit(screen.getByRole('form'));
+    expect(screen.getByRole('alert')).not.toBe(first);
+    type('test_1');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(field().getAttribute('aria-invalid')).toBeNull();
+    await settle();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('keeps Save out of reach while the app says why it cannot save', async () => {
+    const onSave = vi.fn();
+    render(<KeyField name="Payments test key" unavailable="The key store is locked." onSave={onSave} />);
+    type('test_123');
+    expect(save().getAttribute('aria-disabled')).toBe('true');
+    expect(described(save())).toContain('The key store is locked.');
+    fireEvent.submit(screen.getByRole('form'));
+    await settle();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('forgets the key on Cancel, and leaves the label to the app’s dialog when it gives the heading an id', () => {
     const onCancel = vi.fn();
     const { rerender } = render(<KeyField name="Payments test key" onSave={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
@@ -100,9 +152,13 @@ describe('KeyField', () => {
         onCancel={onCancel}
       />,
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Show the key' }));
+    type('test_123');
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onCancel).toHaveBeenCalled();
+    expect(field().value).toBe('');
+    expect(field().type).toBe('password');
     expect(screen.getByRole('heading', { level: 3 }).id).toBe('dialog-title');
-    expect(screen.getByRole('form').getAttribute('aria-labelledby')).toBe('dialog-title');
+    expect(document.querySelector('form')?.hasAttribute('aria-labelledby')).toBe(false);
   });
 });

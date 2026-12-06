@@ -20,8 +20,8 @@ export default {
 
 export const Asked = {};
 
-export const Refused = {
-  args: { refused: 'The key store is locked. Unlock it, then save the key again.' },
+export const Unavailable = {
+  args: { unavailable: 'The key store is locked. Unlock it to save the key.' },
 };
 
 export const Plain = {

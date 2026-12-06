@@ -65,7 +65,7 @@
     background: var(--background);
   }
 
-  [data-slot='key-field-box']:focus-within {
+  [data-slot='key-field-box']:has([data-slot='key-field-input']:focus-visible) {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
