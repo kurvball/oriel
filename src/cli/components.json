@@ -3849,7 +3849,7 @@
     "name": "WorkLink",
     "group": "Work links",
     "summary": "One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink or the latest news in grey.",
-    "description": "One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink or the latest news in grey. The row is a button that opens the work, so an app that routes by address calls its router in `onOpen`; the current one is marked and does nothing. Its label, for a screen reader, is its title, then its attention and its line, or its reason when there is no line. Give it a `card` and the card opens beside the row on hover and focus, through the host's [`Card`](/reference/hooks/#tips-cards-and-menus); give it `actions` and a menu button shows on hover and focus, opening the host's `Menu`.",
+    "description": "One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink or the latest news in grey. The row is a button that opens the work, so an app that routes by address calls its router in `onOpen`; the current one is marked and does nothing. Its label, for a screen reader, starts with what it shows, its name and its line, so a person who speaks to it can say what they see; then its attention, its reason when there is no line, and its full title when that differs from the name. Give it a `card` and the card opens beside the row on hover and focus, through the host's [`Card`](/reference/hooks/#tips-cards-and-menus); give it `actions` and a menu button shows on hover and focus, opening the host's `Menu`.",
     "import": "@kurvball/oriel",
     "since": "unreleased",
     "example": "<WorkLink\n  name=\"Saved carts\"\n  attention=\"needs\"\n  line=\"Approve step 2's plan\"\n  onOpen={() => openWork('saved-carts')}\n  card={\n    <WorkLinkCard\n      title=\"Saved carts across devices\"\n      attention=\"needs\"\n      reason=\"Step 2's plan needs your approval\"\n    />\n  }\n/>",
@@ -3868,7 +3868,7 @@
         "default": "name",
         "required": false,
         "since": "unreleased",
-        "does": "The full title it says, after the name if it leaves the name out"
+        "does": "The full title it says, last, when it differs from the name"
       },
       {
         "name": "attention",
@@ -3946,7 +3946,7 @@
     "words": [
       {
         "name": "label",
-        "default": "the title (after the name if it leaves the name out), then . <attention>: <line>, given a WorkLinkSpoken"
+        "default": "<name>: <line>. <attention>. <reason>. <title>, leaving out what it doesn't have, given a WorkLinkSpoken"
       },
       {
         "name": "finished",
