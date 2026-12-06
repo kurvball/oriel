@@ -245,21 +245,26 @@ then label it, and handle its keys, yourself.
 <Composer working={busy} queued={queue} onSend={send} onQueue={queue.add} onStop={stop} />
 ```
 
-| Prop           | Type                      | Default          | Added in            | What it does                                           |
-| -------------- | ------------------------- | ---------------- | ------------------- | ------------------------------------------------------ |
-| `value`        | string                    | none             | <Since v="0.2.0" /> | The text, when you hold it                             |
-| `defaultValue` | string                    | `''`             | <Since v="0.2.0" /> | The text it starts with                                |
-| `onChange`     | `(value: string) => void` | none             | <Since v="0.2.0" /> | Called as the text changes                             |
-| `onSend`       | `(text: string) => void`  | none             | <Since v="0.2.0" /> | Called with the text to send                           |
-| `onQueue`      | `(text: string) => void`  | none             | <Since v="0.2.0" /> | Called with a follow-up to queue while the agent works |
-| `onStop`       | `() => void`              | none             | <Since v="0.2.0" /> | Shows Stop while the agent works                       |
-| `working`      | boolean                   | `false`          | <Since v="0.2.0" /> | Whether the agent works                                |
-| `queued`       | `string[]`                | `[]`             | <Since v="0.2.0" /> | The follow-ups waiting                                 |
-| `onUnqueue`    | `(index: number) => void` | none             | <Since v="0.2.0" /> | Removes a follow-up                                    |
-| `attachments`  | `ReactNode`               | none             | <Since v="0.2.0" /> | Drawn above the text, such as attachment chips         |
-| `unavailable`  | string                    | none             | <Since v="0.2.0" /> | Why sending is unavailable, in words                   |
-| `editor`       | `ReactNode`               | a text area      | <Since v="0.2.0" /> | Your own editor in place of the text area              |
-| `words`        | `Partial<ComposerWords>`  | `COMPOSER_WORDS` | <Since v="0.2.0" /> | The words it shows                                     |
+| Prop           | Type                      | Default          | Added in                 | What it does                                              |
+| -------------- | ------------------------- | ---------------- | ------------------------ | --------------------------------------------------------- |
+| `value`        | string                    | none             | <Since v="0.2.0" />      | The text, when you hold it                                |
+| `defaultValue` | string                    | `''`             | <Since v="0.2.0" />      | The text it starts with                                   |
+| `onChange`     | `(value: string) => void` | none             | <Since v="0.2.0" />      | Called as the text changes                                |
+| `onSend`       | `(text: string) => void`  | none             | <Since v="0.2.0" />      | Called with the text to send                              |
+| `onQueue`      | `(text: string) => void`  | none             | <Since v="0.2.0" />      | Called with a follow-up to queue while the agent works    |
+| `onStop`       | `() => void`              | none             | <Since v="0.2.0" />      | Shows Stop while the agent works                          |
+| `working`      | boolean                   | `false`          | <Since v="0.2.0" />      | Whether the agent works                                   |
+| `queued`       | `string[]`                | `[]`             | <Since v="0.2.0" />      | The follow-ups waiting                                    |
+| `onUnqueue`    | `(index: number) => void` | none             | <Since v="0.2.0" />      | Removes a follow-up                                       |
+| `attachments`  | `ReactNode`               | none             | <Since v="0.2.0" />      | Drawn above the text, such as attachment chips            |
+| `unavailable`  | string                    | none             | <Since v="0.2.0" />      | Why sending is unavailable, in words                      |
+| `editor`       | `ReactNode`               | a text area      | <Since v="0.2.0" />      | Your own editor in place of the text area                 |
+| `commands`     | `ComposerCommand[]`       | `[]`             | <Since v="unreleased" /> | Commands a slash at the start lists                       |
+| `reply`        | string                    | none             | <Since v="unreleased" /> | What the message replies to, above the text               |
+| `onUnreply`    | `() => void`              | none             | <Since v="unreleased" /> | Shows a button that drops the reply                       |
+| `add`          | `MenuItem[]`              | `[]`             | <Since v="unreleased" /> | A + menu at the start of the bar                          |
+| `live`         | `ReactNode`               | none             | <Since v="unreleased" /> | What the agent does now, in the bar, such as a `LiveLine` |
+| `words`        | `Partial<ComposerWords>`  | `COMPOSER_WORDS` | <Since v="0.2.0" />      | The words it shows                                        |
 
 | Word          | Default                                                   |
 | ------------- | --------------------------------------------------------- |
@@ -273,6 +278,35 @@ then label it, and handle its keys, yourself.
 | `keysNoQueue` | `Enter sends, Shift+Enter adds a line.`                   |
 | `queued`      | `` (count) => `${count} queued` ``                        |
 | `unqueue`     | `` (text) => `Remove “${text}” from the queue` ``         |
+| `commands`    | `Commands`                                                |
+| `noCommand`   | `No command matches`                                      |
+| `add`         | `Add files and more`                                      |
+| `replyingTo`  | `Replying to: `, said before the reply                    |
+| `unreply`     | `Don’t reply to this`                                     |
+
+### Commands, replies and the + menu
+
+<Since v="unreleased" />
+
+With `commands`, text that is a slash and one word lists the commands that word matches, above the composer: those whose
+name starts with it, then those whose name holds it or whose description has a word that starts with it, each in its
+`group`. The arrow keys move through them, Enter or Tab picks one, and Escape or leaving the text area closes the list
+until the text changes; the text area keeps focus throughout. A `ComposerCommand` has a `name`, what it `does`, and an
+optional `group`. `matchCommands(commands, query)` returns the commands a query matches, in that order. With your own
+`editor`, the composer lists no commands.
+
+`reply` shows what the message answers, such as a need's ask, and `add` opens the host's menu from a + button. With
+`live`, the keys hint stays for screen readers and gives its place to what the agent does now.
+
+The commands below open when the person types a slash, and the + menu adds files.
+
+```tsx title="Composer.tsx"
+<Composer
+  commands={[{ name: 'review', does: 'Review the changes so far' }]}
+  add={[{ id: 'files', label: 'Add files', onSelect: pickFiles }]}
+  onSend={send}
+/>
+```
 
 ## `AttachmentChip`
 

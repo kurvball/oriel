@@ -1,5 +1,6 @@
 @layer oriel {
   [data-slot='composer'] {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--oriel-space-2);
@@ -90,5 +91,153 @@
     color: var(--muted-foreground);
     font-size: var(--oriel-text-xs);
     text-align: end;
+  }
+
+  :is([data-slot='composer-commands'], [data-slot='composer-commands-none']) {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% + var(--oriel-space-2));
+    z-index: 2;
+    margin: 0;
+  }
+
+  :is([data-slot='composer-commands'], [data-slot='composer-commands-none']:not(:empty)) {
+    padding: var(--oriel-space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-lg);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--oriel-shadow-lg);
+  }
+
+  [data-slot='composer-commands'] {
+    max-height: min(25rem, 55vh);
+    overflow-y: auto;
+  }
+
+  [data-slot='composer-commands-none']:not(:empty) {
+    padding: var(--oriel-space-2) var(--oriel-space-3);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='composer-commands-group'] + [data-slot='composer-commands-group'] {
+    margin-top: var(--oriel-space-1);
+    padding-top: var(--oriel-space-1);
+    border-top: 1px solid var(--border);
+  }
+
+  [data-slot='composer-commands-group-name'] {
+    padding: var(--oriel-space-1) var(--oriel-space-2) 0;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+    font-weight: 500;
+  }
+
+  [data-slot='composer-command'] {
+    display: flex;
+    align-items: baseline;
+    gap: var(--oriel-space-3);
+    padding: var(--oriel-space-1) var(--oriel-space-2);
+    border-radius: var(--oriel-radius-md);
+    cursor: pointer;
+  }
+
+  [data-slot='composer-command'][aria-selected='true'] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  [data-slot='composer-command-name'] {
+    flex: none;
+    min-width: 5.5rem;
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-sm);
+    font-weight: 500;
+  }
+
+  [data-slot='composer-command-does'] {
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='composer-reply'] {
+    display: flex;
+    align-items: center;
+    gap: var(--oriel-space-2);
+    padding-block: 2px;
+    padding-inline: var(--oriel-space-2) 2px;
+    border-radius: var(--oriel-radius-md);
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='composer-reply'] > svg {
+    flex: none;
+  }
+
+  [data-slot='composer-reply-text'] {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='composer-add'] {
+    display: inline-flex;
+  }
+
+  [data-slot='composer-add-button'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-md);
+    background: none;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+
+  [data-slot='composer-add-button']:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  [data-slot='composer-add-button']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  [data-slot='composer-live'] {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='composer-bar']:has([data-slot='composer-live']) [data-slot='composer-keys'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='composer-command'][aria-selected='true'] {
+      outline: 2px solid Highlight;
+    }
   }
 }

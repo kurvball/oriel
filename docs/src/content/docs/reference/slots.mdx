@@ -158,21 +158,34 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 
 <Since v="0.2.0" />
 
-| Slot                   | Element    | What it holds                               |
-| ---------------------- | ---------- | ------------------------------------------- |
-| `composer`             | `div`      | The box. `data-state`: `idle` or `working`. |
-| `composer-queue`       | `ol`       | The follow-ups waiting                      |
-| `composer-queued`      | `li`       | One follow-up                               |
-| `composer-queued-text` | `span`     | Its text                                    |
-| `composer-unqueue`     | `button`   | Removes it                                  |
-| `composer-attachments` | `div`      | The attachments                             |
-| `composer-field`       | `div`      | The label and the text area                 |
-| `composer-label`       | `label`    | The text area's label, visually hidden      |
-| `composer-input`       | `textarea` | The text area                               |
-| `composer-bar`         | `div`      | The keys line and the buttons               |
-| `composer-keys`        | `span`     | Which keys do what                          |
-| `composer-stop`        | `button`   | Stop                                        |
-| `composer-send`        | `button`   | Send, or Queue while the agent works        |
+| Slot                           | Element    | What it holds                                               |
+| ------------------------------ | ---------- | ----------------------------------------------------------- |
+| `composer`                     | `div`      | The box. `data-state`: `idle` or `working`.                 |
+| `composer-queue`               | `ol`       | The follow-ups waiting                                      |
+| `composer-queued`              | `li`       | One follow-up                                               |
+| `composer-queued-text`         | `span`     | Its text                                                    |
+| `composer-unqueue`             | `button`   | Removes it                                                  |
+| `composer-commands`            | `div`      | The commands a slash matches, a listbox                     |
+| `composer-commands-group`      | `div`      | One group of them                                           |
+| `composer-commands-group-name` | `div`      | The group's name                                            |
+| `composer-command`             | `div`      | One command, an option                                      |
+| `composer-command-name`        | `span`     | Its name, with the slash                                    |
+| `composer-command-does`        | `span`     | What it does                                                |
+| `composer-commands-none`       | `p`        | A status that says when no command matches, empty otherwise |
+| `composer-reply`               | `div`      | What the message replies to                                 |
+| `composer-reply-text`          | `span`     | Its text                                                    |
+| `composer-unreply`             | `button`   | Drops the reply                                             |
+| `composer-attachments`         | `div`      | The attachments                                             |
+| `composer-field`               | `div`      | The label and the text area                                 |
+| `composer-label`               | `label`    | The text area's label, visually hidden                      |
+| `composer-input`               | `textarea` | The text area                                               |
+| `composer-bar`                 | `div`      | The keys line and the buttons                               |
+| `composer-add`                 | `span`     | The + menu                                                  |
+| `composer-add-button`          | `button`   | Opens it                                                    |
+| `composer-live`                | `span`     | What the agent does now                                     |
+| `composer-keys`                | `span`     | Which keys do what                                          |
+| `composer-stop`                | `button`   | Stop                                                        |
+| `composer-send`                | `button`   | Send, or Queue while the agent works                        |
 
 ## `AttachmentChip`
 
