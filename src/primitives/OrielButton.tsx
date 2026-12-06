@@ -22,7 +22,10 @@ export function OrielButton({ slot, look = 'plain', reason, onClick, children, .
         data-slot={slot}
         data-oriel-button={look}
         aria-disabled={unavailable || undefined}
-        aria-describedby={unavailable ? reasonId : rest['aria-describedby']}
+        aria-describedby={
+          [rest['aria-describedby'], unavailable ? reasonId : undefined].filter(Boolean).join(' ') ||
+          undefined
+        }
         onClick={unavailable ? undefined : onClick}
       >
         {children}

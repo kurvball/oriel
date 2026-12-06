@@ -42,6 +42,20 @@ button that can't be used yet has `aria-disabled="true"`, stays focusable, and i
 `span` right after it, with the slot `<slot>-reason` (`composer-send-reason`, for one) and the attribute
 `data-oriel-reason`.
 
+## Tips, cards and menus
+
+<Since v="unreleased" />
+
+Oriel's own tips, cards and menus, drawn when the host gives none, carry attributes in place of slots:
+
+- `data-oriel-tip-anchor` holds a control and its tip, with `data-side`: `top`, `bottom` or `inline-end`.
+- `data-oriel-tip` is the tip itself, set to `label`, `note` or `card`, with `data-dismissed` while Escape hides it.
+- `data-oriel-menu` is a menu, a popover, with `data-align` (`start` or `end`) and `data-side` (`top` or `bottom`).
+- `data-oriel-menu-group` is a group of items, with the role `group`, and `data-oriel-menu-heading` its label.
+- `data-oriel-menu-item` is an item, a button. An unavailable one has `aria-disabled="true"` and is described by its
+  reason, in `data-oriel-reason`.
+- `data-oriel-menu-icon`, `data-oriel-menu-label` and `data-oriel-menu-keys` are an item's icon, label and shortcut.
+
 ## `LiveLine`
 
 <Since v="0.1.0" />

@@ -4,10 +4,50 @@ import {
   useMemo,
   type ButtonHTMLAttributes,
   type ComponentType,
+  type HTMLAttributes,
+  type ReactElement,
   type ReactNode,
 } from 'react';
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { 'data-slot'?: string };
+
+export type TriggerProps = HTMLAttributes<HTMLElement> & { 'data-slot'?: string };
+
+export type TipLook = 'label' | 'note';
+
+export interface TipProps {
+  content: ReactNode;
+  children: ReactElement<TriggerProps>;
+  look: TipLook;
+  side: 'top' | 'bottom' | 'inline-end';
+}
+
+export interface CardProps {
+  content: ReactNode;
+  children: ReactElement<TriggerProps>;
+  side: 'inline-end' | 'bottom';
+}
+
+export interface MenuItem {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  keys?: string;
+  unavailable?: string;
+  onSelect: () => void;
+}
+
+export interface MenuGroup {
+  label?: string;
+  items: MenuItem[];
+}
+
+export interface MenuProps {
+  trigger: ReactElement<ButtonProps>;
+  groups: MenuGroup[];
+  align: 'start' | 'end';
+  side: 'top' | 'bottom';
+}
 
 export interface Highlighted {
   lines: { text: string; token?: string }[][];
@@ -24,6 +64,9 @@ export interface Host {
   portal: HTMLElement | null;
   Button: ComponentType<ButtonProps> | 'button';
   highlighter: Highlighter | null;
+  Tip: ComponentType<TipProps> | null;
+  Card: ComponentType<CardProps> | null;
+  Menu: ComponentType<MenuProps> | null;
 }
 
 const SAFE_SCHEMES = new Set(['http:', 'https:', 'mailto:']);
@@ -79,6 +122,9 @@ export const webHost: Host = {
   portal: null,
   Button: 'button',
   highlighter: null,
+  Tip: null,
+  Card: null,
+  Menu: null,
 };
 
 const HostContext = createContext<Host>(webHost);

@@ -104,6 +104,9 @@ its web default, and a provider inside another changes only what it names.
 | `portal`      | `HTMLElement` or `null`                           | `null`: the component's own place | Where popups render; give one when a parent clips with `overflow` or a transform |
 | `Button`      | a component, or `'button'`                        | `'button'`                        | The button every component renders                                               |
 | `highlighter` | a highlighter, or `null`                          | `null`: code is drawn plain       | Colours code                                                                     |
+| `Tip`         | a component, or `null`                            | `null`: Oriel's own tip           | Draws a tip for a control: a label or a note                                     |
+| `Card`        | a component, or `null`                            | `null`: Oriel's own card          | Draws the card a control shows on hover and focus                                |
+| `Menu`        | a component, or `null`                            | `null`: Oriel's own menu          | Draws the menu a control opens                                                   |
 
 ```tsx title="main.tsx"
 <HostProvider host={{ openLink: (href) => shell.openExternal(href) }}>
@@ -120,6 +123,118 @@ link or an image to the host.
 
 ```ts title="links.ts"
 safeHref('javascript:alert(1)');
+```
+
+### Tips, cards and menus
+
+<Since v="unreleased" />
+
+Oriel ships no generic controls. A component that needs a tip, a card or a menu asks the host for one, so an app that
+uses shadcn's `Tooltip`, `HoverCard` and `DropdownMenu` shows its own. Without them, Oriel draws its own:
+
+- A tip or a card shows on hover and on keyboard focus, and Escape hides it. It renders in place, so a parent that
+  scrolls or has `overflow: hidden` clips it: an app with a scrolling sidebar gives the host a `Card`.
+- A menu opens in the browser's popover layer, where nothing clips it, and CSS anchor positioning places it under its
+  trigger where the browser has it. Escape, a click outside or a Tab past its last item closes it.
+
+A `Tip` gets `TipProps`:
+
+| Prop       | Type                                  | What it is                                                     |
+| ---------- | ------------------------------------- | -------------------------------------------------------------- |
+| `content`  | `ReactNode`                           | What the tip shows                                             |
+| `children` | one element                           | The control it belongs to                                      |
+| `look`     | `TipLook`: `'label'` or `'note'`      | A name the control already says, or a sentence that adds to it |
+| `side`     | `'top'`, `'bottom'` or `'inline-end'` | Where it opens                                                 |
+
+A `label` repeats the control's own name, so a screen reader hears it once. For a `note`, Oriel keeps the sentence in
+the page and describes the control with it, so a host's tip only has to draw it. A `Card` gets `CardProps`: `content`,
+`children` and `side` (`'inline-end'` or `'bottom'`). A card shows what a control leads to and is not read out, so it
+holds no links or buttons, and nothing that the page the control opens doesn't also say.
+
+A `Menu` gets `MenuProps`:
+
+| Prop      | Type                  | What it is                                    |
+| --------- | --------------------- | --------------------------------------------- |
+| `trigger` | one button element    | The control that opens it                     |
+| `groups`  | `MenuGroup[]`         | Its items in groups, each `{ label?, items }` |
+| `align`   | `'start'` or `'end'`  | Which edge of the trigger it lines up to      |
+| `side`    | `'top'` or `'bottom'` | Where it opens                                |
+
+A `MenuItem` is `{ id, label, icon?, keys?, unavailable?, onSelect }`. `keys` names a shortcut to show. `unavailable`
+says why the item can't be chosen now: the item stays in the menu with its reason, and choosing it does nothing.
+
+The sides are Base UI's, so a wrapper for shadcn on Base UI passes them straight through. This one draws Oriel's tips:
+
+```tsx title="oriel-host.tsx"
+import type { TipProps } from '@kurvball/oriel';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+
+export function Tip({ content, children, side }: TipProps) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={children} />
+      <TooltipContent side={side}>{content}</TooltipContent>
+    </Tooltip>
+  );
+}
+```
+
+A menu maps each group to a `DropdownMenuGroup`, with a separator between groups, and an unavailable item to a disabled
+one, which Base UI keeps focusable:
+
+```tsx title="oriel-host.tsx"
+import { Fragment } from 'react';
+import type { MenuProps } from '@kurvball/oriel';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+
+export function Menu({ trigger, groups, align, side }: MenuProps) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={trigger} />
+      <DropdownMenuContent align={align} side={side}>
+        {groups.map((group, at) => (
+          <Fragment key={at}>
+            {at > 0 && <DropdownMenuSeparator />}
+            <DropdownMenuGroup>
+              {group.label && <DropdownMenuLabel>{group.label}</DropdownMenuLabel>}
+              {group.items.map((item) => (
+                <DropdownMenuItem
+                  key={item.id}
+                  disabled={item.unavailable !== undefined}
+                  onClick={item.unavailable === undefined ? item.onSelect : undefined}
+                >
+                  {item.icon}
+                  {item.label}
+                  {item.unavailable !== undefined && <span>{item.unavailable}</span>}
+                  {item.keys && <DropdownMenuShortcut>{item.keys}</DropdownMenuShortcut>}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+          </Fragment>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+```
+
+The app hands all three to Oriel, with a `Card` that wraps `HoverCard` the same way. Each passes the props and the `ref`
+it is given on to the element it draws, since Oriel gives the control its description and a menu's trigger its own
+handlers through them:
+
+```tsx title="main.tsx"
+<HostProvider host={{ Tip, Card, Menu }}>
+  <App />
+</HostProvider>
 ```
 
 ## `createHighlighter`

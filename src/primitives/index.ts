@@ -23,4 +23,11 @@ export {
   type Highlighter,
   type Host,
   type HostProviderProps,
+  type CardProps,
+  type MenuGroup,
+  type MenuItem,
+  type MenuProps,
+  type TipLook,
+  type TipProps,
+  type TriggerProps,
 } from './host.tsx';
