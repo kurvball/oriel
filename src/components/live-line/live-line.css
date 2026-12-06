@@ -14,7 +14,7 @@
     height: 0.5rem;
     border-radius: 50%;
     background: var(--oriel-working);
-    animation: oriel-pulse 1.6s ease-in-out infinite;
+    animation: oriel-pulse var(--oriel-duration-breathe) ease-in-out infinite;
   }
 
   [data-slot='live-line'][data-state='waiting'] [data-slot='live-line-mark'] {

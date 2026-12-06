@@ -47,6 +47,7 @@ export function ThemeControls() {
         options={[
           { value: 'normal', label: 'Normal' },
           { value: 'large', label: 'Large' },
+          { value: 'dense', label: 'Dense' },
         ]}
       />
       <label>

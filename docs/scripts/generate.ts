@@ -233,23 +233,26 @@ const cssName = (path: string[]): string =>
     ? `--${path.slice(2).join('-')}`
     : path[0] === 'color'
       ? `--oriel-${path.slice(2).join('-')}`
-      : `--oriel-${path.join('-')}`;
+      : path[0] === 'shadcn'
+        ? `--${path.slice(1).join('-')}`
+        : `--oriel-${path.join('-')}`;
 
 export function tokensPage(): string[] {
   const read = (name: string) =>
     JSON.parse(readFileSync(join(ROOT, 'src/tokens', `${name}.tokens.json`), 'utf8')) as Group;
   const names = [...leaves(read('light')), ...leaves(read('base'))].map(cssName);
   return [
-    'Every custom property `tokens.css` defines. The base colours take shadcn’s names, so an app’s own theme wins; the',
-    'rest start with `--oriel-`. The theme attributes on the root switch their values.',
+    'Every custom property `tokens.css` defines. The base colours and `--radius` take shadcn’s names, so an app’s own',
+    'theme wins and shadcn’s components take Oriel’s look; the rest start with `--oriel-`. The theme attributes on the',
+    'root switch their values.',
     '',
     '| Attribute | Values | Switches |',
     '| --- | --- | --- |',
     "| `data-theme` | `light`, `dark` | Every colour. Without it, the operating system's scheme decides. |",
     '| `data-contrast` | `more` | Muted text, borders and inputs, to the text colour |',
     '| `data-density` | `compact` | The space scale |',
-    '| `data-text-scale` | `large` | The text scale |',
-    '| `data-motion` | `reduced` | Every loop stands still, as under the reduced-motion setting |',
+    '| `data-text-scale` | `large`, `dense` | The text scale: larger, or denser for a desktop app |',
+    '| `data-motion` | `reduced` | Every loop stands still and every transition takes no time, as under the reduced-motion setting |',
     '',
     '| Custom property | Added in |',
     '| --- | --- |',

@@ -19,7 +19,7 @@
   [data-slot='state-view'][data-kind='generating'] [data-slot='state-view-mark'],
   [data-slot='state-view'][data-kind='recovery'] [data-slot='state-view-mark'] {
     background: var(--oriel-working);
-    animation: oriel-pulse 1.6s ease-in-out infinite;
+    animation: oriel-pulse var(--oriel-duration-breathe) ease-in-out infinite;
   }
 
   [data-slot='state-view'][data-kind='failure'] [data-slot='state-view-mark'] {

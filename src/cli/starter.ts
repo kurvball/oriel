@@ -113,7 +113,7 @@ export function tokensText(): string {
   throw new Error("Oriel's tokens.css is missing from its package.");
 }
 
-const OWN = /^--oriel-(?!space-|radius-|text-|line-|target-)[a-z0-9-]+$/;
+const OWN = /^--oriel-(?!space-|radius-|text-|line-|target-|duration-|ease-)[a-z0-9-]+$/;
 
 export function tokensIn(text: string, header: string): [string, string][] {
   const lines = text.split('\n');
@@ -150,7 +150,7 @@ export function themeFile(tokens: string, classDark: boolean): string {
         ...block("[data-theme='dark']", dark),
       ];
   return [
-    "/* Oriel's colours and fonts, light and dark. Change any of them: these win over Oriel's defaults. */",
+    "/* Oriel's colours, shadows and fonts, light and dark. Change any of them: these win over Oriel's defaults. */",
     '',
     ...lines,
     '',
