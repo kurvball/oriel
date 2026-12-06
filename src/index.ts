@@ -38,3 +38,4 @@ export * from './components/work-link-group/index.ts';
 export * from './components/needs-banner/index.ts';
 export * from './components/status-banner/index.ts';
 export * from './components/key-field/index.ts';
+export * from './components/notification-card/index.ts';

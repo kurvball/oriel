@@ -424,6 +424,26 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `key-field-cancel`   | `button`                   | Cancel                                                                                        |
 | `key-field-save`     | `button`                   | Save the key                                                                                  |
 
+## `NotificationCard`
+
+<Since v="unreleased" />
+
+| Slot                        | Element                                    | What it holds                                                                                                  |
+| --------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `notification-card`         | `div`                                      | The card. `data-follows` when its main part is a button, and `data-unavailable` when it can't be followed now. |
+| `notification-card-mark`    | `span`                                     | The app's mark                                                                                                 |
+| `notification-card-body`    | `span`                                     | What it says                                                                                                   |
+| `notification-card-head`    | `span`                                     | The app's name and when                                                                                        |
+| `notification-card-app`     | `span`                                     | The app's name                                                                                                 |
+| `notification-card-time`    | `time`, or `span` without `at`             | When                                                                                                           |
+| `notification-card-main`    | `button`, or `span` with nothing to follow | The work and what it needs. As a button, it covers the whole card but Dismiss.                                 |
+| `notification-card-title`   | `span`                                     | The work it is about                                                                                           |
+| `notification-card-text`    | `span`                                     | What it needs                                                                                                  |
+| `notification-card-waits`   | `span`                                     | What waits on it                                                                                               |
+| `notification-card-why`     | `span`                                     | Why it can't be followed now                                                                                   |
+| `notification-card-go`      | `span`                                     | The arrow that says it can be followed, hidden while it can't                                                  |
+| `notification-card-dismiss` | `button`                                   | Dismiss                                                                                                        |
+
 ## `ProseDiff`
 
 <Since v="0.3.0" />

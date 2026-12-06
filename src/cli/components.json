@@ -3182,6 +3182,154 @@
     "docs": "https://oriel.kurvball.ca/reference/components/decisions/#keyfield"
   },
   {
+    "name": "NotificationCard",
+    "group": "Decisions",
+    "summary": "A notification as the computer shows one: the app's mark and name, when, the work it is about, what it needs, and what waits on it.",
+    "description": "A notification as the computer shows one: the app's mark and name, when, the work it is about, what it needs, and what waits on it. Pressed, it follows `onFollow` to the exact need. Put it in the app's own toast or list; it draws no container, timer or live region of its own. Its button holds the work and what it needs, so its name is the words on it, and covers the whole card but Dismiss; the app, when, and what waits describe it, so tabbing through a list of them reads each by its work first. With `unavailable`, it stays in place, out of reach, and says why on the card. Without `onFollow` or `unavailable`, it is text, not a button.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<NotificationCard\n  app=\"Agent desk\"\n  title=\"Saved carts\"\n  text=\"Approve step 2’s plan\"\n  waits=\"Step 3 waits on it\"\n  time=\"9:03\"\n  at=\"2026-01-15T09:03:00Z\"\n  onFollow={() => open(need)}\n  onDismiss={() => dismiss(need)}\n/>",
+    "props": [
+      {
+        "name": "app",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The app's name"
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "default": "the name's first letter",
+        "required": false,
+        "since": "unreleased",
+        "does": "The app's mark"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The work it is about"
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "What it needs"
+      },
+      {
+        "name": "waits",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What waits on it"
+      },
+      {
+        "name": "time",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "When, as the app writes it"
+      },
+      {
+        "name": "at",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "When, as an ISO time; without it, `time` is text"
+      },
+      {
+        "name": "onFollow",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Makes it a button that goes to what it is about"
+      },
+      {
+        "name": "unavailable",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why it can't be followed now"
+      },
+      {
+        "name": "onDismiss",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows a button that dismisses it"
+      },
+      {
+        "name": "words",
+        "type": "Partial<NotificationCardWords>",
+        "default": "NOTIFICATION_CARD_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "dismiss",
+        "default": "(title) => `Dismiss ${title}`"
+      }
+    ],
+    "slots": [
+      "notification-card-title",
+      "notification-card-text",
+      "notification-card",
+      "notification-card-mark",
+      "notification-card-body",
+      "notification-card-head",
+      "notification-card-app",
+      "notification-card-time",
+      "notification-card-main",
+      "notification-card-waits",
+      "notification-card-why",
+      "notification-card-go",
+      "notification-card-dismiss"
+    ],
+    "attributes": [
+      "data-follows",
+      "data-unavailable"
+    ],
+    "states": [
+      {
+        "name": "Needs",
+        "page": "#/c/notification-card/needs"
+      },
+      {
+        "name": "Unavailable",
+        "page": "#/c/notification-card/unavailable"
+      },
+      {
+        "name": "Plain",
+        "page": "#/c/notification-card/plain"
+      },
+      {
+        "name": "NothingToFollow",
+        "page": "#/c/notification-card/nothing-to-follow"
+      },
+      {
+        "name": "LongWords",
+        "page": "#/c/notification-card/long-words"
+      }
+    ],
+    "page": "#/c/notification-card",
+    "docs": "https://oriel.kurvball.ca/reference/components/decisions/#notificationcard"
+  },
+  {
     "name": "SelectionAsk",
     "group": "Decisions",
     "summary": "Wraps text so a person can select words in it and ask about them: a popover anchored to the selection quotes it and takes a question.",
