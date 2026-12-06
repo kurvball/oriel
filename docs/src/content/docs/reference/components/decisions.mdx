@@ -1,6 +1,6 @@
 ---
 title: Decisions
-description: 'The components where a person decides: an ask, a row of one, the list across runs, the decided trail, what needs the person now, a key to give, a notification, and asking about selected words.'
+description: 'The components where a person decides: an ask, a row of one, the list across runs, the decided trail, what needs the person now, what needs them across sessions, a key to give, a notification, and asking about selected words.'
 type: reference
 ---
 
@@ -307,6 +307,65 @@ Without `onFollow` or `unavailable`, it is text, not a button.
 | Word      | Default                             |
 | --------- | ----------------------------------- |
 | `dismiss` | `` (title) => `Dismiss ${title}` `` |
+
+## `NeedsInbox`
+
+<Since v="unreleased" />
+
+What needs the person across sessions, one row for each session: the app picks the need that blocks the most in each,
+and gives each a unique `id`. Rows are grouped by
+what waiting blocks (`stopped`: nothing moves; `held`: held until the person answers; `ahead`: goes ahead unless they
+say), and in each group what has waited longest comes first, by `since`; rows without one come after, in the order
+given. Each row is a button named by its ask and described by the session and its project, how long it has waited,
+why, what waiting costs and where it goes, so tabbing through the inbox reads each by what to do first. Pressed, it
+calls `onFollow` with the need's `id`, for the app to open the session on that need or the try it is about. With
+`unavailable`, a row stays in place, out of reach, and says why. Without `onFollow`, the rows are text, and a row out of
+reach still says why.
+
+The heading says how many sessions need the person, or that nothing does, in a status that stays in place, so a screen
+reader hears the count change. A need whose `weight` is none of the three is left out, and out of the count. The inbox draws no page around it: put it in the app's own page or pane.
+
+```tsx title="Inbox.tsx"
+<NeedsInbox
+  needs={[
+    {
+      id: 'checkout',
+      ask: 'OK phase 2’s plan',
+      weight: 'held',
+      session: 'Checkout path',
+      project: 'Corner shop',
+      why: 'Its plan is written',
+      cost: 'Phases 2 and 3 wait on it',
+      since: '2026-01-15T09:12:00Z',
+      waited: 'since 9:12',
+      goes: 'Open',
+    },
+  ]}
+  onFollow={(id) => openNeed(id)}
+/>
+```
+
+An `InboxNeed` is `{ id, ask, weight, session, project?, icon?, why?, cost?, since?, waited?, goes?, unavailable? }`.
+`weight` is an `InboxWeight`; `since` is an ISO time or milliseconds, for the order and the row's `time`, and one
+that isn't a time counts as none; `waited` is
+how long, as the app writes it, after the `waited` word; `goes` is where the row goes, shown at its end; `icon` is the
+session's kind.
+
+| Prop       | Type                       | Default             | Added in                 | What it does                                    |
+| ---------- | -------------------------- | ------------------- | ------------------------ | ----------------------------------------------- |
+| `needs`    | `InboxNeed[]`              | none: required      | <Since v="unreleased" /> | One need for each session that needs the person |
+| `onFollow` | `(id: string) => void`     | none                | <Since v="unreleased" /> | Makes each row a button that goes to its need   |
+| `level`    | `2 \| 3 \| 4 \| 5`         | `2`                 | <Since v="unreleased" /> | The heading's level; the groups' is one below   |
+| `words`    | `Partial<NeedsInboxWords>` | `NEEDS_INBOX_WORDS` | <Since v="unreleased" /> | The words it shows                              |
+
+| Word         | Default                                                                                             |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| `title`      | `` (count) => `${count} sessions need you` ``, `1 session needs you` for one                        |
+| `about`      | `What blocks the most work comes first, then what has waited longest. Each opens on what it needs.` |
+| `groups`     | `Nothing moves until you answer`, `Held until you answer`, `Goes ahead unless you say`              |
+| `waited`     | `` (since) => `Waiting ${since}` ``                                                                 |
+| `empty`      | `Nothing needs you`                                                                                 |
+| `emptyAbout` | `Every session goes on without you for now. What needs you shows here.`                             |
 
 ## `SelectionAsk`
 

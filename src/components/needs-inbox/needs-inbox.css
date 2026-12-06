@@ -1,0 +1,215 @@
+@layer oriel {
+  [data-slot='needs-inbox'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-5);
+    min-width: 0;
+    color: var(--foreground);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='needs-inbox-head'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+  }
+
+  [data-slot='needs-inbox'][data-empty] [data-slot='needs-inbox-head'] {
+    align-items: center;
+    padding-block: var(--oriel-space-6);
+    text-align: center;
+  }
+
+  [data-slot='needs-inbox-none'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-block-end: var(--oriel-space-2);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--oriel-done) 16%, transparent);
+    color: var(--oriel-done);
+  }
+
+  [data-slot='needs-inbox-title'] {
+    margin: 0;
+    font-size: var(--oriel-text-lg);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='needs-inbox-about'] {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='needs-inbox-group'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-2);
+  }
+
+  [data-slot='needs-inbox-heading'] {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  [data-slot='needs-inbox-items'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-slot='needs-inbox-item'] {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--oriel-space-3);
+    padding: var(--oriel-space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--oriel-radius-lg);
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+
+  [data-slot='needs-inbox-item']:has(button[data-slot='needs-inbox-ask']:hover:not([aria-disabled='true'])) {
+    border-color: var(--ring);
+  }
+
+  button[data-slot='needs-inbox-ask']:hover:not([aria-disabled='true']) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  [data-slot='needs-inbox-mark'] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.25rem;
+  }
+
+  [data-slot='needs-inbox-body'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='needs-inbox-ask'] {
+    color: var(--oriel-waiting-ink);
+    font-weight: 600;
+  }
+
+  button[data-slot='needs-inbox-ask'] {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  button[data-slot='needs-inbox-ask']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--oriel-radius-lg);
+  }
+
+  button[data-slot='needs-inbox-ask']:focus-visible {
+    outline: none;
+  }
+
+  button[data-slot='needs-inbox-ask']:focus-visible::after {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button[data-slot='needs-inbox-ask'][aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  [data-slot='needs-inbox-item'][data-unavailable] [data-slot='needs-inbox-ask'] {
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='needs-inbox-waited'],
+  [data-slot='needs-inbox-detail'],
+  [data-slot='needs-inbox-where'],
+  [data-slot='needs-inbox-unavailable'] {
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='needs-inbox-where'] {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--oriel-space-1);
+    min-width: 0;
+  }
+
+  [data-slot='needs-inbox-icon'] {
+    display: inline-flex;
+  }
+
+  [data-slot='needs-inbox-session'] {
+    color: var(--foreground);
+    font-weight: 500;
+  }
+
+  [data-slot='needs-inbox-unavailable'] {
+    margin-block-start: var(--oriel-space-1);
+  }
+
+  [data-slot='needs-inbox-go'] {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: var(--oriel-space-1);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+    white-space: nowrap;
+  }
+
+  [data-slot='needs-inbox-item'][data-unavailable] [data-slot='needs-inbox-go'] {
+    visibility: hidden;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='needs-inbox-item'] {
+      border-color: CanvasText;
+    }
+
+    [data-slot='needs-inbox-ask'] {
+      color: CanvasText;
+    }
+
+    button[data-slot='needs-inbox-ask'] {
+      color: LinkText;
+    }
+
+    [data-slot='needs-inbox-item'][data-unavailable] [data-slot='needs-inbox-ask'] {
+      color: GrayText;
+    }
+
+    [data-slot='needs-inbox-item']:has(
+      button[data-slot='needs-inbox-ask']:hover:not([aria-disabled='true'])
+    ) {
+      border-color: Highlight;
+    }
+
+    [data-slot='needs-inbox-none'] {
+      border: 1px solid CanvasText;
+    }
+  }
+}
