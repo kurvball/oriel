@@ -85,3 +85,28 @@ export function EyeMark() {
     </svg>
   );
 }
+
+export function BackMark() {
+  return (
+    <svg {...box} aria-hidden="true" focusable="false">
+      <path d="M9.5 4L5.5 8l4 4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function ForwardMark() {
+  return (
+    <svg {...box} aria-hidden="true" focusable="false">
+      <path d="M6.5 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function ReloadMark() {
+  return (
+    <svg {...box} aria-hidden="true" focusable="false">
+      <path d="M12.5 8a4.5 4.5 0 1 1-1.3-3.2" strokeLinecap="round" />
+      <path d="M12.5 3v2.5H10" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

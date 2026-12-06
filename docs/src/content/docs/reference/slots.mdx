@@ -19,7 +19,8 @@ Slots and attributes are public API. Renaming or removing one is a major release
 
 Oriel sets no style inline. Text that speaks only to screen readers (`thread-announce`, `code-block-status`,
 `state-view-status`, `failure-status`, `selection-ask-status`, `document-status`, `changed-areas-summary`,
-`comparison-areas`, `differences-label`, `differences-word`, `text-diff-word`) carries `data-oriel-hidden`, and Oriel's stylesheet hides
+`comparison-areas`, `differences-label`, `differences-word`, `text-diff-word`, `try-frame-modes-label`,
+`try-frame-address-label`, `try-frame-status`) carries `data-oriel-hidden`, and Oriel's stylesheet hides
 it visually. An app that leaves the stylesheet out hides it with its own rule:
 
 ```css title="app.css"
@@ -443,6 +444,29 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `notification-card-why`     | `span`                                     | Why it can't be followed now                                                                                   |
 | `notification-card-go`      | `span`                                     | The arrow that says it can be followed, hidden while it can't                                                  |
 | `notification-card-dismiss` | `button`                                   | Dismiss                                                                                                        |
+
+## `TryFrame`
+
+<Since v="unreleased" />
+
+| Slot                      | Element    | What it holds                                                                                       |
+| ------------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| `try-frame`               | `section`  | The frame, named by what is tried. `data-kind` and `data-mode`.                                     |
+| `try-frame-bar`           | `div`      | Its bar                                                                                             |
+| `try-frame-moves`         | `span`     | Back, Forward and Reload                                                                            |
+| `try-frame-back`          | `button`   | Back                                                                                                |
+| `try-frame-forward`       | `button`   | Forward                                                                                             |
+| `try-frame-reload`        | `button`   | Reload                                                                                              |
+| `try-frame-modes`         | `fieldset` | The modes                                                                                           |
+| `try-frame-modes-label`   | `legend`   | Their label, visually hidden                                                                        |
+| `try-frame-mode`          | `label`    | One mode, around its radio. `data-mode`; the radio is `aria-disabled` when the mode can't be shown. |
+| `try-frame-address`       | `span`     | The address                                                                                         |
+| `try-frame-address-label` | `span`     | Its label, visually hidden                                                                          |
+| `try-frame-address-text`  | `code`     | The address itself                                                                                  |
+| `try-frame-tools`         | `span`     | The app's tools                                                                                     |
+| `try-frame-why`           | `ul`       | Why each mode out of reach can't be shown, one `li` each with `data-mode`                           |
+| `try-frame-status`        | `p`        | Says it is loading, visually hidden; it mounts empty, then fills                                    |
+| `try-frame-view`          | `div`      | What the mode shows. `aria-busy` while loading.                                                     |
 
 ## `ProseDiff`
 
