@@ -8,6 +8,9 @@ allowBuilds:
   # Astro's image service. The docs use no images it would process, and its binary ships prebuilt.
   sharp: false
 
+overrides:
+  '@kurvball/acta': file:vendor/kurvball-acta-1.0.0.tgz
+
 minimumReleaseAgeExclude:
   - prettier@3.10.2
   - '@kurvball/rehearse@1.12.0'

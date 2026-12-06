@@ -57,11 +57,11 @@ With npm, `npm install @kurvball/oriel`. Oriel needs React 19, and Node 22.18 or
 Each version is published by Oriel's release workflow with
 [provenance](https://docs.npmjs.com/generating-provenance-statements): its
 [npm page](https://www.npmjs.com/package/@kurvball/oriel) names the commit and the workflow run that built it. Each is
-also a [GitHub Release](https://github.com/kurvball/oriel/releases) with the same tarball attached.
+also a [GitHub Release](https://github.com/kurvball/oriel/releases) with the package's tarball attached; versions up to
+1.12.1 are there only.
 
 Oriel carries Acta, the record it draws, inside its own package (`bundleDependencies`), so Acta comes with it rather
-than as a package of its own. npm and pnpm install it that way, and the smoke test proves it; other package managers
-aren't tested.
+than as a package of its own. npm and pnpm install it that way; other package managers aren't tested.
 
 ## The name
 

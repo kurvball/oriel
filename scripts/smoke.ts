@@ -96,6 +96,11 @@ function smoke(): void {
       readFileSync(join(installed, 'node_modules', '@kurvball', 'acta', 'package.json'), 'utf8'),
     ) as { version: string };
     assert.match(acta.version, /^\d+\.\d+\.\d+$/, 'the package carries Acta inside it');
+    const shipped = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+    const local = Object.entries(shipped.dependencies).filter(([, spec]) => !/^[\d^~]/.test(spec));
+    assert.deepEqual(local, [], 'every dependency is a version range, which pnpm accepts from a registry');
     const leaked = walk(join(installed, 'dist')).filter((file) => LEFT_OUT.test(file));
     assert.deepEqual(leaked, [], 'stories, tests and reach scripts stay out of the package');
     const styles = readFileSync(join(installed, 'dist/styles.css'), 'utf8');
