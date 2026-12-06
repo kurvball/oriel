@@ -202,7 +202,7 @@ A `Doing` has an `id`, `who` is at work, `what` they do, and `since`, an ISO tim
 
 ## `UsageWindow`
 
-<Since v="unreleased" />
+<Since v="1.11.0" />
 
 One usage window of a subscription the agents run on, such as five hours or a week: its name, how much of it is used,
 when it resets, and where agents stop, short of the whole window, to keep the rest for the person. Near the limit, once
@@ -221,14 +221,14 @@ what agents may use: of `stop`, or of the whole window without one. A `near` tha
 The meter reads the window's name and how much is used. The state beside it, and when it resets, where agents stop and
 what is kept for the person, are text that a screen reader reads as well; the last three are joined by `apart`.
 
-| Prop     | Type                        | Default              | Added in                 | What it does                                         |
-| -------- | --------------------------- | -------------------- | ------------------------ | ---------------------------------------------------- |
-| `name`   | string                      | none: required       | <Since v="unreleased" /> | The window's name, and the meter's                   |
-| `used`   | number                      | none: required       | <Since v="unreleased" /> | The share of the window used, from 0 to 1            |
-| `resets` | string                      | none                 | <Since v="unreleased" /> | When it resets, as the app writes it                 |
-| `stop`   | number                      | none                 | <Since v="unreleased" /> | Where agents stop, as a share of the window          |
-| `near`   | number                      | `0.85`               | <Since v="unreleased" /> | The share of what agents may use that counts as near |
-| `words`  | `Partial<UsageWindowWords>` | `USAGE_WINDOW_WORDS` | <Since v="unreleased" /> | The words it shows                                   |
+| Prop     | Type                        | Default              | Added in             | What it does                                         |
+| -------- | --------------------------- | -------------------- | -------------------- | ---------------------------------------------------- |
+| `name`   | string                      | none: required       | <Since v="1.11.0" /> | The window's name, and the meter's                   |
+| `used`   | number                      | none: required       | <Since v="1.11.0" /> | The share of the window used, from 0 to 1            |
+| `resets` | string                      | none                 | <Since v="1.11.0" /> | When it resets, as the app writes it                 |
+| `stop`   | number                      | none                 | <Since v="1.11.0" /> | Where agents stop, as a share of the window          |
+| `near`   | number                      | `0.85`               | <Since v="1.11.0" /> | The share of what agents may use that counts as near |
+| `words`  | `Partial<UsageWindowWords>` | `USAGE_WINDOW_WORDS` | <Since v="1.11.0" /> | The words it shows                                   |
 
 | Word     | Default                                            |
 | -------- | -------------------------------------------------- |
@@ -240,7 +240,7 @@ what is kept for the person, are text that a screen reader reads as well; the la
 
 ## `UsageMeter`
 
-<Since v="unreleased" />
+<Since v="1.11.0" />
 
 How much of something is used, as a bar: a `meter` named by `label`, its value as a percent and in words, the bar in one
 colour by `state`, and a mark at `mark`. `UsageWindow` draws one; an app draws others, such as each agent's share.
@@ -256,14 +256,14 @@ the state, joined by `told`. In right-to-left text the bar fills from the right.
 
 A `UsageState` is `under`, `near`, `stopped` or `full`.
 
-| Prop        | Type                       | Default                       | Added in                 | What it does                                  |
-| ----------- | -------------------------- | ----------------------------- | ------------------------ | --------------------------------------------- |
-| `value`     | number                     | none: required                | <Since v="unreleased" /> | The share used, from 0 to 1                   |
-| `label`     | string                     | none: required                | <Since v="unreleased" /> | The meter's name                              |
-| `valueText` | string                     | the `used` word and the state | <Since v="unreleased" /> | Its value in words                            |
-| `mark`      | number                     | none                          | <Since v="unreleased" /> | Where to draw a mark, as a share of the whole |
-| `state`     | `UsageState`               | `under`                       | <Since v="unreleased" /> | The bar's colour, and the state it reads      |
-| `words`     | `Partial<UsageMeterWords>` | `USAGE_METER_WORDS`           | <Since v="unreleased" /> | The words it shows                            |
+| Prop        | Type                       | Default                       | Added in             | What it does                                  |
+| ----------- | -------------------------- | ----------------------------- | -------------------- | --------------------------------------------- |
+| `value`     | number                     | none: required                | <Since v="1.11.0" /> | The share used, from 0 to 1                   |
+| `label`     | string                     | none: required                | <Since v="1.11.0" /> | The meter's name                              |
+| `valueText` | string                     | the `used` word and the state | <Since v="1.11.0" /> | Its value in words                            |
+| `mark`      | number                     | none                          | <Since v="1.11.0" /> | Where to draw a mark, as a share of the whole |
+| `state`     | `UsageState`               | `under`                       | <Since v="1.11.0" /> | The bar's colour, and the state it reads      |
+| `words`     | `Partial<UsageMeterWords>` | `USAGE_METER_WORDS`           | <Since v="1.11.0" /> | The words it shows                            |
 
 | Word     | Default                                            |
 | -------- | -------------------------------------------------- |

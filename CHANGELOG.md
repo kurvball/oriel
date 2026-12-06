@@ -2,6 +2,14 @@
 
 Every version of Oriel, newest first.
 
+## 1.11.0
+
+_Released 2026-12-06._
+
+### Minor Changes
+
+- `UsageWindow` and `UsageMeter`. `UsageWindow` shows one usage window of a subscription the agents run on: its name, how much is used, when it resets, and where agents stop to keep the rest for the person, saying near the limit, stopped or used up in words as well as colour (`UsageState`, `stateOfUsage`). `UsageMeter` is its bar: a `meter` with its value in numbers and words, its state in words and colour, and a mark where agents stop.
+
 ## 1.10.0
 
 _Released 2026-12-06._
