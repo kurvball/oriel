@@ -14,7 +14,7 @@ anything.
 
 ## `TryFrame`
 
-<Since v="unreleased" />
+<Since v="1.7.0" />
 
 The frame around one try, as a browser draws a page: Back, Forward and Reload for a page, the mode to show, the address,
 the app's own tools, and under them what the app draws, such as its page in a webview, or a view of a call, a file or a
@@ -43,24 +43,24 @@ command for a file, a component for a piece.
 </TryFrame>
 ```
 
-| Prop           | Type                               | Default            | Added in                 | What it does                                               |
-| -------------- | ---------------------------------- | ------------------ | ------------------------ | ---------------------------------------------------------- |
-| `name`         | string                             | none: required     | <Since v="unreleased" /> | What is tried, as the frame's name                         |
-| `kind`         | `TryKind`                          | `'flow'`           | <Since v="unreleased" /> | What is tried, which names the address                     |
-| `mode`         | `TryMode`                          | none: required     | <Since v="unreleased" /> | The mode shown                                             |
-| `modes`        | `TryMode[]`                        | `['base', 'head']` | <Since v="unreleased" /> | The modes to choose from; one alone shows no choice        |
-| `onModeChange` | `(mode: TryMode) => void`          | none               | <Since v="unreleased" /> | Hears a mode chosen; without it, no choice shows           |
-| `unavailable`  | `Partial<Record<TryMode, string>>` | `{}`               | <Since v="unreleased" /> | Why a mode can't be shown                                  |
-| `address`      | string                             | none               | <Since v="unreleased" /> | The page's address, the call, the command or the component |
-| `onBack`       | `() => void`                       | none               | <Since v="unreleased" /> | Shows Back                                                 |
-| `onForward`    | `() => void`                       | none               | <Since v="unreleased" /> | Shows Forward                                              |
-| `onReload`     | `() => void`                       | none               | <Since v="unreleased" /> | Shows Reload, out of reach while loading                   |
-| `canGoBack`    | boolean                            | `true`             | <Since v="unreleased" /> | Keeps Back out of reach when false                         |
-| `canGoForward` | boolean                            | `true`             | <Since v="unreleased" /> | Keeps Forward out of reach when false                      |
-| `loading`      | boolean                            | `false`            | <Since v="unreleased" /> | Marks what it shows as busy, and says so                   |
-| `tools`        | `ReactNode`                        | none               | <Since v="unreleased" /> | The app's own tools, at the end of the bar                 |
-| `children`     | `ReactNode`                        | none               | <Since v="unreleased" /> | What the mode shows                                        |
-| `words`        | `Partial<TryFrameWords>`           | `TRY_FRAME_WORDS`  | <Since v="unreleased" /> | The words it shows                                         |
+| Prop           | Type                               | Default            | Added in            | What it does                                               |
+| -------------- | ---------------------------------- | ------------------ | ------------------- | ---------------------------------------------------------- |
+| `name`         | string                             | none: required     | <Since v="1.7.0" /> | What is tried, as the frame's name                         |
+| `kind`         | `TryKind`                          | `'flow'`           | <Since v="1.7.0" /> | What is tried, which names the address                     |
+| `mode`         | `TryMode`                          | none: required     | <Since v="1.7.0" /> | The mode shown                                             |
+| `modes`        | `TryMode[]`                        | `['base', 'head']` | <Since v="1.7.0" /> | The modes to choose from; one alone shows no choice        |
+| `onModeChange` | `(mode: TryMode) => void`          | none               | <Since v="1.7.0" /> | Hears a mode chosen; without it, no choice shows           |
+| `unavailable`  | `Partial<Record<TryMode, string>>` | `{}`               | <Since v="1.7.0" /> | Why a mode can't be shown                                  |
+| `address`      | string                             | none               | <Since v="1.7.0" /> | The page's address, the call, the command or the component |
+| `onBack`       | `() => void`                       | none               | <Since v="1.7.0" /> | Shows Back                                                 |
+| `onForward`    | `() => void`                       | none               | <Since v="1.7.0" /> | Shows Forward                                              |
+| `onReload`     | `() => void`                       | none               | <Since v="1.7.0" /> | Shows Reload, out of reach while loading                   |
+| `canGoBack`    | boolean                            | `true`             | <Since v="1.7.0" /> | Keeps Back out of reach when false                         |
+| `canGoForward` | boolean                            | `true`             | <Since v="1.7.0" /> | Keeps Forward out of reach when false                      |
+| `loading`      | boolean                            | `false`            | <Since v="1.7.0" /> | Marks what it shows as busy, and says so                   |
+| `tools`        | `ReactNode`                        | none               | <Since v="1.7.0" /> | The app's own tools, at the end of the bar                 |
+| `children`     | `ReactNode`                        | none               | <Since v="1.7.0" /> | What the mode shows                                        |
+| `words`        | `Partial<TryFrameWords>`           | `TRY_FRAME_WORDS`  | <Since v="1.7.0" /> | The words it shows                                         |
 
 A `TryKind` is `'flow'`, `'call'`, `'file'` or `'piece'`, and a `TryMode` is `'base'`, `'head'` or `'diff'`.
 
@@ -76,7 +76,7 @@ A `TryKind` is `'flow'`, `'call'`, `'file'` or `'piece'`, and a `TryMode` is `'b
 
 ## `TryList`
 
-<Since v="unreleased" />
+<Since v="1.7.0" />
 
 The tries to pick from, numbered, each marked with what the person said of it last. Each is a button named by its number,
 its name, its verdict and what was said, which its tip shows too, and the one shown is the current step. The verdicts are
@@ -90,12 +90,12 @@ those of Rehearse's stage.
 />
 ```
 
-| Prop      | Type                    | Default          | Added in                 | What it does            |
-| --------- | ----------------------- | ---------------- | ------------------------ | ----------------------- |
-| `tries`   | `TryItem[]`             | none: required   | <Since v="unreleased" /> | The tries, in order     |
-| `current` | string                  | none             | <Since v="unreleased" /> | The id of the one shown |
-| `onPick`  | `(id: string) => void`  | none: required   | <Since v="unreleased" /> | Shows the one picked    |
-| `words`   | `Partial<TryListWords>` | `TRY_LIST_WORDS` | <Since v="unreleased" /> | The words it shows      |
+| Prop      | Type                    | Default          | Added in            | What it does            |
+| --------- | ----------------------- | ---------------- | ------------------- | ----------------------- |
+| `tries`   | `TryItem[]`             | none: required   | <Since v="1.7.0" /> | The tries, in order     |
+| `current` | string                  | none             | <Since v="1.7.0" /> | The id of the one shown |
+| `onPick`  | `(id: string) => void`  | none: required   | <Since v="1.7.0" /> | Shows the one picked    |
+| `words`   | `Partial<TryListWords>` | `TRY_LIST_WORDS` | <Since v="1.7.0" /> | The words it shows      |
 
 A `TryItem` has an `id`, a `name`, its `kind`, its `verdict`, and `works`: `true` when the person said it works, `false`
 when they said it doesn't, and none before they said. A `TryVerdict` is `'same'`, `'said'`, `'unsaid'`, `'new'` or
@@ -112,7 +112,7 @@ when they said it doesn't, and none before they said. A `TryVerdict` is `'same'`
 
 ## `TryAnswer`
 
-<Since v="unreleased" />
+<Since v="1.7.0" />
 
 Whether a try works, in the person's words, and the tries before it. Works and Doesn't work are pressed buttons; Save
 stays out of reach until one is pressed, and while `unavailable` says why. `onAnswer` gets `{ works, note }`, the note
@@ -132,13 +132,13 @@ An answer belongs to one try: give each try its own `key`, as below, so a note b
 />
 ```
 
-| Prop          | Type                                                            | Default            | Added in                 | What it does                                             |
-| ------------- | --------------------------------------------------------------- | ------------------ | ------------------------ | -------------------------------------------------------- |
-| `tries`       | `TryRecord[]`                                                   | `[]`               | <Since v="unreleased" /> | Earlier tries, newest first                              |
-| `onAnswer`    | `(answer: TryAnswerGiven) => TryRefusal \| Promise<TryRefusal>` | none: required     | <Since v="unreleased" /> | Saves the answer, and says why it was refused, if it was |
-| `unavailable` | string                                                          | none               | <Since v="unreleased" /> | Why an answer can't be saved now                         |
-| `level`       | `2` to `6`                                                      | `3`                | <Since v="unreleased" /> | The level of the earlier tries' heading                  |
-| `words`       | `Partial<TryAnswerWords>`                                       | `TRY_ANSWER_WORDS` | <Since v="unreleased" /> | The words it shows                                       |
+| Prop          | Type                                                            | Default            | Added in            | What it does                                             |
+| ------------- | --------------------------------------------------------------- | ------------------ | ------------------- | -------------------------------------------------------- |
+| `tries`       | `TryRecord[]`                                                   | `[]`               | <Since v="1.7.0" /> | Earlier tries, newest first                              |
+| `onAnswer`    | `(answer: TryAnswerGiven) => TryRefusal \| Promise<TryRefusal>` | none: required     | <Since v="1.7.0" /> | Saves the answer, and says why it was refused, if it was |
+| `unavailable` | string                                                          | none               | <Since v="1.7.0" /> | Why an answer can't be saved now                         |
+| `level`       | `2` to `6`                                                      | `3`                | <Since v="1.7.0" /> | The level of the earlier tries' heading                  |
+| `words`       | `Partial<TryAnswerWords>`                                       | `TRY_ANSWER_WORDS` | <Since v="1.7.0" /> | The words it shows                                       |
 
 A `TryRecord` has `works`, a `note`, the `mode` it was tried in, `at`, an ISO time, and the `person` who tried it. A
 `TryAnswerGiven` is `{ works, note }`, and a `TryRefusal` is why the answer was refused, a string, or nothing.
@@ -161,7 +161,7 @@ A `TryRecord` has `works`, a `note`, the `mode` it was tried in, `at`, an ISO ti
 
 ## `TryFailures`
 
-<Since v="unreleased" />
+<Since v="1.7.0" />
 
 What failed in a try, each with where it is, a line or a step, and what was expected against what came, or why the try
 didn't run at all. With neither, it draws nothing. `CallView`, `FileView` and `PieceView` each draw it for their side.
@@ -170,12 +170,12 @@ didn't run at all. With neither, it draws nothing. `CallView`, `FileView` and `P
 <TryFailures failures={observation.failures} broke={observation.broke} />
 ```
 
-| Prop       | Type                        | Default              | Added in                 | What it does                       |
-| ---------- | --------------------------- | -------------------- | ------------------------ | ---------------------------------- |
-| `failures` | `TryFailure[]`              | `[]`                 | <Since v="unreleased" /> | What failed                        |
-| `broke`    | `TryBroke` or `null`        | none                 | <Since v="unreleased" /> | Why the try didn't run             |
-| `level`    | `2` to `6`                  | `3`                  | <Since v="unreleased" /> | The level of the failures' heading |
-| `words`    | `Partial<TryFailuresWords>` | `TRY_FAILURES_WORDS` | <Since v="unreleased" /> | The words it shows                 |
+| Prop       | Type                        | Default              | Added in            | What it does                       |
+| ---------- | --------------------------- | -------------------- | ------------------- | ---------------------------------- |
+| `failures` | `TryFailure[]`              | `[]`                 | <Since v="1.7.0" /> | What failed                        |
+| `broke`    | `TryBroke` or `null`        | none                 | <Since v="1.7.0" /> | Why the try didn't run             |
+| `level`    | `2` to `6`                  | `3`                  | <Since v="1.7.0" /> | The level of the failures' heading |
+| `words`    | `Partial<TryFailuresWords>` | `TRY_FAILURES_WORDS` | <Since v="1.7.0" /> | The words it shows                 |
 
 A `TryFailure` has a `line` or a `step`, its `text`, and `expected` and `got`, each a string, `null` or left out. A `TryBroke` has
 the `step` that broke and what it `says`.
@@ -190,7 +190,7 @@ the `step` that broke and what it `says`.
 
 ## `CallView`
 
-<Since v="unreleased" />
+<Since v="1.7.0" />
 
 An API call on one side: the request, the answer's status, content type and who sent it, and its body. Given the other
 side's answer as `against`, it marks a status or content type that changed with what it was, and each body line the
@@ -208,18 +208,18 @@ each side next to each other.
 />
 ```
 
-| Prop       | Type                     | Default           | Added in                 | What it does                                          |
-| ---------- | ------------------------ | ----------------- | ------------------------ | ----------------------------------------------------- |
-| `side`     | `'base'` or `'head'`     | none: required    | <Since v="unreleased" /> | The side it shows, which names it                     |
-| `title`    | string                   | `words.on[side]`  | <Since v="unreleased" /> | Its own name, such as Sent to the head                |
-| `request`  | string                   | none              | <Since v="unreleased" /> | The call, as text                                     |
-| `answer`   | `CallAnswer` or `null`   | none              | <Since v="unreleased" /> | The answer; none says it hasn't run                   |
-| `against`  | `CallAnswer` or `null`   | none              | <Since v="unreleased" /> | The other side's answer, to mark what it lacks        |
-| `failures` | `TryFailure[]`           | none              | <Since v="unreleased" /> | What failed                                           |
-| `broke`    | `TryBroke` or `null`     | none              | <Since v="unreleased" /> | Why it didn't run                                     |
-| `tools`    | `ReactNode`              | none              | <Since v="unreleased" /> | The app's own controls, under the request             |
-| `level`    | `2` to `6`               | `3`               | <Since v="unreleased" /> | The level of its heading; its parts take the next one |
-| `words`    | `Partial<CallViewWords>` | `CALL_VIEW_WORDS` | <Since v="unreleased" /> | The words it shows                                    |
+| Prop       | Type                     | Default           | Added in            | What it does                                          |
+| ---------- | ------------------------ | ----------------- | ------------------- | ----------------------------------------------------- |
+| `side`     | `'base'` or `'head'`     | none: required    | <Since v="1.7.0" /> | The side it shows, which names it                     |
+| `title`    | string                   | `words.on[side]`  | <Since v="1.7.0" /> | Its own name, such as Sent to the head                |
+| `request`  | string                   | none              | <Since v="1.7.0" /> | The call, as text                                     |
+| `answer`   | `CallAnswer` or `null`   | none              | <Since v="1.7.0" /> | The answer; none says it hasn't run                   |
+| `against`  | `CallAnswer` or `null`   | none              | <Since v="1.7.0" /> | The other side's answer, to mark what it lacks        |
+| `failures` | `TryFailure[]`           | none              | <Since v="1.7.0" /> | What failed                                           |
+| `broke`    | `TryBroke` or `null`     | none              | <Since v="1.7.0" /> | Why it didn't run                                     |
+| `tools`    | `ReactNode`              | none              | <Since v="1.7.0" /> | The app's own controls, under the request             |
+| `level`    | `2` to `6`               | `3`               | <Since v="1.7.0" /> | The level of its heading; its parts take the next one |
+| `words`    | `Partial<CallViewWords>` | `CALL_VIEW_WORDS` | <Since v="1.7.0" /> | The words it shows                                    |
 
 A `CallAnswer` has a `status` and a `contentType`, each possibly `null` or left out, a `body` of any kind, shown as it
 is when it is a string and as JSON otherwise, and `who` sent it. Each is optional, as Rehearse's are.
@@ -238,7 +238,7 @@ is when it is a string and as JSON otherwise, and `who` sent it. Each is optiona
 
 ## `FileView`
 
-<Since v="unreleased" />
+<Since v="1.7.0" />
 
 What a job wrote on one side, from the input it was given: each file as a table of rows, its lines, or its JSON, a folder
 as the files in it, and a file that wasn't written or is set to be skipped. Given the other side's files as `against`, it
@@ -256,17 +256,17 @@ commas. A wide table scrolls.
 />
 ```
 
-| Prop       | Type                     | Default           | Added in                 | What it does                                           |
-| ---------- | ------------------------ | ----------------- | ------------------------ | ------------------------------------------------------ |
-| `side`     | `'base'` or `'head'`     | none: required    | <Since v="unreleased" /> | The side it shows, which names it                      |
-| `title`    | string                   | `words.on[side]`  | <Since v="unreleased" /> | Its own name                                           |
-| `input`    | `ReactNode`              | none              | <Since v="unreleased" /> | The input, such as a link to it                        |
-| `outputs`  | `FileOutput[]` or `null` | none              | <Since v="unreleased" /> | What it wrote; none says it hasn't run                 |
-| `against`  | `FileOutput[]` or `null` | none              | <Since v="unreleased" /> | What the other side wrote, to mark what it lacks       |
-| `failures` | `TryFailure[]`           | none              | <Since v="unreleased" /> | What failed                                            |
-| `broke`    | `TryBroke` or `null`     | none              | <Since v="unreleased" /> | Why it didn't run                                      |
-| `level`    | `2` to `6`               | `3`               | <Since v="unreleased" /> | The level of its heading; each file takes the next one |
-| `words`    | `Partial<FileViewWords>` | `FILE_VIEW_WORDS` | <Since v="unreleased" /> | The words it shows                                     |
+| Prop       | Type                     | Default           | Added in            | What it does                                           |
+| ---------- | ------------------------ | ----------------- | ------------------- | ------------------------------------------------------ |
+| `side`     | `'base'` or `'head'`     | none: required    | <Since v="1.7.0" /> | The side it shows, which names it                      |
+| `title`    | string                   | `words.on[side]`  | <Since v="1.7.0" /> | Its own name                                           |
+| `input`    | `ReactNode`              | none              | <Since v="1.7.0" /> | The input, such as a link to it                        |
+| `outputs`  | `FileOutput[]` or `null` | none              | <Since v="1.7.0" /> | What it wrote; none says it hasn't run                 |
+| `against`  | `FileOutput[]` or `null` | none              | <Since v="1.7.0" /> | What the other side wrote, to mark what it lacks       |
+| `failures` | `TryFailure[]`           | none              | <Since v="1.7.0" /> | What failed                                            |
+| `broke`    | `TryBroke` or `null`     | none              | <Since v="1.7.0" /> | Why it didn't run                                      |
+| `level`    | `2` to `6`               | `3`               | <Since v="1.7.0" /> | The level of its heading; each file takes the next one |
+| `words`    | `Partial<FileViewWords>` | `FILE_VIEW_WORDS` | <Since v="1.7.0" /> | The words it shows                                     |
 
 A `FileOutput` has its `file`, a `layout`, and what it holds: `columns` and `rows`, `lines`, `json`, or `entries`, the
 files in a folder. A `layout` of `'missing'` says it wasn't written, and `'skip'` that it is set to be skipped.
@@ -285,7 +285,7 @@ files in a folder. A `layout` of `'missing'` says it wasn't written, and `'skip'
 
 ## `PieceView`
 
-<Since v="unreleased" />
+<Since v="1.7.0" />
 
 A component on one side: the app's live view of it, then, for each color scheme, its accessibility tree, or what it
 threw, its accessibility problems, its console errors and a screenshot. Given the other side's schemes as `against`, it
@@ -303,17 +303,17 @@ webview, and each `screenshot` is a URL the app serves. Rehearse keeps a scheme'
 </PieceView>
 ```
 
-| Prop       | Type                                    | Default            | Added in                 | What it does                                                              |
-| ---------- | --------------------------------------- | ------------------ | ------------------------ | ------------------------------------------------------------------------- |
-| `side`     | `'base'` or `'head'`                    | none: required     | <Since v="unreleased" /> | The side it shows, which names it                                         |
-| `title`    | string                                  | `words.on[side]`   | <Since v="unreleased" /> | Its own name                                                              |
-| `schemes`  | `Record<string, PieceScheme>` or `null` | none               | <Since v="unreleased" /> | What was seen in each scheme; none, with no live view, says it hasn't run |
-| `against`  | `Record<string, PieceScheme>` or `null` | none               | <Since v="unreleased" /> | What the other side showed, to mark what it lacks                         |
-| `failures` | `TryFailure[]`                          | none               | <Since v="unreleased" /> | What failed                                                               |
-| `broke`    | `TryBroke` or `null`                    | none               | <Since v="unreleased" /> | Why it didn't run                                                         |
-| `children` | `ReactNode`                             | none               | <Since v="unreleased" /> | The app's live view                                                       |
-| `level`    | `2` to `6`                              | `3`                | <Since v="unreleased" /> | The level of its heading; each scheme takes the next one                  |
-| `words`    | `Partial<PieceViewWords>`               | `PIECE_VIEW_WORDS` | <Since v="unreleased" /> | The words it shows                                                        |
+| Prop       | Type                                    | Default            | Added in            | What it does                                                              |
+| ---------- | --------------------------------------- | ------------------ | ------------------- | ------------------------------------------------------------------------- |
+| `side`     | `'base'` or `'head'`                    | none: required     | <Since v="1.7.0" /> | The side it shows, which names it                                         |
+| `title`    | string                                  | `words.on[side]`   | <Since v="1.7.0" /> | Its own name                                                              |
+| `schemes`  | `Record<string, PieceScheme>` or `null` | none               | <Since v="1.7.0" /> | What was seen in each scheme; none, with no live view, says it hasn't run |
+| `against`  | `Record<string, PieceScheme>` or `null` | none               | <Since v="1.7.0" /> | What the other side showed, to mark what it lacks                         |
+| `failures` | `TryFailure[]`                          | none               | <Since v="1.7.0" /> | What failed                                                               |
+| `broke`    | `TryBroke` or `null`                    | none               | <Since v="1.7.0" /> | Why it didn't run                                                         |
+| `children` | `ReactNode`                             | none               | <Since v="1.7.0" /> | The app's live view                                                       |
+| `level`    | `2` to `6`                              | `3`                | <Since v="1.7.0" /> | The level of its heading; each scheme takes the next one                  |
+| `words`    | `Partial<PieceViewWords>`               | `PIECE_VIEW_WORDS` | <Since v="1.7.0" /> | The words it shows                                                        |
 
 A `PieceScheme` has its `tree` and what it `threw`, each possibly `null`, its console `errors`, its `violations`, each
 an `id` and its `help`, and an optional `screenshot`.
