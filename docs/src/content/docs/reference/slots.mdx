@@ -265,6 +265,51 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `phase-track-state` | `span`  | Its state, visually hidden                                                                           |
 | `phase-track-where` | `p`     | Where the work stands                                                                                |
 
+## `PhasePlan`
+
+<Since v="unreleased" />
+
+| Slot                    | Element                | What it holds                                                                                                   |
+| ----------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `phase-plan`            | `section`              | The plan. `aria-busy` while it opens.                                                                           |
+| `phase-plan-header`     | `header`               | Its name, where it stands, and its tools                                                                        |
+| `phase-plan-name`       | `h2`, or the level set | Its name                                                                                                        |
+| `phase-plan-where`      | `span`                 | Where the whole plan stands. `data-attention`: `needs`, `running`, `new` or `none`.                             |
+| `phase-plan-tools`      | `div`                  | The app's tools, and Open all or Fold all                                                                       |
+| `phase-plan-fold`       | `button`               | Open all, or Fold all once every phase is open                                                                  |
+| `phase-plan-empty`      | `p`                    | No plan yet, or that it is opening                                                                              |
+| `phase-plan-phases`     | `ol`                   | The phases                                                                                                      |
+| `phase-plan-phase`      | `li`                   | One phase. `data-state`: `merged`, `waiting`, `approved`, `building`, `ready`, `stopped` or `later`.            |
+| `phase-plan-head`       | `div`                  | Its number, title and where it stands; pressed anywhere, it opens or folds                                      |
+| `phase-plan-number`     | `span`                 | Its number, or a check once merged, hidden from screen readers                                                  |
+| `phase-plan-title`      | `h3`, or the level set | Its title                                                                                                       |
+| `phase-plan-toggle`     | `button`               | Opens or folds it, with `aria-expanded`                                                                         |
+| `phase-plan-status`     | `span`                 | Where it stands. `data-attention` as above.                                                                     |
+| `phase-plan-body`       | `div`                  | What shows once it is open                                                                                      |
+| `phase-plan-about`      | `p`                    | What it is about                                                                                                |
+| `phase-plan-callout`    | `p`                    | What it needs said first                                                                                        |
+| `phase-plan-record`     | `p`                    | How it went, once merged                                                                                        |
+| `phase-plan-part`       | `div`                  | Its items, or its tries                                                                                         |
+| `phase-plan-label`      | `h4`, or the level set | The part's title                                                                                                |
+| `phase-plan-items`      | `ol`                   | Its items                                                                                                       |
+| `phase-plan-later`      | `p`                    | Why it has no items yet                                                                                         |
+| `phase-plan-item`       | `li`                   | One item. `data-state`: `planned`, `waits`, `building`, `done` or `stopped`; `data-change`: `new` or `changed`. |
+| `phase-plan-item-mark`  | `span`                 | Its mark: a check once done                                                                                     |
+| `phase-plan-item-words` | `span`                 | Its title, state, change, what it is about and who is on it                                                     |
+| `phase-plan-item-title` | `span`                 | Its title, after its number for screen readers                                                                  |
+| `phase-plan-item-state` | `span`                 | Its state, in words                                                                                             |
+| `phase-plan-change`     | `span`                 | New or Changed                                                                                                  |
+| `phase-plan-item-about` | `span`                 | What it is about                                                                                                |
+| `phase-plan-item-who`   | `span`                 | Who is on it and how it goes                                                                                    |
+| `phase-plan-item-ask`   | `button`               | Ask about the item                                                                                              |
+| `phase-plan-tries`      | `ul`                   | Its tries                                                                                                       |
+| `phase-plan-try`        | `li`                   | One try. `data-works`: `true` or `false` once someone said.                                                     |
+| `phase-plan-try-mark`   | `span`                 | A check or a cross once someone said                                                                            |
+| `phase-plan-try-title`  | `span`                 | What is tried                                                                                                   |
+| `phase-plan-try-said`   | `span`                 | What was said and by whom, or that it is not tried yet                                                          |
+| `phase-plan-actions`    | `div`                  | Ask about the phase                                                                                             |
+| `phase-plan-ask`        | `button`               | Ask about the phase                                                                                             |
+
 ## `RunRow`
 
 <Since v="0.3.0" />

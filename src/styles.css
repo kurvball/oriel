@@ -45,6 +45,7 @@
 @import './components/key-field/key-field.css';
 @import './components/notification-card/notification-card.css';
 @import './components/try-frame/try-frame.css';
+@import './components/phase-plan/phase-plan.css';
 @import './components/try-list/try-list.css';
 @import './components/try-answer/try-answer.css';
 @import './components/try-failures/try-failures.css';
