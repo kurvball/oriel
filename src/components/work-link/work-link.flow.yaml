@@ -1,0 +1,7 @@
+name: A person opens a work link's menu and sees what it can do
+piece: src/components/work-link/WorkLink.stories.tsx#NeedsYou
+steps:
+  - click: More for Saved carts across devices
+    role: button
+  - snapshot: Pin to the top
+    role: button

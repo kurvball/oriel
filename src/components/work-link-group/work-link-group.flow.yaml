@@ -1,0 +1,7 @@
+name: A person opens a closed group that needs them, and its links show
+piece: src/components/work-link-group/WorkLinkGroup.stories.tsx#ClosedNeedsYou
+steps:
+  - click: Shop. Needs you
+    role: button
+  - snapshot: Shop
+    role: button

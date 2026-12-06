@@ -32,12 +32,12 @@
     outline-offset: 1px;
   }
 
-  [data-slot='chevron'] {
+  [data-slot='steps'] [data-slot='chevron'] {
     flex: none;
     transition: transform var(--oriel-duration-fast) var(--oriel-ease-out);
   }
 
-  [aria-expanded='true'] > [data-slot='chevron'] {
+  [data-slot='steps'] [aria-expanded='true'] > [data-slot='chevron'] {
     transform: rotate(90deg);
   }
 
@@ -114,12 +114,12 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-slot='chevron'] {
+    [data-slot='steps'] [data-slot='chevron'] {
       transition: none;
     }
   }
 
-  [data-motion='reduced'] [data-slot='chevron'] {
+  [data-motion='reduced'] [data-slot='steps'] [data-slot='chevron'] {
     transition: none;
   }
 

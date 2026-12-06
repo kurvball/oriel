@@ -542,3 +542,63 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `run-tree-row`   | `span`   | Its title, status word and join                                                          |
 | `run-tree-title` | `span`   | Its title                                                                                |
 | `run-tree-joins` | `span`   | How it joins back                                                                        |
+
+## `AttentionMark`
+
+<Since v="unreleased" />
+
+| Slot                 | Element | What it holds                                                                                      |
+| -------------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| `attention-mark`     | `span`  | The mark. `data-attention`: `needs`, `running` or `new`.                                           |
+| `attention-mark-dot` | `span`  | The dot, hidden from screen readers: it breathes while the work runs, and is a ring when it is new |
+
+## `WorkLink`
+
+<Since v="unreleased" />
+
+| Slot                    | Element  | What it holds                                                                     |
+| ----------------------- | -------- | --------------------------------------------------------------------------------- |
+| `work-link`             | `div`    | The row. `data-attention`, and `data-current` and `data-finished` when they hold. |
+| `work-link-open`        | `button` | What opens the work, with `aria-current="page"` on the current one                |
+| `work-link-mark`        | `span`   | The attention mark's place                                                        |
+| `work-link-name`        | `span`   | The short name                                                                    |
+| `work-link-line`        | `span`   | The second line. `data-line`: `ask` in the needs-you ink, or `news`.              |
+| `work-link-more`        | `span`   | The menu's place, shown on hover and focus                                        |
+| `work-link-more-button` | `button` | What opens the menu                                                               |
+
+## `WorkLinkCard`
+
+<Since v="unreleased" />
+
+| Slot                        | Element | What it holds                                            |
+| --------------------------- | ------- | -------------------------------------------------------- |
+| `work-link-card`            | `span`  | The card. `data-attention`.                              |
+| `work-link-card-state`      | `span`  | The band at the top: where it stands                     |
+| `work-link-card-stands`     | `span`  | Its mark, its attention and its state in words           |
+| `work-link-card-line`       | `span`  | The line that matters now. `data-line`: `ask` or `news`. |
+| `work-link-card-reason`     | `span`  | Why it stands there                                      |
+| `work-link-card-next`       | `span`  | What happens next                                        |
+| `work-link-card-kicker`     | `span`  | What it is and where it lives                            |
+| `work-link-card-icon`       | `span`  | The icon before them, hidden from screen readers         |
+| `work-link-card-tag`        | `span`  | The tag at the end of that line                          |
+| `work-link-card-title`      | `span`  | The title                                                |
+| `work-link-card-about`      | `span`  | The sentence about it                                    |
+| `work-link-card-facts`      | `span`  | The facts                                                |
+| `work-link-card-fact`       | `span`  | One fact                                                 |
+| `work-link-card-fact-name`  | `span`  | Its name                                                 |
+| `work-link-card-fact-value` | `span`  | Its value                                                |
+
+## `WorkLinkGroup`
+
+<Since v="unreleased" />
+
+| Slot                          | Element  | What it holds                                  |
+| ----------------------------- | -------- | ---------------------------------------------- |
+| `work-link-group`             | `div`    | The group. `data-open` while open.             |
+| `work-link-group-head`        | `div`    | Its head: the toggle and the menu              |
+| `work-link-group-toggle`      | `button` | What opens and closes it, with `aria-expanded` |
+| `work-link-group-label`       | `span`   | Its label                                      |
+| `work-link-group-more`        | `span`   | The menu's place, shown on hover and focus     |
+| `work-link-group-more-button` | `button` | What opens the menu                            |
+| `work-link-group-rows`        | `ul`     | Its work links, hidden while closed            |
+| `work-link-group-row`         | `li`     | One work link                                  |

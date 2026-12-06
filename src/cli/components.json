@@ -3776,5 +3776,508 @@
     ],
     "page": "#/c/run-row",
     "docs": "https://oriel.kurvball.ca/reference/components/status/#runrow"
+  },
+  {
+    "name": "AttentionMark",
+    "group": "Work links",
+    "summary": "The mark beside a piece of work: a dot in the waiting colour when it needs the person, a breathing dot while it is at work, a small grey ring when it is new, and nothing otherwise.",
+    "description": "The mark beside a piece of work: a dot in the waiting colour when it needs the person, a breathing dot while it is at work, a small grey ring when it is new, and nothing otherwise. It is silent unless `spoken` is set, since the row around it usually says the same in words.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<AttentionMark attention=\"needs\" spoken />",
+    "props": [
+      {
+        "name": "attention",
+        "type": "Attention",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Which mark"
+      },
+      {
+        "name": "spoken",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Says the attention in words"
+      },
+      {
+        "name": "words",
+        "type": "Partial<AttentionMarkWords>",
+        "default": "ATTENTION_MARK_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it says, here only"
+      }
+    ],
+    "words": [
+      {
+        "name": "attention",
+        "default": "Needs you, At work and New since you last opened it, by attention"
+      }
+    ],
+    "slots": [
+      "attention-mark",
+      "attention-mark-dot"
+    ],
+    "attributes": [
+      "data-attention"
+    ],
+    "states": [
+      {
+        "name": "NeedsYou",
+        "page": "#/c/attention-mark/needs-you"
+      },
+      {
+        "name": "AtWork",
+        "page": "#/c/attention-mark/at-work"
+      },
+      {
+        "name": "New",
+        "page": "#/c/attention-mark/new"
+      },
+      {
+        "name": "Silent",
+        "page": "#/c/attention-mark/silent"
+      }
+    ],
+    "page": "#/c/attention-mark",
+    "docs": "https://oriel.kurvball.ca/reference/components/work-links/#attentionmark"
+  },
+  {
+    "name": "WorkLink",
+    "group": "Work links",
+    "summary": "One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink or the latest news in grey.",
+    "description": "One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink or the latest news in grey. The row is a button that opens the work, so an app that routes by address calls its router in `onOpen`; the current one is marked and does nothing. Its label, for a screen reader, starts with what it shows, its name and its line, so a person who speaks to it can say what they see; then its attention, its reason when there is no line, and its full title when that differs from the name. Give it a `card` and the card opens beside the row on hover and focus, through the host's [`Card`](/reference/hooks/#tips-cards-and-menus); give it `actions` and a menu button shows on hover and focus, opening the host's `Menu`.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<WorkLink\n  name=\"Saved carts\"\n  attention=\"needs\"\n  line=\"Approve step 2's plan\"\n  onOpen={() => openWork('saved-carts')}\n  card={\n    <WorkLinkCard\n      title=\"Saved carts across devices\"\n      attention=\"needs\"\n      reason=\"Step 2's plan needs your approval\"\n    />\n  }\n/>",
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The short name the row shows"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "default": "name",
+        "required": false,
+        "since": "unreleased",
+        "does": "The full title it says, last, when it differs from the name"
+      },
+      {
+        "name": "attention",
+        "type": "Attention",
+        "default": "'none'",
+        "required": false,
+        "since": "unreleased",
+        "does": "Its mark"
+      },
+      {
+        "name": "line",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "A second line: the ask when it needs the person, or the news"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why it stands where it does: said when there is no line, and shown by the card"
+      },
+      {
+        "name": "finished",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Greys a piece of work that is done, and says so when there is no line or reason"
+      },
+      {
+        "name": "current",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Marks the one open now"
+      },
+      {
+        "name": "onOpen",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Opens it"
+      },
+      {
+        "name": "card",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What opens beside it, usually a `WorkLinkCard`"
+      },
+      {
+        "name": "actions",
+        "type": "MenuItem[]",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Its menu"
+      },
+      {
+        "name": "words",
+        "type": "Partial<WorkLinkWords>",
+        "default": "WORK_LINK_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it says"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "<name>: <line>. <attention>. <reason>. <title>, leaving out what it doesn't have, given a WorkLinkSpoken"
+      },
+      {
+        "name": "finished",
+        "default": "Done"
+      },
+      {
+        "name": "more",
+        "default": "More for <title>"
+      }
+    ],
+    "slots": [
+      "work-link-open",
+      "work-link-mark",
+      "work-link-name",
+      "work-link-line",
+      "work-link",
+      "work-link-more",
+      "work-link-more-button"
+    ],
+    "attributes": [
+      "data-attention",
+      "data-current",
+      "data-finished",
+      "data-line"
+    ],
+    "states": [
+      {
+        "name": "Quiet",
+        "page": "#/c/work-link/quiet"
+      },
+      {
+        "name": "NeedsYou",
+        "page": "#/c/work-link/needs-you"
+      },
+      {
+        "name": "AtWork",
+        "page": "#/c/work-link/at-work"
+      },
+      {
+        "name": "New",
+        "page": "#/c/work-link/new"
+      },
+      {
+        "name": "Current",
+        "page": "#/c/work-link/current"
+      },
+      {
+        "name": "Finished",
+        "page": "#/c/work-link/finished"
+      },
+      {
+        "name": "WithoutActions",
+        "page": "#/c/work-link/without-actions"
+      }
+    ],
+    "page": "#/c/work-link",
+    "docs": "https://oriel.kurvball.ca/reference/components/work-links/#worklink"
+  },
+  {
+    "name": "WorkLinkCard",
+    "group": "Work links",
+    "summary": "Where a piece of work stands, for the card a `WorkLink` opens: a band with its attention, its state and the line that matters, what happens next, then what it is, where it lives, its title, a sentence about it and a few facts.",
+    "description": "Where a piece of work stands, for the card a `WorkLink` opens: a band with its attention, its state and the line that matters, what happens next, then what it is, where it lives, its title, a sentence about it and a few facts. Every part but the title is optional, and a `reason` the same as the `line` shows once. It takes no words of its own.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<WorkLinkCard\n  title=\"Saved carts across devices\"\n  attention=\"needs\"\n  state=\"Decision\"\n  line=\"Approve step 2's plan\"\n  next=\"Nothing moves until then\"\n  kind=\"Feature\"\n  place=\"Shop\"\n  facts={[{ name: 'Repository', value: 'shop' }]}\n/>",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Its title"
+      },
+      {
+        "name": "attention",
+        "type": "Attention",
+        "default": "'none'",
+        "required": false,
+        "since": "unreleased",
+        "does": "Its mark, and the word beside it"
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Its state in a word, such as `Decision`"
+      },
+      {
+        "name": "line",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The line that matters now"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why it stands there"
+      },
+      {
+        "name": "next",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What happens next, or what waiting costs"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What it is"
+      },
+      {
+        "name": "place",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Where it lives"
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "An icon before the kind"
+      },
+      {
+        "name": "tag",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "A tag at the end of that line"
+      },
+      {
+        "name": "about",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "A sentence about it"
+      },
+      {
+        "name": "facts",
+        "type": "WorkLinkFact[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Named facts, each `{ name, value }`"
+      }
+    ],
+    "words": [],
+    "slots": [
+      "work-link-card",
+      "work-link-card-state",
+      "work-link-card-stands",
+      "work-link-card-line",
+      "work-link-card-reason",
+      "work-link-card-next",
+      "work-link-card-kicker",
+      "work-link-card-icon",
+      "work-link-card-tag",
+      "work-link-card-title",
+      "work-link-card-about",
+      "work-link-card-facts",
+      "work-link-card-fact",
+      "work-link-card-fact-name",
+      "work-link-card-fact-value"
+    ],
+    "attributes": [
+      "data-attention",
+      "data-line"
+    ],
+    "states": [
+      {
+        "name": "NeedsYou",
+        "page": "#/c/work-link-card/needs-you"
+      },
+      {
+        "name": "AtWork",
+        "page": "#/c/work-link-card/at-work"
+      },
+      {
+        "name": "New",
+        "page": "#/c/work-link-card/new"
+      },
+      {
+        "name": "TitleOnly",
+        "page": "#/c/work-link-card/title-only"
+      },
+      {
+        "name": "WithIcon",
+        "page": "#/c/work-link-card/with-icon"
+      }
+    ],
+    "page": "#/c/work-link-card",
+    "docs": "https://oriel.kurvball.ca/reference/components/work-links/#worklinkcard"
+  },
+  {
+    "name": "WorkLinkGroup",
+    "group": "Work links",
+    "summary": "A folding group of work links under a label.",
+    "description": "A folding group of work links under a label. Closed, it shows the `attention` it is given and says it: pass the `mostAttention` of its links. Each child becomes a list item, keyed by its own key, so a fragment counts as one.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<WorkLinkGroup label=\"Shop\" attention={mostAttention(work.map((item) => item.attention))} defaultOpen>\n  {work.map((item) => (\n    <WorkLink key={item.id} name={item.name} attention={item.attention} onOpen={() => openWork(item.id)} />\n  ))}\n</WorkLinkGroup>",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Its label"
+      },
+      {
+        "name": "attention",
+        "type": "Attention",
+        "default": "'none'",
+        "required": false,
+        "since": "unreleased",
+        "does": "The mark it shows while closed"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Holds it open or closed"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Whether it starts open"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Called when the person opens or closes it"
+      },
+      {
+        "name": "actions",
+        "type": "MenuItem[]",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Its menu"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Its work links, each put in a list item"
+      },
+      {
+        "name": "words",
+        "type": "Partial<WorkLinkGroupWords>",
+        "default": "WORK_LINK_GROUP_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it says"
+      }
+    ],
+    "words": [
+      {
+        "name": "closed",
+        "default": "<label>. <attention>"
+      },
+      {
+        "name": "more",
+        "default": "More for <label>"
+      }
+    ],
+    "slots": [
+      "work-link-group",
+      "work-link-group-head",
+      "work-link-group-toggle",
+      "work-link-group-label",
+      "work-link-group-more",
+      "work-link-group-more-button",
+      "work-link-group-rows",
+      "work-link-group-row"
+    ],
+    "attributes": [
+      "data-open"
+    ],
+    "states": [
+      {
+        "name": "Open",
+        "page": "#/c/work-link-group/open"
+      },
+      {
+        "name": "ClosedNeedsYou",
+        "page": "#/c/work-link-group/closed-needs-you"
+      },
+      {
+        "name": "ClosedAtWork",
+        "page": "#/c/work-link-group/closed-at-work"
+      },
+      {
+        "name": "Quiet",
+        "page": "#/c/work-link-group/quiet"
+      },
+      {
+        "name": "ClosedQuiet",
+        "page": "#/c/work-link-group/closed-quiet"
+      }
+    ],
+    "page": "#/c/work-link-group",
+    "docs": "https://oriel.kurvball.ca/reference/components/work-links/#worklinkgroup"
   }
 ]
