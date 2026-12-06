@@ -506,20 +506,25 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 
 <Since v="1.4.0" />
 
-| Slot                     | Element   | What it holds                                                                                                          |
-| ------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `text-diff`              | `div`     | The diff, a group named Changes by line. `data-changed` when a line changed. `data-missing`: `base`, `head` or `both`. |
-| `text-diff-missing`      | `p`       | The words for a side missing                                                                                           |
-| `text-diff-same`         | `p`       | The words when nothing changed                                                                                         |
-| `text-diff-lines`        | `div`     | The lines                                                                                                              |
-| `text-diff-line`         | `div`     | One line. `data-kind`: `same`, `deleted` or `inserted`.                                                                |
-| `text-diff-number`       | `span`    | Its number on the base, then on the head, hidden from screen readers                                                   |
-| `text-diff-text`         | `code`    | Its text                                                                                                               |
-| `text-diff-word`         | `span`    | Removed or Added, visually hidden                                                                                      |
-| `text-diff-deleted`      | `del`     | Words removed, in a line paired with one like it                                                                       |
-| `text-diff-inserted`     | `ins`     | Words added, in a line paired with one like it                                                                         |
-| `text-diff-fold`         | `details` | Unchanged lines, folded                                                                                                |
-| `text-diff-fold-summary` | `summary` | How many                                                                                                               |
+| Slot                     | Element   | What it holds                                                                                                                                                                                 |
+| ------------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text-diff`              | `div`     | The diff, a group named Changes by line. `data-layout="split"` when split; `data-changed` when a line changed; `data-missing`: `base`, `head` or `both`.                                      |
+| `text-diff-missing`      | `p`       | The words for a side missing                                                                                                                                                                  |
+| `text-diff-same`         | `p`       | The words when nothing changed                                                                                                                                                                |
+| `text-diff-lines`        | `div`     | The lines                                                                                                                                                                                     |
+| `text-diff-line`         | `div`     | One line. `data-kind`: `same`, `deleted` or `inserted`.                                                                                                                                       |
+| `text-diff-number`       | `span`    | Its number on the base, then on the head, or when split the side's own, hidden from screen readers                                                                                            |
+| `text-diff-rows`         | `div`     | The rows, when split                                                                                                                                                                          |
+| `text-diff-heads`        | `div`     | The two columns' headings, hidden from screen readers                                                                                                                                         |
+| `text-diff-head`         | `span`    | One column's heading. `data-side`: `base` or `head`.                                                                                                                                          |
+| `text-diff-row`          | `div`     | One row: a line of the base beside a line of the head. `data-changed` when either side changed.                                                                                               |
+| `text-diff-side`         | `span`    | One side of a row, with its number and text. `data-side`: `base` or `head`; `data-kind`: `same`, `deleted`, `inserted` or `none`. An unchanged row's head side is hidden from screen readers. |
+| `text-diff-text`         | `code`    | Its text                                                                                                                                                                                      |
+| `text-diff-word`         | `span`    | Removed or Added, visually hidden                                                                                                                                                             |
+| `text-diff-deleted`      | `del`     | Words removed, in a line paired with one like it                                                                                                                                              |
+| `text-diff-inserted`     | `ins`     | Words added, in a line paired with one like it                                                                                                                                                |
+| `text-diff-fold`         | `details` | Unchanged lines, folded                                                                                                                                                                       |
+| `text-diff-fold-summary` | `summary` | How many                                                                                                                                                                                      |
 
 ## `SelectionAsk`
 
