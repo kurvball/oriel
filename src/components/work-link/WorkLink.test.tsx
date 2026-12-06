@@ -9,7 +9,7 @@ describe('WorkLink', () => {
     await checkStories(stories as unknown as StoryModule);
   });
 
-  it('says its full title once, then what it needs, and opens', () => {
+  it('says what it shows first, then what it needs and its full title, and opens', () => {
     const onOpen = vi.fn();
     render(
       <WorkLink
@@ -21,7 +21,7 @@ describe('WorkLink', () => {
       />,
     );
     const open = screen.getByRole('button', {
-      name: 'Saved carts across devices. Needs you: Approve step 2’s plan',
+      name: 'Saved carts: Approve step 2’s plan. Needs you. Saved carts across devices',
     });
     fireEvent.click(open);
     expect(onOpen).toHaveBeenCalledTimes(1);
@@ -30,13 +30,13 @@ describe('WorkLink', () => {
   it('says why it stands where it does when there is no line', () => {
     render(<WorkLink name="Search filters" attention="running" reason="Two agents build step 3" />);
     expect(
-      screen.getByRole('button', { name: 'Search filters. At work: Two agents build step 3' }),
+      screen.getByRole('button', { name: 'Search filters. At work. Two agents build step 3' }),
     ).toBeTruthy();
   });
 
-  it('says a finished one is done, and keeps a name its title leaves out', () => {
+  it('says a finished one is done, then its title', () => {
     render(<WorkLink name="Receipts" title="Order emails" finished />);
-    expect(screen.getByRole('button', { name: 'Receipts, Order emails. Done' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Receipts. Done. Order emails' })).toBeTruthy();
   });
 
   it('marks the current one and does nothing when it is chosen again', () => {

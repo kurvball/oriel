@@ -8,9 +8,10 @@ import { ATTENTION_MARK_WORDS, AttentionMark } from '../attention-mark/index.ts'
 
 export interface WorkLinkSpoken {
   name: string;
-  title: string;
+  line?: string;
   attention?: string;
-  stands?: string;
+  reason?: string;
+  title?: string;
 }
 
 export interface WorkLinkWords {
@@ -20,10 +21,8 @@ export interface WorkLinkWords {
 }
 
 export const WORK_LINK_WORDS: WorkLinkWords = {
-  label: ({ name, title, attention, stands }) =>
-    [title.includes(name) ? title : `${name}, ${title}`, [attention, stands].filter(Boolean).join(': ')]
-      .filter(Boolean)
-      .join('. '),
+  label: ({ name, line, attention, reason, title }) =>
+    [line ? `${name}: ${line}` : name, attention, reason, title].filter(Boolean).join('. '),
   finished: 'Done',
   more: (title) => `More for ${title}`,
 };
@@ -58,8 +57,13 @@ export function WorkLink({
   const said = useWords('WorkLink', WORK_LINK_WORDS, words);
   const marks = useWords('AttentionMark', ATTENTION_MARK_WORDS);
   const spoken = attention === 'none' ? undefined : marks.attention[attention];
-  const stands = line || reason || (finished ? said.finished : undefined);
-  const label = said.label({ name, title, attention: spoken, stands });
+  const label = said.label({
+    name,
+    line,
+    attention: spoken,
+    reason: line ? undefined : reason || (finished ? said.finished : undefined),
+    title: title === name ? undefined : title,
+  });
   const opener = (
     <button
       type="button"
@@ -72,6 +76,7 @@ export function WorkLink({
         <AttentionMark attention={attention} />
       </span>
       <span data-slot="work-link-name">{name}</span>
+      {line && ' '}
       {line && (
         <span data-slot="work-link-line" data-line={attention === 'needs' ? 'ask' : 'news'}>
           {line}
