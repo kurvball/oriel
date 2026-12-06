@@ -2,6 +2,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COMMANDS, EXIT_CODES } from '../../src/cli/index.ts';
+import { nameOf } from '../../scripts/tokens.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const CONTENT = join(ROOT, 'docs/src/content/docs');
@@ -228,23 +229,15 @@ const leaves = (group: Group, path: string[] = []): string[][] =>
         .filter(([key]) => !key.startsWith('$'))
         .flatMap(([key, child]) => leaves(child as Group, [...path, key]));
 
-const cssName = (path: string[]): string =>
-  path[0] === 'color' && path[1] === 'base'
-    ? `--${path.slice(2).join('-')}`
-    : path[0] === 'color'
-      ? `--oriel-${path.slice(2).join('-')}`
-      : path[0] === 'shadcn'
-        ? `--${path.slice(1).join('-')}`
-        : `--oriel-${path.join('-')}`;
-
 export function tokensPage(): string[] {
   const read = (name: string) =>
     JSON.parse(readFileSync(join(ROOT, 'src/tokens', `${name}.tokens.json`), 'utf8')) as Group;
-  const names = [...leaves(read('light')), ...leaves(read('base'))].map(cssName);
+  const names = [...leaves(read('light')), ...leaves(read('base'))].map(nameOf);
   return [
     'Every custom property `tokens.css` defines. The base colours and `--radius` take shadcn’s names, so an app’s own',
     'theme wins and shadcn’s components take Oriel’s look; the rest start with `--oriel-`. The theme attributes on the',
-    'root switch their values.',
+    'root switch their values. An app that sets a `--oriel-duration-` token outside a layer outlasts the reduced-motion',
+    'values, so leave those to Oriel.',
     '',
     '| Attribute | Values | Switches |',
     '| --- | --- | --- |',

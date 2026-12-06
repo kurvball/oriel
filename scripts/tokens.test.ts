@@ -22,6 +22,7 @@ describe('tokens', () => {
       "'Source Serif 4', serif",
     );
     expect(nameOf(['shadcn', 'radius'])).toBe('--radius');
+    expect(tokensCss()).toContain('--radius: var(--oriel-radius-md);');
     expect(flatten({ a: { $type: 'number', b: { $value: 1 } } })).toEqual([
       { path: ['a', 'b'], type: 'number', value: 1 },
     ]);
@@ -57,6 +58,9 @@ describe('tokens', () => {
     expect(valueOf({ path: [], type: 'cubicBezier', value: [0.2, 0, 0, 1] })).toBe(
       'cubic-bezier(0.2, 0, 0, 1)',
     );
+    expect(() =>
+      valueOf({ path: [], type: 'shadow', value: { ...shadow, color: '{color.base.foreground}' } }),
+    ).toThrow("can't be an alias");
   });
 
   it('switch to the dense text scale, and take transitions to no time under reduced motion', () => {

@@ -56,8 +56,10 @@ const colorOf = ({ colorSpace, components, alpha }: Color): string =>
 
 const amountOf = ({ value, unit }: Amount): string => (value === 0 ? '0' : `${value}${unit}`);
 
-const shadowOf = (shadow: Shadow): string =>
-  [
+const shadowOf = (shadow: Shadow): string => {
+  if (typeof shadow.color !== 'object')
+    throw new Error(`A shadow's colour can't be an alias: ${String(shadow.color)}`);
+  return [
     shadow.inset ? 'inset' : '',
     amountOf(shadow.offsetX),
     amountOf(shadow.offsetY),
@@ -67,6 +69,7 @@ const shadowOf = (shadow: Shadow): string =>
   ]
     .filter(Boolean)
     .join(' ');
+};
 
 export function valueOf(token: Token): string {
   const { value } = token;

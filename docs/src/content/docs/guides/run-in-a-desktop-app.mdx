@@ -51,15 +51,28 @@ Run Oriel's components in an Electron or Tauri window, where a link, a file and 
 6. **Theme shadcn's controls from Oriel's tokens.** Oriel ships no menus, tips or dialogs. Its tokens define every
    variable shadcn's components read, `--radius`, `--sidebar` and `--chart-1` to `--chart-5` among them, so
    components added with shadcn take Oriel's look in light and dark once the colour blocks `shadcn init` wrote are
-   gone: an unlayered value wins over Oriel's. shadcn's `dark:` variant looks for a `.dark` class, so point it at
-   Oriel's attribute:
+   gone: an unlayered value wins over Oriel's. shadcn's `dark:` variant looks for a `.dark` class, so replace the
+   `@custom-variant dark` line `shadcn init` wrote with one that reads Oriel's attribute:
 
    ```css title="src/index.css"
    @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
    ```
 
-   Set `data-theme` on the root as the app's setting changes. `--oriel-shadow-sm`, `--oriel-shadow-md`,
-   `--oriel-shadow-lg`, and the `--oriel-duration-` and `--oriel-ease-` tokens fit those controls to Oriel's own.
+   Always set `data-theme` on the root to `light` or `dark`. The `dark:` variant and the theme file `oriel init` writes
+   in a shadcn app read the attribute, not the operating system, so the app resolves a "system" setting itself. This
+   follows the operating system's scheme as it changes:
+
+   ```ts title="renderer/theme.ts"
+   const dark = matchMedia('(prefers-color-scheme: dark)');
+   const follow = () => {
+     document.documentElement.dataset.theme = dark.matches ? 'dark' : 'light';
+   };
+   dark.addEventListener('change', follow);
+   follow();
+   ```
+
+   `--oriel-shadow-sm`, `--oriel-shadow-md`, `--oriel-shadow-lg`, and the `--oriel-duration-` and `--oriel-ease-`
+   tokens fit those controls to Oriel's own.
 
 </Steps>
 
