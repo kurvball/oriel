@@ -5607,6 +5607,246 @@
     "docs": "https://oriel.kurvball.ca/reference/components/status/#statusbanner"
   },
   {
+    "name": "UsageWindow",
+    "group": "Status",
+    "summary": "One usage window of a subscription the agents run on, such as five hours or a week: its name, how much of it is used, when it resets, and where agents stop, short of the whole window, to keep the rest for the person.",
+    "description": "One usage window of a subscription the agents run on, such as five hours or a week: its name, how much of it is used, when it resets, and where agents stop, short of the whole window, to keep the rest for the person. Near the limit, once agents stop, and once it is used up, it says so in words as well as colour, beside a `UsageMeter`. A table of usage by session stays in the app.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<UsageWindow name=\"The weekly window\" used={0.76} stop={0.85} resets=\"Resets Monday at 9:00\" />",
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The window's name, and the meter's"
+      },
+      {
+        "name": "used",
+        "type": "number",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The share of the window used, from 0 to 1"
+      },
+      {
+        "name": "resets",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "When it resets, as the app writes it"
+      },
+      {
+        "name": "stop",
+        "type": "number",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Where agents stop, as a share of the window"
+      },
+      {
+        "name": "near",
+        "type": "number",
+        "default": "0.85",
+        "required": false,
+        "since": "unreleased",
+        "does": "The share of what agents may use that counts as near"
+      },
+      {
+        "name": "words",
+        "type": "Partial<UsageWindowWords>",
+        "default": "USAGE_WINDOW_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "used",
+        "default": "(percent) => `${percent}% used`"
+      },
+      {
+        "name": "stop",
+        "default": "(percent) => `Agents stop at ${percent}%`"
+      },
+      {
+        "name": "kept",
+        "default": "(percent) => `${percent}% kept for you`"
+      },
+      {
+        "name": "states",
+        "default": "Near the limit, Agents have stopped, Used up"
+      },
+      {
+        "name": "apart",
+        "default": "' · '"
+      }
+    ],
+    "slots": [
+      "usage-window",
+      "usage-window-head",
+      "usage-window-name",
+      "usage-window-used",
+      "usage-window-state",
+      "usage-window-says"
+    ],
+    "attributes": [
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Under",
+        "page": "#/c/usage-window/under"
+      },
+      {
+        "name": "WithAReserve",
+        "page": "#/c/usage-window/with-areserve"
+      },
+      {
+        "name": "AStopWithoutAReset",
+        "page": "#/c/usage-window/astop-without-areset"
+      },
+      {
+        "name": "Near",
+        "page": "#/c/usage-window/near"
+      },
+      {
+        "name": "NearTheStop",
+        "page": "#/c/usage-window/near-the-stop"
+      },
+      {
+        "name": "Stopped",
+        "page": "#/c/usage-window/stopped"
+      },
+      {
+        "name": "UsedUp",
+        "page": "#/c/usage-window/used-up"
+      },
+      {
+        "name": "Bare",
+        "page": "#/c/usage-window/bare"
+      }
+    ],
+    "page": "#/c/usage-window",
+    "docs": "https://oriel.kurvball.ca/reference/components/status/#usagewindow"
+  },
+  {
+    "name": "UsageMeter",
+    "group": "Status",
+    "summary": "How much of something is used, as a bar: a `meter` named by `label`, its value as a percent and in words, the bar in one colour by `state`, and a mark at `mark`.",
+    "description": "How much of something is used, as a bar: a `meter` named by `label`, its value as a percent and in words, the bar in one colour by `state`, and a mark at `mark`. `UsageWindow` draws one; an app draws others, such as each agent's share.\n\n`value` and `mark` are shares, from 0 to 1. The value is held between them and shows as a whole percent; one that isn't a number counts as 0. A mark at 0, 1 or beyond is left out, and it stands in a gap of the card's colour (`--card`), so it shows over the fill as well as the track. Without `valueText`, the meter reads how much is used and, past `under`, the state, joined by `told`. In right-to-left text the bar fills from the right.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<UsageMeter value={0.64} label=\"Agents building\" valueText=\"64% of the agents’ share\" />",
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The share used, from 0 to 1"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The meter's name"
+      },
+      {
+        "name": "valueText",
+        "type": "string",
+        "default": "the used word and the state",
+        "required": false,
+        "since": "unreleased",
+        "does": "Its value in words"
+      },
+      {
+        "name": "mark",
+        "type": "number",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Where to draw a mark, as a share of the whole"
+      },
+      {
+        "name": "state",
+        "type": "UsageState",
+        "default": "under",
+        "required": false,
+        "since": "unreleased",
+        "does": "The bar's colour, and the state it reads"
+      },
+      {
+        "name": "words",
+        "type": "Partial<UsageMeterWords>",
+        "default": "USAGE_METER_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "used",
+        "default": "(percent) => `${percent}% used`"
+      },
+      {
+        "name": "states",
+        "default": "Near the limit, Agents have stopped, Used up"
+      },
+      {
+        "name": "told",
+        "default": "(parts) => parts.join('. ')"
+      }
+    ],
+    "slots": [
+      "usage-meter",
+      "usage-meter-bar",
+      "usage-meter-track",
+      "usage-meter-fill",
+      "usage-meter-gap",
+      "usage-meter-mark"
+    ],
+    "attributes": [
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Under",
+        "page": "#/c/usage-meter/under"
+      },
+      {
+        "name": "WithAMark",
+        "page": "#/c/usage-meter/with-amark"
+      },
+      {
+        "name": "Near",
+        "page": "#/c/usage-meter/near"
+      },
+      {
+        "name": "Stopped",
+        "page": "#/c/usage-meter/stopped"
+      },
+      {
+        "name": "Full",
+        "page": "#/c/usage-meter/full"
+      },
+      {
+        "name": "Empty",
+        "page": "#/c/usage-meter/empty"
+      }
+    ],
+    "page": "#/c/usage-meter",
+    "docs": "https://oriel.kurvball.ca/reference/components/status/#usagemeter"
+  },
+  {
     "name": "TryFrame",
     "group": "Tries",
     "summary": "The frame around one try, as a browser draws a page: Back, Forward and Reload for a page, the mode to show, the address, the app's own tools, and under them what the app draws, such as its page in a webview, or a view of a call, a file or a piece.",

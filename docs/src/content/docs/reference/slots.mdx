@@ -347,6 +347,32 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `status-banner-who-does` | `span`    | Who does it                                                       |
 | `status-banner-time`     | `span`    | How long it has been at it                                        |
 
+## `UsageWindow`
+
+<Since v="unreleased" />
+
+| Slot                 | Element | What it holds                                                      |
+| -------------------- | ------- | ------------------------------------------------------------------ |
+| `usage-window`       | `div`   | The window. `data-state`: `under`, `near`, `stopped` or `full`.    |
+| `usage-window-head`  | `div`   | Its name and how much is used                                      |
+| `usage-window-name`  | `span`  | Its name                                                           |
+| `usage-window-used`  | `span`  | How much is used                                                   |
+| `usage-window-state` | `p`     | Near the limit, stopped or used up, in words                       |
+| `usage-window-says`  | `p`     | When it resets, where agents stop, and what is kept for the person |
+
+## `UsageMeter`
+
+<Since v="unreleased" />
+
+| Slot                | Element | What it holds                                                                  |
+| ------------------- | ------- | ------------------------------------------------------------------------------ |
+| `usage-meter`       | `span`  | The meter, `role="meter"`. `data-state`: `under`, `near`, `stopped` or `full`. |
+| `usage-meter-bar`   | `svg`   | The bar, hidden from assistive technology                                      |
+| `usage-meter-track` | `rect`  | The whole                                                                      |
+| `usage-meter-fill`  | `rect`  | The share used                                                                 |
+| `usage-meter-gap`   | `line`  | The space around the mark, in the card's colour                                |
+| `usage-meter-mark`  | `line`  | The mark                                                                       |
+
 ## `Ask`
 
 <Since v="0.3.0" />
