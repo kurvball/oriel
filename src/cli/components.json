@@ -4165,6 +4165,249 @@
     "docs": "https://oriel.kurvball.ca/reference/components/runs/#runroster"
   },
   {
+    "name": "AgentRoster",
+    "group": "Runs",
+    "summary": "The agents at work on a piece of work, each with its role, its model, what it does and what it is doing now, and its state in words.",
+    "description": "The agents at work on a piece of work, each with its role, its model, what it does and what it is doing now, and its state in words. An agent with work opens on its items, each with how its review went, round by round, against the rounds limit. Choosing the models and the limit stays in the app's settings.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<AgentRoster agents={agents} limit={3} />",
+    "props": [
+      {
+        "name": "agents",
+        "type": "RosterAgent[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The agents, in order"
+      },
+      {
+        "name": "open",
+        "type": "string[]",
+        "default": "none open",
+        "required": false,
+        "since": "unreleased",
+        "does": "The ids of the agents whose work shows, when the app keeps them"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: string[]) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Called with those ids when an agent's work opens or folds"
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The rounds an item gets, said under the list and in each item's rounds"
+      },
+      {
+        "name": "level",
+        "type": "2, 3, 4 or 5",
+        "default": "3",
+        "required": false,
+        "since": "unreleased",
+        "does": "The agents' heading level"
+      },
+      {
+        "name": "words",
+        "type": "Partial<AgentRosterWords>",
+        "default": "AGENT_ROSTER_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Agents"
+      },
+      {
+        "name": "states",
+        "default": "Working, Waiting, Done, Failed, Stopped"
+      },
+      {
+        "name": "work",
+        "default": "(count) => `Its work: ${count} items`, or 1 item"
+      },
+      {
+        "name": "workStates",
+        "default": "Planned, Waits, Building, Passed, Stopped"
+      },
+      {
+        "name": "outOfRounds",
+        "default": "Out of rounds"
+      },
+      {
+        "name": "limit",
+        "default": "(rounds) => `Each item gets up to ${rounds} rounds of review.`"
+      },
+      {
+        "name": "empty",
+        "default": "No agents yet"
+      }
+    ],
+    "slots": [
+      "agent-roster-empty",
+      "agent-roster",
+      "agent-roster-agents",
+      "agent-roster-agent",
+      "agent-roster-head",
+      "agent-roster-name",
+      "agent-roster-role",
+      "agent-roster-model",
+      "agent-roster-now",
+      "agent-roster-does",
+      "agent-roster-toggle",
+      "agent-roster-work",
+      "agent-roster-item",
+      "agent-roster-item-head",
+      "agent-roster-item-title",
+      "agent-roster-item-state",
+      "agent-roster-limit"
+    ],
+    "attributes": [
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Working",
+        "page": "#/c/agent-roster/working"
+      },
+      {
+        "name": "RoundsOpen",
+        "page": "#/c/agent-roster/rounds-open"
+      },
+      {
+        "name": "OutOfRounds",
+        "page": "#/c/agent-roster/out-of-rounds"
+      },
+      {
+        "name": "EveryState",
+        "page": "#/c/agent-roster/every-state"
+      },
+      {
+        "name": "LeadAlone",
+        "page": "#/c/agent-roster/lead-alone"
+      },
+      {
+        "name": "NoAgents",
+        "page": "#/c/agent-roster/no-agents"
+      }
+    ],
+    "page": "#/c/agent-roster",
+    "docs": "https://oriel.kurvball.ca/reference/components/runs/#agentroster"
+  },
+  {
+    "name": "ReviewRounds",
+    "group": "Runs",
+    "summary": "One item's review, round by round: each round numbered, how it went in words (passed, sent back, under way or stopped), and what the reviewer said.",
+    "description": "One item's review, round by round: each round numbered, how it went in words (passed, sent back, under way or stopped), and what the reviewer said. With `limit`, it says how many of the rounds are used, more than the limit when it was lowered after. `AgentRoster` draws one for each item; an app can draw one on its own, beside an item.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<ReviewRounds title=\"Rename a saved search\" rounds={rounds} limit={3} />",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The item's title, which names the list"
+      },
+      {
+        "name": "rounds",
+        "type": "ReviewRound[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The rounds, oldest first"
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The rounds the item gets"
+      },
+      {
+        "name": "words",
+        "type": "Partial<ReviewRoundsWords>",
+        "default": "REVIEW_ROUNDS_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "(title) => `${title}: its rounds`"
+      },
+      {
+        "name": "round",
+        "default": "(number, outcome) => `Round ${number} · ${outcome}`"
+      },
+      {
+        "name": "outcomes",
+        "default": "Passed, Sent back, Under way, Stopped"
+      },
+      {
+        "name": "used",
+        "default": "(used, limit) => `${used} of ${limit} rounds`"
+      },
+      {
+        "name": "none",
+        "default": "No rounds yet"
+      }
+    ],
+    "slots": [
+      "review-rounds",
+      "review-rounds-used",
+      "review-rounds-none",
+      "review-rounds-list",
+      "review-round",
+      "review-round-mark",
+      "review-round-now",
+      "review-round-words",
+      "review-round-name",
+      "review-round-said"
+    ],
+    "attributes": [
+      "data-outcome"
+    ],
+    "states": [
+      {
+        "name": "Passed",
+        "page": "#/c/review-rounds/passed"
+      },
+      {
+        "name": "UnderWay",
+        "page": "#/c/review-rounds/under-way"
+      },
+      {
+        "name": "OutOfRounds",
+        "page": "#/c/review-rounds/out-of-rounds"
+      },
+      {
+        "name": "WithoutWords",
+        "page": "#/c/review-rounds/without-words"
+      },
+      {
+        "name": "NoneYet",
+        "page": "#/c/review-rounds/none-yet"
+      }
+    ],
+    "page": "#/c/review-rounds",
+    "docs": "https://oriel.kurvball.ca/reference/components/runs/#reviewrounds"
+  },
+  {
     "name": "RunTree",
     "group": "Runs",
     "summary": "Who forked what, and how each result came back, drawn by topology, never by time.",

@@ -41,6 +41,8 @@ export * from './components/key-field/index.ts';
 export * from './components/notification-card/index.ts';
 export * from './components/try-frame/index.ts';
 export * from './components/phase-plan/index.ts';
+export * from './components/review-rounds/index.ts';
+export * from './components/agent-roster/index.ts';
 export * from './components/try-list/index.ts';
 export * from './components/try-answer/index.ts';
 export * from './components/try-failures/index.ts';
