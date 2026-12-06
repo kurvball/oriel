@@ -4170,6 +4170,148 @@
     "docs": "https://oriel.kurvball.ca/reference/components/status/#runrow"
   },
   {
+    "name": "StatusBanner",
+    "group": "Status",
+    "summary": "What goes on now, in one line, for the place above a composer when nothing needs the person.",
+    "description": "What goes on now, in one line, for the place above a composer when nothing needs the person. While anyone is at work, a count opens the banner to who is at work, on what, for how long, and what comes next; focus moves to Show less and back. It folds when no one is left at work.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<StatusBanner headline=\"Two agents build step 2\" doing={agents} next={['Step 3: the reminder email']} />",
+    "props": [
+      {
+        "name": "headline",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "What goes on"
+      },
+      {
+        "name": "detail",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "More about it"
+      },
+      {
+        "name": "doing",
+        "type": "Doing[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Who is at work, and on what"
+      },
+      {
+        "name": "next",
+        "type": "string[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "What comes next"
+      },
+      {
+        "name": "now",
+        "type": "epoch ms",
+        "default": "the clock",
+        "required": false,
+        "since": "unreleased",
+        "does": "Freezes the time"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Holds the banner open or folded"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Opens it at first"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Hears it open and fold"
+      },
+      {
+        "name": "words",
+        "type": "Partial<StatusBannerWords>",
+        "default": "STATUS_BANNER_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Going on now"
+      },
+      {
+        "name": "atWork",
+        "default": "(count) => `${count} at work`"
+      },
+      {
+        "name": "next",
+        "default": "Next"
+      },
+      {
+        "name": "less",
+        "default": "Show less"
+      }
+    ],
+    "slots": [
+      "status-banner",
+      "status-banner-open",
+      "status-banner-head",
+      "status-banner-who",
+      "status-banner-less",
+      "status-banner-more",
+      "status-banner-list",
+      "status-banner-row",
+      "status-banner-sign",
+      "status-banner-body",
+      "status-banner-what",
+      "status-banner-who-does",
+      "status-banner-time",
+      "status-banner-part",
+      "status-banner-now",
+      "status-banner-headline",
+      "status-banner-detail",
+      "status-banner-toggle"
+    ],
+    "attributes": [
+      "data-busy",
+      "data-kind",
+      "data-open"
+    ],
+    "states": [
+      {
+        "name": "AtWork",
+        "page": "#/c/status-banner/at-work"
+      },
+      {
+        "name": "Open",
+        "page": "#/c/status-banner/open"
+      },
+      {
+        "name": "Quiet",
+        "page": "#/c/status-banner/quiet"
+      }
+    ],
+    "page": "#/c/status-banner",
+    "docs": "https://oriel.kurvball.ca/reference/components/status/#statusbanner"
+  },
+  {
     "name": "AttentionMark",
     "group": "Work links",
     "summary": "The mark beside a piece of work: a dot in the waiting colour when it needs the person, a breathing dot while it is at work, a small grey ring when it is new, and nothing otherwise.",

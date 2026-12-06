@@ -36,3 +36,4 @@ export * from './components/work-link/index.ts';
 export * from './components/work-link-card/index.ts';
 export * from './components/work-link-group/index.ts';
 export * from './components/needs-banner/index.ts';
+export * from './components/status-banner/index.ts';

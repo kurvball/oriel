@@ -1,0 +1,7 @@
+name: A person opens what is going on and sees who is at work
+piece: src/components/status-banner/StatusBanner.stories.tsx#AtWork
+steps:
+  - click: 2 at work
+    role: button
+  - snapshot: Show less
+    role: button
