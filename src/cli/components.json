@@ -1539,6 +1539,46 @@
         "does": "Your own editor in place of the text area"
       },
       {
+        "name": "commands",
+        "type": "ComposerCommand[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Commands a slash at the start lists"
+      },
+      {
+        "name": "reply",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What the message replies to, above the text"
+      },
+      {
+        "name": "onUnreply",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows a button that drops the reply"
+      },
+      {
+        "name": "add",
+        "type": "MenuItem[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "A + menu at the start of the bar"
+      },
+      {
+        "name": "live",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What the agent does now, in the bar, such as a `LiveLine`"
+      },
+      {
         "name": "words",
         "type": "Partial<ComposerWords>",
         "default": "COMPOSER_WORDS",
@@ -1587,19 +1627,52 @@
       {
         "name": "unqueue",
         "default": "(text) => `Remove “${text}” from the queue`"
+      },
+      {
+        "name": "commands",
+        "default": "Commands"
+      },
+      {
+        "name": "noCommand",
+        "default": "No command matches"
+      },
+      {
+        "name": "add",
+        "default": "Add files and more"
+      },
+      {
+        "name": "replyingTo",
+        "default": "Replying to: , said before the reply"
+      },
+      {
+        "name": "unreply",
+        "default": "Don’t reply to this"
       }
     ],
     "slots": [
+      "composer-command",
+      "composer-command-name",
+      "composer-command-does",
       "composer",
+      "composer-commands-none",
+      "composer-commands",
+      "composer-commands-group",
+      "composer-commands-group-name",
       "composer-queue",
       "composer-queued",
       "composer-queued-text",
       "composer-unqueue",
+      "composer-reply",
+      "composer-reply-text",
+      "composer-unreply",
       "composer-attachments",
       "composer-field",
       "composer-label",
       "composer-input",
       "composer-bar",
+      "composer-add",
+      "composer-add-button",
+      "composer-live",
       "composer-keys",
       "composer-stop",
       "composer-send"
@@ -1631,6 +1704,26 @@
       {
         "name": "Unavailable",
         "page": "#/c/composer/unavailable"
+      },
+      {
+        "name": "Commands",
+        "page": "#/c/composer/commands"
+      },
+      {
+        "name": "NoCommand",
+        "page": "#/c/composer/no-command"
+      },
+      {
+        "name": "Reply",
+        "page": "#/c/composer/reply"
+      },
+      {
+        "name": "AddMenu",
+        "page": "#/c/composer/add-menu"
+      },
+      {
+        "name": "Live",
+        "page": "#/c/composer/live"
       }
     ],
     "page": "#/c/composer",

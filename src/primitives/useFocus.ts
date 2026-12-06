@@ -33,3 +33,12 @@ export function useFocusOnChange(key: string | undefined): RefCallback<HTMLEleme
     element.current = next;
   }, []);
 }
+
+export function scrollNearest(element: HTMLElement | null): void {
+  const box = element?.offsetParent;
+  if (!element || !(box instanceof HTMLElement)) return;
+  const top = element.offsetTop;
+  const bottom = top + element.offsetHeight;
+  if (top < box.scrollTop) box.scrollTop = top;
+  else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
+}
