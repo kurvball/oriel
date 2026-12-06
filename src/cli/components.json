@@ -4170,7 +4170,7 @@
     "summary": "The agents at work on a piece of work, each with its role, its model, what it does and what it is doing now, and its state in words.",
     "description": "The agents at work on a piece of work, each with its role, its model, what it does and what it is doing now, and its state in words. An agent with work opens on its items, each with how its review went, round by round, against the rounds limit. Choosing the models and the limit stays in the app's settings.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.8.0",
     "example": "<AgentRoster agents={agents} limit={3} />",
     "props": [
       {
@@ -4178,7 +4178,7 @@
         "type": "RosterAgent[]",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The agents, in order"
       },
       {
@@ -4186,7 +4186,7 @@
         "type": "string[]",
         "default": "none open",
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The ids of the agents whose work shows, when the app keeps them"
       },
       {
@@ -4194,7 +4194,7 @@
         "type": "(open: string[]) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "Called with those ids when an agent's work opens or folds"
       },
       {
@@ -4202,7 +4202,7 @@
         "type": "number",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The rounds an item gets, said under the list and in each item's rounds"
       },
       {
@@ -4210,7 +4210,7 @@
         "type": "2, 3, 4 or 5",
         "default": "3",
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The agents' heading level"
       },
       {
@@ -4218,7 +4218,7 @@
         "type": "Partial<AgentRosterWords>",
         "default": "AGENT_ROSTER_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The words it shows"
       }
     ],
@@ -4309,7 +4309,7 @@
     "summary": "One item's review, round by round: each round numbered, how it went in words (passed, sent back, under way or stopped), and what the reviewer said.",
     "description": "One item's review, round by round: each round numbered, how it went in words (passed, sent back, under way or stopped), and what the reviewer said. With `limit`, it says how many of the rounds are used, more than the limit when it was lowered after. `AgentRoster` draws one for each item; an app can draw one on its own, beside an item.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.8.0",
     "example": "<ReviewRounds title=\"Rename a saved search\" rounds={rounds} limit={3} />",
     "props": [
       {
@@ -4317,7 +4317,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The item's title, which names the list"
       },
       {
@@ -4325,7 +4325,7 @@
         "type": "ReviewRound[]",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The rounds, oldest first"
       },
       {
@@ -4333,7 +4333,7 @@
         "type": "number",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The rounds the item gets"
       },
       {
@@ -4341,7 +4341,7 @@
         "type": "Partial<ReviewRoundsWords>",
         "default": "REVIEW_ROUNDS_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The words it shows"
       }
     ],
@@ -4763,7 +4763,7 @@
     "summary": "A plan of phases that fold, each opening on what it is about, its items and its tries: the plan a person reads to see where the work stands.",
     "description": "A plan of phases that fold, each opening on what it is about, its items and its tries: the plan a person reads to see where the work stands. Each phase is a heading with a button named by its number and title and described by where it stands; the phases under way open first, and Open all or Fold all opens or folds every one. Each item and try says its state in words, not color alone. The app words where each phase stands (`status`), and gives its own OK and toolbar; the plan shows, and asks nothing of its own.",
     "import": "@kurvball/oriel",
-    "since": "unreleased",
+    "since": "1.8.0",
     "example": "<PhasePlan\n  title=\"Saved searches\"\n  status=\"Phase 2 of 3 · being built\"\n  attention=\"running\"\n  phases={phases}\n  goTo={goTo}\n  onAsk={({ phase, item }) => quote(phase, item)}\n/>",
     "props": [
       {
@@ -4771,7 +4771,7 @@
         "type": "string",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The plan's name"
       },
       {
@@ -4779,7 +4779,7 @@
         "type": "string",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "Where the whole plan stands"
       },
       {
@@ -4787,7 +4787,7 @@
         "type": "Attention",
         "default": "none",
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The mark beside `status`"
       },
       {
@@ -4795,7 +4795,7 @@
         "type": "PlanPhase[]",
         "default": null,
         "required": true,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The phases, in order"
       },
       {
@@ -4803,7 +4803,7 @@
         "type": "boolean",
         "default": "false",
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "Says the plan is opening"
       },
       {
@@ -4811,7 +4811,7 @@
         "type": "string[]",
         "default": "the phases neither merged nor later",
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The open phases' ids, when the app keeps them"
       },
       {
@@ -4819,7 +4819,7 @@
         "type": "(open: string[]) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "Called with the open phases' ids when one opens or folds"
       },
       {
@@ -4827,7 +4827,7 @@
         "type": "{ phase, count }",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "Opens a phase and moves focus to it, again for each new `count`"
       },
       {
@@ -4835,7 +4835,7 @@
         "type": "(ask: PlanAsk) => void",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "Shows Ask buttons on each phase and item"
       },
       {
@@ -4843,7 +4843,7 @@
         "type": "ReactNode",
         "default": null,
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The app's own tools, beside Open all"
       },
       {
@@ -4851,7 +4851,7 @@
         "type": "2, 3 or 4",
         "default": "2",
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The plan's heading level; phases and parts take the next two"
       },
       {
@@ -4859,7 +4859,7 @@
         "type": "Partial<PhasePlanWords>",
         "default": "PHASE_PLAN_WORDS",
         "required": false,
-        "since": "unreleased",
+        "since": "1.8.0",
         "does": "The words it shows"
       }
     ],
