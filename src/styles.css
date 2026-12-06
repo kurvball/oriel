@@ -49,6 +49,7 @@
 @import './components/review-rounds/review-rounds.css';
 @import './components/agent-roster/agent-roster.css';
 @import './components/needs-inbox/needs-inbox.css';
+@import './components/memory-list/memory-list.css';
 @import './components/try-list/try-list.css';
 @import './components/try-answer/try-answer.css';
 @import './components/try-failures/try-failures.css';

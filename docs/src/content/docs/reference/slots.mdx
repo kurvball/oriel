@@ -410,6 +410,31 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `decided-by`      | `span`   | Who answered                                                                         |
 | `decided-change`  | `button` | Change                                                                               |
 
+## `MemoryList`
+
+<Since v="unreleased" />
+
+| Slot                        | Element      | What it holds                                                                                                       |
+| --------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `memory-list`               | `div`        | The list                                                                                                            |
+| `memory-list-empty`         | `p`          | What it says with no notes. `tabindex="-1"` while focus falls back to it.                                           |
+| `memory-list-group`         | `div`        | One kind of note. `data-kind`: `decided`, `why` or `taught`.                                                        |
+| `memory-list-heading`       | `h2` to `h6` | The kind. `tabindex="-1"` while focus falls back to it.                                                             |
+| `memory-list-notes`         | `ul`         | Its notes                                                                                                           |
+| `memory-note`               | `li`         | A note. `data-kind`, `data-state` (`kept`, `corrected` or `forgotten`), and `data-editing` while its field is open. |
+| `memory-note-words`         | `span`       | What it says                                                                                                        |
+| `memory-note-text`          | `span`       | The note                                                                                                            |
+| `memory-note-from`          | `span`       | Where it came from, or when it was corrected or forgotten                                                           |
+| `memory-note-actions`       | `span`       | Its actions                                                                                                         |
+| `memory-note-correct`       | `button`     | Correct                                                                                                             |
+| `memory-note-forget`        | `button`     | Forget                                                                                                              |
+| `memory-note-undo`          | `button`     | Undo, on a forgotten note                                                                                           |
+| `memory-note-field`         | `form`       | The field that corrects it                                                                                          |
+| `memory-note-input`         | `textarea`   | The note, in the person's words                                                                                     |
+| `memory-note-field-actions` | `span`       | Cancel and Keep it                                                                                                  |
+| `memory-note-cancel`        | `button`     | Cancel                                                                                                              |
+| `memory-note-keep`          | `button`     | Keep it, `aria-disabled` while the field is empty                                                                   |
+
 ## `NeedsBanner`
 
 <Since v="1.6.0" />
