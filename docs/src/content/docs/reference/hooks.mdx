@@ -94,20 +94,21 @@ const { selected } = useSelection(ref);
 `<HostProvider host={...}>` gives every component inside it what only the app can do. Each field you leave out keeps
 its web default, and a provider inside another changes only what it names.
 
-| Field         | Type                                              | Default                           | What it does                                                                                                                              |
-| ------------- | ------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `openLink`    | `(href: string) => void` or `null`                | `null`: a plain link opens        | Opens a link a person follows                                                                                                             |
-| `openFile`    | `(path: string, line?: number) => void` or `null` | `null`: paths are text            | Opens a file a component names                                                                                                            |
-| `revealPath`  | `(path: string) => void` or `null`                | `null`                            | Shows a file in the system's file manager                                                                                                 |
-| `copy`        | `(text: string) => Promise<void>`                 | the browser's clipboard           | Copies text                                                                                                                               |
-| `allowImage`  | `(src: string) => boolean`                        | same-origin addresses only        | Says whether an image may load                                                                                                            |
-| `drawLink`    | a `DrawLink`, or `null`                           | `null`: Oriel draws every link    | Draws a link in Markdown the app's own way: see [Terms and the app's links](/reference/components/conversation/#terms-and-the-apps-links) |
-| `portal`      | `HTMLElement` or `null`                           | `null`: the component's own place | Where popups render; give one when a parent clips with `overflow` or a transform                                                          |
-| `Button`      | a component, or `'button'`                        | `'button'`                        | The button every component renders                                                                                                        |
-| `highlighter` | a highlighter, or `null`                          | `null`: code is drawn plain       | Colours code                                                                                                                              |
-| `Tip`         | a component, or `null`                            | `null`: Oriel's own tip           | Draws a tip for a control: a label or a note                                                                                              |
-| `Card`        | a component, or `null`                            | `null`: Oriel's own card          | Draws the card a control shows on hover and focus                                                                                         |
-| `Menu`        | a component, or `null`                            | `null`: Oriel's own menu          | Draws the menu a control opens                                                                                                            |
+| Field         | Type                                              | Default                             | What it does                                                                                                                              |
+| ------------- | ------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `openLink`    | `(href: string) => void` or `null`                | `null`: a plain link opens          | Opens a link a person follows                                                                                                             |
+| `openFile`    | `(path: string, line?: number) => void` or `null` | `null`: paths are text              | Opens a file a component names                                                                                                            |
+| `revealPath`  | `(path: string) => void` or `null`                | `null`                              | Shows a file in the system's file manager                                                                                                 |
+| `copy`        | `(text: string) => Promise<void>`                 | the browser's clipboard             | Copies text                                                                                                                               |
+| `allowImage`  | `(src: string) => boolean`                        | same-origin addresses only          | Says whether an image may load                                                                                                            |
+| `drawLink`    | a `DrawLink`, or `null`                           | `null`: Oriel draws every link      | Draws a link in Markdown the app's own way: see [Terms and the app's links](/reference/components/conversation/#terms-and-the-apps-links) |
+| `portal`      | `HTMLElement` or `null`                           | `null`: the component's own place   | Where popups render; give one when a parent clips with `overflow` or a transform                                                          |
+| `Button`      | a component, or `'button'`                        | `'button'`                          | The button every component renders                                                                                                        |
+| `highlighter` | a highlighter, or `null`                          | `null`: code is drawn plain         | Colours code                                                                                                                              |
+| `Tip`         | a component, or `null`                            | `null`: Oriel's own tip             | Draws a tip for a control: a label or a note                                                                                              |
+| `Card`        | a component, or `null`                            | `null`: Oriel's own card            | Draws the card a control shows on hover and focus                                                                                         |
+| `Menu`        | a component, or `null`                            | `null`: Oriel's own menu            | Draws the menu a control opens                                                                                                            |
+| `speech`      | a `Speech`, or `null`                             | the browser's voices on this device | Reads text aloud: see [Reading aloud](#reading-aloud); `null` means no voice                                                              |
 
 ```tsx title="main.tsx"
 <HostProvider host={{ openLink: (href) => shell.openExternal(href) }}>
@@ -237,6 +238,46 @@ handlers through them:
   <App />
 </HostProvider>
 ```
+
+### Reading aloud
+
+<Since v="unreleased" />
+
+`ReadAloudButton` reads through the host's `speech`, a `Speech`:
+
+| Field       | Type                                                  | What it does                                                              |
+| ----------- | ----------------------------------------------------- | ------------------------------------------------------------------------- |
+| `subscribe` | `(change: () => void) => () => void`                  | Calls `change` when `available` may say something new, and returns a stop |
+| `available` | `(lang?: string) => boolean`                          | Says whether a voice can read the language now, or the page's without one |
+| `speak`     | `(text: string, options: SpeakOptions) => () => void` | Reads `text`, and returns a function that stops it                        |
+
+`SpeakOptions` holds `lang`, the text's language when the app gives one, and `done`, which `speak` must call once the
+reading ends or fails, even at once, before it returns. A `done` after the reading was stopped changes nothing. One
+thing reads at a time across the page, and a reading stops when the host's `speech` changes, so keep the same `Speech`
+from one render to the next: make it once, outside a component or in a `useMemo`.
+
+Without one, Oriel uses the browser's speech, with only a voice on this device: a browser's online voices send the text
+to a speech service, and an app's words are its own. It picks a voice for the text's language, or the page's: the
+`lang` of its root element, or else the browser's. A voice for the exact language and region comes first, then the
+system's default voice for the language, then any voice for it. Starting or stopping a reading stops anything else the
+browser reads in that page, and it stops when the page goes.
+
+A desktop app with speech of its own gives it to the host:
+
+```tsx title="main.tsx"
+const speech: Speech = {
+  subscribe: () => () => {},
+  available: () => true,
+  speak: (text, { lang, done }) => shell.speak(text, lang, done),
+};
+
+<HostProvider host={{ speech }}>
+  <App />
+</HostProvider>;
+```
+
+Here `shell.speak` reads the text and returns a function that stops it. `null` turns reading aloud off: every
+`ReadAloudButton` says no voice is here.
 
 ## `createHighlighter`
 

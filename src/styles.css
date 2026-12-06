@@ -52,6 +52,7 @@
 @import './components/memory-list/memory-list.css';
 @import './components/usage-meter/usage-meter.css';
 @import './components/usage-window/usage-window.css';
+@import './components/read-aloud-button/read-aloud-button.css';
 @import './components/try-list/try-list.css';
 @import './components/try-answer/try-answer.css';
 @import './components/try-failures/try-failures.css';

@@ -197,6 +197,40 @@ Code with its language and a Copy button that copies through the host. With a hi
 | `copied` | `Copied`                                          |
 | `label`  | `` (language) => `${language} code` ``, or `Code` |
 
+## `ReadAloudButton`
+
+<Since v="unreleased" />
+
+A button that reads a text aloud, such as a message or a summary, and stops it: a toggle with `aria-pressed`, pressed
+while it reads, with the same name either way. It reads through the host's `speech`, which is by default only a voice
+on this device: see [Reading aloud](/reference/hooks/#reading-aloud). One thing reads at a time, so pressing another
+stops this one. Without a voice, or with nothing to read, it stays in place and says why, in its tip as an icon and beside its words otherwise; a reading that has begun can
+still be stopped.
+
+```tsx title="Message.tsx"
+<ReadAloudButton text={message.text} lang={message.lang} />
+```
+
+A reading stops when its text, its language or the host's speech changes, or when the button goes. Give it a message's
+text once the message is whole: on a message still streaming, it stops as the next words arrive.
+
+An icon alone has its name from `read`, and its tip repeats it; with `look="words"`, the words show beside the mark. A
+`ReadAloudLook` is `icon` or `words`.
+
+| Prop      | Type                            | Default                   | Added in                 | What it does                                              |
+| --------- | ------------------------------- | ------------------------- | ------------------------ | --------------------------------------------------------- |
+| `text`    | string                          | none: required            | <Since v="unreleased" /> | What it reads, as plain text                              |
+| `lang`    | string                          | the page's language       | <Since v="unreleased" /> | The text's language, such as `fr-CA`, to choose the voice |
+| `look`    | `ReadAloudLook`                 | `icon`                    | <Since v="unreleased" /> | A mark alone, or with its words                           |
+| `reading` | boolean                         | while it reads            | <Since v="unreleased" /> | Shows the reading state, as stories do, without reading   |
+| `words`   | `Partial<ReadAloudButtonWords>` | `READ_ALOUD_BUTTON_WORDS` | <Since v="unreleased" /> | The words it shows                                        |
+
+| Word      | Default                              |
+| --------- | ------------------------------------ |
+| `read`    | `Read aloud`                         |
+| `noVoice` | `No voice on this device to read it` |
+| `nothing` | `Nothing to read yet`                |
+
 ## `Steps`
 
 <Since v="0.2.0" />

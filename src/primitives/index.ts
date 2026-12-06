@@ -29,6 +29,8 @@ export {
   type MenuItem,
   type MenuProps,
   type MarkdownLink,
+  type SpeakOptions,
+  type Speech,
   type TipLook,
   type TipProps,
   type TriggerProps,

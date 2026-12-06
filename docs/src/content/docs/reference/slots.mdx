@@ -135,6 +135,16 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `code-block-pre`      | `pre`        | The code, a focusable region                                        |
 | `code-block-line`     | `span`       | One highlighted line; each token has the class `oriel-code-<token>` |
 
+## `ReadAloudButton`
+
+<Since v="unreleased" />
+
+| Slot                | Element  | What it holds                                                                                                                                                                           |
+| ------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `read-aloud`        | `button` | The button, `aria-pressed` while it reads, and `aria-disabled` when it can't, with its reason in a tip or beside it. `data-look`: `icon` or `words`; `data-state`: `idle` or `reading`. |
+| `read-aloud-words`  | `span`   | Its words, with `look="words"`                                                                                                                                                          |
+| `read-aloud-reason` | `span`   | Why it can't read, beside its words, with `look="words"`                                                                                                                                |
+
 ## `Steps`
 
 <Since v="0.2.0" />

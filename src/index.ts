@@ -47,6 +47,7 @@ export * from './components/needs-inbox/index.ts';
 export * from './components/memory-list/index.ts';
 export * from './components/usage-meter/index.ts';
 export * from './components/usage-window/index.ts';
+export * from './components/read-aloud-button/index.ts';
 export * from './components/try-list/index.ts';
 export * from './components/try-answer/index.ts';
 export * from './components/try-failures/index.ts';

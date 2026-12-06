@@ -204,21 +204,17 @@ export function OrielTip({ content, children, look = 'label', side = 'top', ...f
       </NativeTip>
     );
   }
-  if (look === 'label') {
-    return (
-      <Tip content={content} look={look} side={side}>
-        {control}
-      </Tip>
-    );
-  }
+  const note = look === 'note';
   return (
     <>
       <Tip content={content} look={look} side={side}>
-        {cloneElement(control, joined(control.props, { 'aria-describedby': id }))}
+        {note ? cloneElement(control, joined(control.props, { 'aria-describedby': id })) : control}
       </Tip>
-      <span id={id} hidden>
-        {content}
-      </span>
+      {note && (
+        <span id={id} hidden>
+          {content}
+        </span>
+      )}
     </>
   );
 }
