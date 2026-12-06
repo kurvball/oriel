@@ -74,7 +74,7 @@ The phases of a piece of work as a track: done, now, next, or held at a gate (da
 
 ## `PhasePlan`
 
-<Since v="unreleased" />
+<Since v="1.8.0" />
 
 A plan of phases that fold, each opening on what it is about, its items and its tries: the plan a person reads to see
 where the work stands. Each phase is a heading with a button named by its number and title and described by where it
@@ -97,20 +97,20 @@ the plan shows, and asks nothing of its own.
 bring the person there again. An app that keeps `open` adds the phase to it itself; sent while the plan opens, focus
 moves once the phase is there. `onAsk` gets the phase, and the item when it is one, for "ask the agent about this".
 
-| Prop           | Type                       | Default                             | Added in                 | What it does                                                    |
-| -------------- | -------------------------- | ----------------------------------- | ------------------------ | --------------------------------------------------------------- |
-| `title`        | string                     | none: required                      | <Since v="unreleased" /> | The plan's name                                                 |
-| `status`       | string                     | none                                | <Since v="unreleased" /> | Where the whole plan stands                                     |
-| `attention`    | `Attention`                | `none`                              | <Since v="unreleased" /> | The mark beside `status`                                        |
-| `phases`       | `PlanPhase[]`              | none: required                      | <Since v="unreleased" /> | The phases, in order                                            |
-| `loading`      | boolean                    | `false`                             | <Since v="unreleased" /> | Says the plan is opening                                        |
-| `open`         | `string[]`                 | the phases neither merged nor later | <Since v="unreleased" /> | The open phases' ids, when the app keeps them                   |
-| `onOpenChange` | `(open: string[]) => void` | none                                | <Since v="unreleased" /> | Called with the open phases' ids when one opens or folds        |
-| `goTo`         | `{ phase, count }`         | none                                | <Since v="unreleased" /> | Opens a phase and moves focus to it, again for each new `count` |
-| `onAsk`        | `(ask: PlanAsk) => void`   | none                                | <Since v="unreleased" /> | Shows Ask buttons on each phase and item                        |
-| `tools`        | `ReactNode`                | none                                | <Since v="unreleased" /> | The app's own tools, beside Open all                            |
-| `level`        | `2`, `3` or `4`            | `2`                                 | <Since v="unreleased" /> | The plan's heading level; phases and parts take the next two    |
-| `words`        | `Partial<PhasePlanWords>`  | `PHASE_PLAN_WORDS`                  | <Since v="unreleased" /> | The words it shows                                              |
+| Prop           | Type                       | Default                             | Added in            | What it does                                                    |
+| -------------- | -------------------------- | ----------------------------------- | ------------------- | --------------------------------------------------------------- |
+| `title`        | string                     | none: required                      | <Since v="1.8.0" /> | The plan's name                                                 |
+| `status`       | string                     | none                                | <Since v="1.8.0" /> | Where the whole plan stands                                     |
+| `attention`    | `Attention`                | `none`                              | <Since v="1.8.0" /> | The mark beside `status`                                        |
+| `phases`       | `PlanPhase[]`              | none: required                      | <Since v="1.8.0" /> | The phases, in order                                            |
+| `loading`      | boolean                    | `false`                             | <Since v="1.8.0" /> | Says the plan is opening                                        |
+| `open`         | `string[]`                 | the phases neither merged nor later | <Since v="1.8.0" /> | The open phases' ids, when the app keeps them                   |
+| `onOpenChange` | `(open: string[]) => void` | none                                | <Since v="1.8.0" /> | Called with the open phases' ids when one opens or folds        |
+| `goTo`         | `{ phase, count }`         | none                                | <Since v="1.8.0" /> | Opens a phase and moves focus to it, again for each new `count` |
+| `onAsk`        | `(ask: PlanAsk) => void`   | none                                | <Since v="1.8.0" /> | Shows Ask buttons on each phase and item                        |
+| `tools`        | `ReactNode`                | none                                | <Since v="1.8.0" /> | The app's own tools, beside Open all                            |
+| `level`        | `2`, `3` or `4`            | `2`                                 | <Since v="1.8.0" /> | The plan's heading level; phases and parts take the next two    |
+| `words`        | `Partial<PhasePlanWords>`  | `PHASE_PLAN_WORDS`                  | <Since v="1.8.0" /> | The words it shows                                              |
 
 A `PlanPhase` is `{ id, title, about?, state, status?, attention?, callout?, record?, items?, later?, tries? }`.
 `state` is `merged`, `waiting`, `approved`, `building`, `ready`, `stopped` or `later`, and sets the mark when

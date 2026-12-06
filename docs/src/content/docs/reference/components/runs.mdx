@@ -35,7 +35,7 @@ Who is working: each run as a row, nested under the run that started it, with wh
 
 ## `AgentRoster`
 
-<Since v="unreleased" />
+<Since v="1.8.0" />
 
 The agents at work on a piece of work, each with its role, its model, what it does and what it is doing now, and its
 state in words. An agent with work opens on its items, each with how its review went, round by round, against the
@@ -50,14 +50,14 @@ A `RosterAgent` is `{ id, name, role?, model?, does?, now?, state, work? }`, `st
 and `rounds` its `ReviewRound`s. An item's `done` reads Passed here, as its review passed, and a stopped item reads Out
 of rounds when its last round stopped. A `limit` of 0 or less is left out.
 
-| Prop           | Type                        | Default              | Added in                 | What it does                                                           |
-| -------------- | --------------------------- | -------------------- | ------------------------ | ---------------------------------------------------------------------- |
-| `agents`       | `RosterAgent[]`             | none: required       | <Since v="unreleased" /> | The agents, in order                                                   |
-| `open`         | `string[]`                  | none open            | <Since v="unreleased" /> | The ids of the agents whose work shows, when the app keeps them        |
-| `onOpenChange` | `(open: string[]) => void`  | none                 | <Since v="unreleased" /> | Called with those ids when an agent's work opens or folds              |
-| `limit`        | number                      | none                 | <Since v="unreleased" /> | The rounds an item gets, said under the list and in each item's rounds |
-| `level`        | `2`, `3`, `4` or `5`        | `3`                  | <Since v="unreleased" /> | The agents' heading level                                              |
-| `words`        | `Partial<AgentRosterWords>` | `AGENT_ROSTER_WORDS` | <Since v="unreleased" /> | The words it shows                                                     |
+| Prop           | Type                        | Default              | Added in            | What it does                                                           |
+| -------------- | --------------------------- | -------------------- | ------------------- | ---------------------------------------------------------------------- |
+| `agents`       | `RosterAgent[]`             | none: required       | <Since v="1.8.0" /> | The agents, in order                                                   |
+| `open`         | `string[]`                  | none open            | <Since v="1.8.0" /> | The ids of the agents whose work shows, when the app keeps them        |
+| `onOpenChange` | `(open: string[]) => void`  | none                 | <Since v="1.8.0" /> | Called with those ids when an agent's work opens or folds              |
+| `limit`        | number                      | none                 | <Since v="1.8.0" /> | The rounds an item gets, said under the list and in each item's rounds |
+| `level`        | `2`, `3`, `4` or `5`        | `3`                  | <Since v="1.8.0" /> | The agents' heading level                                              |
+| `words`        | `Partial<AgentRosterWords>` | `AGENT_ROSTER_WORDS` | <Since v="1.8.0" /> | The words it shows                                                     |
 
 | Word          | Default                                                              |
 | ------------- | -------------------------------------------------------------------- |
@@ -71,7 +71,7 @@ of rounds when its last round stopped. A `limit` of 0 or less is left out.
 
 ## `ReviewRounds`
 
-<Since v="unreleased" />
+<Since v="1.8.0" />
 
 One item's review, round by round: each round numbered, how it went in words (passed, sent back, under way or
 stopped), and what the reviewer said. With `limit`, it says how many of the rounds are used, more than the limit when it was lowered after. `AgentRoster` draws one
@@ -83,12 +83,12 @@ for each item; an app can draw one on its own, beside an item.
 
 A `ReviewRound` is `{ outcome, said? }`, `outcome` one of `passed`, `back`, `now` or `stopped`.
 
-| Prop     | Type                         | Default               | Added in                 | What it does                           |
-| -------- | ---------------------------- | --------------------- | ------------------------ | -------------------------------------- |
-| `title`  | string                       | none: required        | <Since v="unreleased" /> | The item's title, which names the list |
-| `rounds` | `ReviewRound[]`              | none: required        | <Since v="unreleased" /> | The rounds, oldest first               |
-| `limit`  | number                       | none                  | <Since v="unreleased" /> | The rounds the item gets               |
-| `words`  | `Partial<ReviewRoundsWords>` | `REVIEW_ROUNDS_WORDS` | <Since v="unreleased" /> | The words it shows                     |
+| Prop     | Type                         | Default               | Added in            | What it does                           |
+| -------- | ---------------------------- | --------------------- | ------------------- | -------------------------------------- |
+| `title`  | string                       | none: required        | <Since v="1.8.0" /> | The item's title, which names the list |
+| `rounds` | `ReviewRound[]`              | none: required        | <Since v="1.8.0" /> | The rounds, oldest first               |
+| `limit`  | number                       | none                  | <Since v="1.8.0" /> | The rounds the item gets               |
+| `words`  | `Partial<ReviewRoundsWords>` | `REVIEW_ROUNDS_WORDS` | <Since v="1.8.0" /> | The words it shows                     |
 
 | Word       | Default                                                   |
 | ---------- | --------------------------------------------------------- |
