@@ -66,6 +66,8 @@ export function KeyField({
   const problemId = useId();
   const keptId = useId();
   const field = useRef<HTMLInputElement | null>(null);
+  const attempt = useRef(0);
+  const blocked = unavailable || undefined;
   const [filled, setFilled] = useState(false);
   const [shown, setShown] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -86,30 +88,43 @@ export function KeyField({
     setShown(false);
     setWrong(undefined);
   };
-  const settle = (why: KeyRefusal) => {
+  const settle = (mine: number) => (why: KeyRefusal) => {
+    if (mine !== attempt.current) return;
     setSaving(false);
-    if (why) refuse(why);
+    if (typeof why === 'string' && why !== '') refuse(why);
     else forget();
+  };
+  const checked = (key: string) => {
+    try {
+      return check?.(key);
+    } catch {
+      return said.failed;
+    }
   };
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const key = field.current?.value.trim() ?? '';
-    if (key === '' || saving || unavailable) return;
-    const why = check?.(key);
+    if (key === '' || saving || blocked) return;
+    const why = checked(key);
     if (why) {
       refuse(why);
       return;
     }
+    attempt.current += 1;
+    const done = settle(attempt.current);
     setSaving(true);
+    setWrong(undefined);
     Promise.resolve()
       .then(() => onSave(key))
-      .then(settle, () => settle(said.failed));
+      .then(done, () => done(said.failed));
   };
   const cancel = () => {
+    attempt.current += 1;
+    setSaving(false);
     forget();
     onCancel?.();
   };
-  const reason = unavailable ?? (saving ? said.saving : filled ? undefined : said.empty);
+  const reason = blocked ?? (saving ? said.saving : filled ? undefined : said.empty);
   return (
     <form
       data-slot="key-field"
@@ -145,6 +160,7 @@ export function KeyField({
           data-slot="key-field-input"
           type={shown ? 'text' : 'password'}
           defaultValue=""
+          readOnly={saving}
           autoComplete="off"
           autoCapitalize="off"
           autoCorrect="off"

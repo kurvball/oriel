@@ -207,8 +207,9 @@ offer to remember it. The key stays in the field itself, never in the page's mar
 Save the key stays out of reach until a key is there, and while `unavailable` says why the app can't save one now.
 `check` refuses a key before it leaves the field, such as a live key where only test keys go. `onSave` gets the key,
 trimmed, and returns, or resolves to, why the app refused it, or nothing once it is saved. Saved, the field forgets the
-key; refused, it keeps it, says why, and moves focus back to it. A throw or a rejection says `failed`. Cancel forgets
-the key too.
+key; refused, it keeps it, says why, and moves focus back to it. A throw or a rejection says `failed`. While it
+saves, the key can't change; Cancel forgets the key, and an answer that comes after it is set aside. Closing the
+dialog and saying the key is saved are the app's, in `onSave`, as below.
 
 `KeyField` draws no dialog: put it in the app's own. A dialog that focuses its first control focuses the key, unless
 `where` holds a link. With `titleId`, the heading takes that id and the form leaves its name to the dialog, so the name
@@ -223,7 +224,11 @@ is said once:
     variable={variable}
     titleId="payments-key"
     check={(key) => (key.includes('live_') ? 'Only test keys go here.' : undefined)}
-    onSave={(key) => store.save(variable, key)}
+    onSave={async (key) => {
+      const refused = await store.save(variable, key);
+      if (!refused) setAsked(false);
+      return refused;
+    }}
     onCancel={() => setAsked(false)}
   />
 </Dialog>

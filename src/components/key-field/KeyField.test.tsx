@@ -91,6 +91,25 @@ describe('KeyField', () => {
     expect(field().value).toBe('test_123');
     expect(field().getAttribute('aria-invalid')).toBe('true');
     expect(document.activeElement).toBe(field());
+    fireEvent.click(save());
+    await settle();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(field().readOnly).toBe(true);
+  });
+
+  it('sets aside an answer that comes after Cancel, and keeps the key typed since', async () => {
+    let answer: (why?: string) => void = () => undefined;
+    const onSave = vi.fn(() => new Promise<string | undefined>((resolve) => (answer = resolve)));
+    render(<KeyField name="Payments test key" onSave={onSave} onCancel={vi.fn()} />);
+    type('test_123');
+    fireEvent.click(save());
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('form').hasAttribute('aria-busy')).toBe(false);
+    type('test_456');
+    await act(async () => answer());
+    expect(field().value).toBe('test_456');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('says the key could not be saved when saving throws', async () => {
