@@ -31,7 +31,8 @@ Before 1.0.0, a minor release may change a shape, and its changelog entry says s
 changes is a major release and a new `schema/v2/`.
 
 From 1.1.0, the record is Acta's, and it grows by Acta's rules: open within version 1, with new optional fields and
-event types in minor releases. Acta's schemas describe it; Oriel's `schema/v1/` is 1.0's, frozen, and a recording 1.1
+event types in minor releases. Oriel depends on Acta 1.x from npm, so a later Acta 1.x can add to the record without a
+new Oriel. Acta's schemas describe it; Oriel's `schema/v1/` is 1.0's, frozen, and a recording 1.1
 writes carries fields that schema doesn't take.
 
 ## Which versions get fixes

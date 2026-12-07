@@ -104,6 +104,7 @@ function smoke(): void {
       undefined,
       'the package bundles nothing: Acta comes from npm',
     );
+    assert.ok(!existsSync(join(installed, 'node_modules')), 'nothing is nested inside the installed package');
     const acta = JSON.parse(
       readFileSync(
         createRequire(realpathSync(join(installed, 'package.json'))).resolve('@kurvball/acta/package.json'),
