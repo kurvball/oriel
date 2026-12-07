@@ -14,9 +14,10 @@ own in `.changeset/`, so parallel pull requests never touch the same lines.
 - **A version** follows [semantic versioning](https://semver.org/spec/v2.0.0.html): `major.minor.patch`.
 - **A tag** `vX.Y.Z` on the commit that holds that version.
 - **A GitHub Release** for the tag, its notes the version's section of `CHANGELOG.md`, with the package's tarball
-  (`kurvball-oriel-X.Y.Z.tgz`, what `pnpm pack` makes) attached. Installing that tarball is how Oriel is installed today.
+  (`kurvball-oriel-X.Y.Z.tgz`, what `pnpm pack` makes) attached.
 - **The docs** on GitHub Pages, at https://oriel.kurvball.ca, built from the release's tag, once Pages is on.
-- **npm**: written, switched off; see [Switches](#switches).
+- **A version on npm**: the package, published as `@kurvball/oriel` through trusted publishing, with provenance, while
+  the `NPM_PUBLISH` switch is on; see [npm](#npm). Versions up to 1.12.1 are on GitHub Releases only.
 
 The private docs package, `oriel-docs`, is never versioned or tagged (`ignore` in `.changeset/config.json`).
 
@@ -131,7 +132,8 @@ A changeset written by hand quotes the scoped name:
    - tags the commit `vX.Y.Z` and pushes the tag, unless it is there;
    - creates the GitHub Release with the version's changelog section as its notes and the tarball attached, marked as
      the latest release, unless it exists;
-   - publishes to npm only when that switch is on, under the dist-tag `latest`, unless that version is there;
+   - publishes the tarball to npm only when that switch is on, with provenance, under the dist-tag `latest`, unless
+     that version is there;
    - writes the tag to the file `CHANGESETS_OUTPUT` names, as a `git-tag` event, which is how the Changesets action
      learns that something was released (its `published` output);
    - then, from `main` and while `DOCS_PAGES` is `true`, the Release workflow's `docs` job calls `docs.yml` with the
@@ -163,6 +165,10 @@ released line on its own branch:
    ```
 
    If `release/1.x` already exists, use it: `git switch release/1.x && git pull`.
+
+   A line cut from 1.12.1 or earlier predates npm: its `package.json` still says `"private": true`, and its release
+   stops there while `NPM_PUBLISH` is on. Cherry-pick the commit that publishes Oriel to npm onto the line first, in a
+   pull request into the line.
 
 2. Fix it on a branch off `release/1.x`, with a `patch` changeset, and open the pull request **into
    `release/1.x`**. CI runs on it, and checks the changeset against `release/1.x`.
@@ -198,19 +204,42 @@ Both are written into the Release workflow and off until their repository variab
 
 ### npm
 
-1. Make sure the `@kurvball` scope on npm belongs to Kurvball's npm organization, and that the account below may
-   publish to it.
-2. Take `"private": true` out of `package.json` (in a pull request with a changeset).
-3. Add the repository secret `NPM_TOKEN`: an npm granular access token that may publish `@kurvball/oriel`. (npm's
-   trusted publishing through OIDC needs no token: then add `id-token: write` to the release job and drop the secret.)
-4. Add the repository variable `NPM_PUBLISH` = `true`.
+Oriel publishes to npm as `@kurvball/oriel` through npm's [trusted publishing](https://docs.npmjs.com/trusted-publishers).
+The release job proves which workflow it is with GitHub's OIDC token (`id-token: write`), so no npm token is kept
+anywhere, and npm attaches provenance naming the commit and the run. The job runs Node 24, whose npm knows how (11.5.1
+or later); `scripts/release.ts` stops before tagging when the npm it finds is older. It packs the tarball once, attaches
+it to the GitHub Release and runs `npm publish <tarball> --tag latest --access public --provenance`, or
+`--tag release-<major>.x` from a `release/*` branch. The job restores no cache, as npm advises for a job that
+publishes.
 
-The next release publishes `@kurvball/oriel` with `npm publish <tarball> --tag latest --access public`, or
-`--tag release-<major>.x` from a `release/*` branch. For npm provenance, which needs a public repository, add
-`--provenance` to that command in `scripts/release.ts`, and `id-token: write` to the release job's permissions.
+npm attaches provenance only from a public repository, and links a trusted publisher only to a package that exists, so
+the first version goes out with a token, once, after the repository is public:
 
-While npm is off, the release log warns `Failed to replace env in config: ${NODE_AUTH_TOKEN}`: `setup-node` writes an
-`.npmrc` that reads the token, and there is none. Nothing uses it then.
+1. Make sure the `kurvball` organization on npm owns the `@kurvball` scope, and that your account may publish to it.
+2. Create a granular access token on npmjs.com that may read and write packages (all packages, or the `@kurvball`
+   scope), with **Bypass two-factor authentication** on and the shortest expiry. Add it as the repository secret
+   `NPM_TOKEN`.
+3. Add the repository variable `NPM_PUBLISH` = `true`.
+4. Merge the waiting Version Packages pull request. The release publishes `@kurvball/oriel` with the token, still with
+   provenance. If that release is already out, re-run the Release workflow on its merge commit instead: it publishes
+   only what is missing.
+5. Wait for the next release: a changeset merged, and its Version Packages pull request waiting. npm drops a trusted
+   publisher whose first publish doesn't come within two days of linking it, so link it only then.
+6. On npmjs.com, open `@kurvball/oriel` › **Settings** › **Trusted publishing**, choose **GitHub Actions**, and enter
+   the organization `kurvball`, the repository `oriel` and the workflow filename `release.yml`, with no environment.
+   Under **Allowed actions**, allow **npm publish**: the workflow publishes directly, and staged publishing is always
+   allowed.
+7. Delete the token on npmjs.com, and the `NPM_TOKEN` secret. Then choose **Require two-factor authentication and
+   disallow tokens** in the package's **Settings** › **Publishing access**.
+8. Merge the waiting Version Packages pull request, within two days of step 6. If the release's npm step fails because
+   the publisher was dropped, the tag and the GitHub Release are already out: delete the publisher on npmjs.com, link it
+   again as in step 6, and re-run the Release workflow on the merge commit.
+
+From then on each release publishes through trusted publishing alone. A user pins a release with
+`pnpm add @kurvball/oriel@1.12.2`, or a line with `@kurvball/oriel@^1`.
+
+While `NPM_TOKEN` is unset, the release log warns `Failed to replace env in config: ${NODE_AUTH_TOKEN}`: `setup-node`
+writes an `.npmrc` that reads the token, and there is none. Trusted publishing doesn't need it.
 
 ### The docs on GitHub Pages
 
@@ -235,7 +264,8 @@ record `oriel` pointing to `kurvball.github.io`, and sets the custom domain in *
 
 - **Settings › Actions › General › Workflow permissions: "Allow GitHub Actions to create and approve pull
   requests"**, so the Release workflow can open the Version Packages pull request. It is on for `kurvball/oriel`.
-- Nothing else: the workflow uses `GITHUB_TOKEN` only.
+- Nothing else: the workflow uses `GITHUB_TOKEN`, and GitHub's OIDC token to publish to npm. The secret `NPM_TOKEN`
+  is there only for the first version on npm; see [npm](#npm).
 
 ## Going public
 
@@ -244,11 +274,13 @@ Oriel is built to go public in place. The day it does, in this order:
 1. Check that `node scripts/private-names.ts`, `node scripts/private-names.ts --commits main` and a look at every
    pull request title and body pass; the CI history says they did.
 2. Change the visibility (the owner's act).
-3. Add a ruleset on `main`: a pull request, the checks **Node 22**, **Node 24**, **Stories in Chromium and WebKit** and **No private project names**, merge
-   commits only, no force-push or deletion. (GitHub refuses rulesets on a private repository on the org's plan.)
+3. Add a ruleset on `main` and `release/*`: a pull request, the checks **Node 22**, **Node 24**, **Stories in Chromium and WebKit** and **No private project names**, merge
+   commits only, no force-push or deletion. (GitHub refuses rulesets on a private repository on the org's plan.) npm
+   takes the trusted publisher's word for any branch that runs `release.yml`, so the ruleset is what keeps a release
+   behind a reviewed pull request.
 4. Turn on private vulnerability reporting, Dependabot alerts and secret scanning.
 5. Turn on Pages and `DOCS_PAGES`, as above.
-6. npm, when the owner decides, as above.
+6. npm, as above.
 
 ## Without the workflow
 

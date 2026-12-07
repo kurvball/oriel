@@ -1,7 +1,6 @@
 {
   "name": "@kurvball/oriel",
   "version": "1.12.1",
-  "private": true,
   "description": "React components and hooks for AI products: the moments a person watches agents work, steps in and decides. They draw a neutral run model, and run nothing themselves.",
   "keywords": [
     "react",
@@ -60,6 +59,10 @@
     "./schema/v1/*": "./schema/v1/*",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "files": [
     "dist",
     "schema",
@@ -87,7 +90,7 @@
     "browsers": "node scripts/browsers.ts"
   },
   "dependencies": {
-    "@kurvball/acta": "file:vendor/kurvball-acta-1.0.0.tgz",
+    "@kurvball/acta": "1.0.0",
     "hast-util-to-jsx-runtime": "2.3.7",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-gfm": "3.1.0",

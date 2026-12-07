@@ -4,8 +4,10 @@ description: What Oriel promises between versions, what counts as breaking, and 
 type: reference
 ---
 
-Oriel follows [semantic versioning](https://semver.org/spec/v2.0.0.html). Each version is a tag `vX.Y.Z` and a GitHub
-Release with the package's tarball attached, and its changes are in the [changelog](/changelog/).
+Oriel follows [semantic versioning](https://semver.org/spec/v2.0.0.html). Each version is published to npm as
+`@kurvball/oriel`, with provenance that names the commit and the workflow run that built it. It is also a tag `vX.Y.Z`
+and a GitHub Release with the package's tarball attached, and its changes are in the [changelog](/changelog/). Versions
+up to 1.12.1 are GitHub Releases only.
 
 ## What is public API
 
