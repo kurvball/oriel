@@ -60,8 +60,8 @@ Each version is published by Oriel's release workflow with
 also a [GitHub Release](https://github.com/kurvball/oriel/releases) with the package's tarball attached; versions up to
 1.12.1 are there only.
 
-Oriel carries Acta, the record it draws, inside its own package (`bundleDependencies`), so Acta comes with it rather
-than as a package of its own. npm and pnpm install it that way; other package managers aren't tested.
+Oriel installs [Acta](https://www.npmjs.com/package/@kurvball/acta), the record it draws, from npm as
+`@kurvball/acta`.
 
 ## The name
 

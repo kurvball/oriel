@@ -213,7 +213,11 @@
                 "text": "Gift messages at checkout, up to 200 characters."
               }
             ],
-            "before": "Gift messages at checkout."
+            "before": "Gift messages at checkout.",
+            "changedBy": {
+              "kind": "agent",
+              "name": "Claude"
+            }
           },
           {
             "id": "fixed",
