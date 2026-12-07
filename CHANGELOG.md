@@ -2,6 +2,14 @@
 
 Every version of Oriel, newest first.
 
+## 1.12.2
+
+_Released 2026-12-07._
+
+### Patch Changes
+
+- Oriel is on npm as `@kurvball/oriel`: install it with `pnpm add @kurvball/oriel`. The release workflow publishes each version through npm's trusted publishing, with provenance naming the commit and the run that built it, and each version keeps its tarball on the GitHub Release. Nothing else changes.
+
 ## 1.12.1
 
 _Released 2026-12-06._
