@@ -7,9 +7,11 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,11 +52,11 @@ const IMPORTS = [
   "import { renderToString } from 'react-dom/server';",
   "import { createElement } from 'react';",
   "import { LiveLine, HostProvider } from '@kurvball/oriel';",
-  "import { canonical, replay, fromClaudeCode, formatElapsed } from '@kurvball/oriel/core';",
+  "import { CANONICAL_VERSION, canonical, replay, fromClaudeCode, formatElapsed } from '@kurvball/oriel/core';",
   "import { useFollow, useNow } from '@kurvball/oriel/hooks';",
   "if (typeof useFollow !== 'function' || typeof useNow !== 'function' || typeof fromClaudeCode !== 'function') process.exit(1);",
   "if (replay([]).runs.length !== 0 || formatElapsed(63000) !== '1m 3s') process.exit(1);",
-  'if (canonical({ version: 1, events: [] }).version !== 1) process.exit(1);',
+  'if (canonical({ version: 1, events: [] }).version !== CANONICAL_VERSION) process.exit(1);',
   "const html = renderToString(createElement(HostProvider, null, createElement(LiveLine, { activity: 'Reading', started: 0, now: 12000 })));",
   "if (!html.includes('data-slot=\"live-line\"') || !html.includes('12s')) { console.error(html); process.exit(1); }",
 ].join('\n');
@@ -92,13 +94,24 @@ function smoke(): void {
     );
     const installed = join(project, 'node_modules', '@kurvball', 'oriel');
     for (const file of FILES) assert.ok(existsSync(join(installed, file)), `the package has no ${file}`);
-    const acta = JSON.parse(
-      readFileSync(join(installed, 'node_modules', '@kurvball', 'acta', 'package.json'), 'utf8'),
-    ) as { version: string };
-    assert.match(acta.version, /^\d+\.\d+\.\d+$/, 'the package carries Acta inside it');
     const shipped = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8')) as {
       dependencies: Record<string, string>;
+      bundleDependencies?: string[];
+      bundledDependencies?: string[];
     };
+    assert.equal(
+      shipped.bundleDependencies ?? shipped.bundledDependencies,
+      undefined,
+      'the package bundles nothing: Acta comes from npm',
+    );
+    assert.ok(!existsSync(join(installed, 'node_modules')), 'nothing is nested inside the installed package');
+    const acta = JSON.parse(
+      readFileSync(
+        createRequire(realpathSync(join(installed, 'package.json'))).resolve('@kurvball/acta/package.json'),
+        'utf8',
+      ),
+    ) as { version: string };
+    assert.match(acta.version, /^1\.\d+\.\d+$/, 'Acta 1 installs from npm with Oriel');
     const local = Object.entries(shipped.dependencies).filter(([, spec]) => !/^[\d^~]/.test(spec));
     assert.deepEqual(local, [], 'every dependency is a version range, which pnpm accepts from a registry');
     const leaked = walk(join(installed, 'dist')).filter((file) => LEFT_OUT.test(file));
@@ -147,7 +160,7 @@ function smoke(): void {
     assert.deepEqual(
       tools.map((tool) => tool.name),
       ['list', 'show', 'record'],
-      'oriel mcp lists its tools, the record schema resolved from the Acta it carries',
+      'oriel mcp lists its tools, the record schema resolved from Acta',
     );
     assert.ok(!existsSync(join(project, 'node_modules', 'shiki')), 'the main entry needs no optional peer');
     must('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock', 'shiki@4'], project);
@@ -168,7 +181,7 @@ function smoke(): void {
     ].join('\n');
     must(process.execPath, ['--input-type=module', '-e', selection], project);
     process.stdout.write(
-      `The ${tarball} tarball installs, every entry loads with the Acta it carries, ./highlight colours code, ./selection-ask loads with Base UI, the agent skill ships, and oriel record, list, show, mcp and init run in a fresh project.\n`,
+      `The ${tarball} tarball installs, every entry loads with Acta from npm, ./highlight colours code, ./selection-ask loads with Base UI, the agent skill ships, and oriel record, list, show, mcp and init run in a fresh project.\n`,
     );
   } finally {
     if (KEEP) process.stdout.write(`Kept ${work}\n`);

@@ -14,15 +14,18 @@ come from here too.
 
 <Since v="1.1.0" />
 
-The run model, its reducer, the readers and scrubbing are Acta's: the family's one record of an agent's run, private
-for now like Oriel, which Oriel carries inside its own package. `@kurvball/oriel/core` re-exports them under the names
+The run model, its reducer, the readers and scrubbing are Acta's: the family's one record of an agent's run, which
+Oriel installs from npm as `@kurvball/acta`, 1.3.1 or a later 1.x. `@kurvball/oriel/core` re-exports them under the names
 Oriel 1.0 gave them, with the parts of the record Acta added: a turn's calls and usage, ask kinds, todo lists,
 checkpoints, and the canonical form. `ViewModel` is Acta's `RunModel`, and a `Recording` is Acta's record with its
 `source` optional, so a recording Oriel 1.0 wrote still replays.
 
-Acta's schemas describe the record from 1.1: they sit in the Acta package inside Oriel's
-(`node_modules/@kurvball/acta/schema/v1/`); their ids name `https://acta.kurvball.ca/schema/v1/`, served once Acta is
-public. Oriel's own
+The record, `RUN_EVENT_TYPES` and `CANONICAL_VERSION` follow the Acta installed beside Oriel. Within version 1, Acta
+only grows, by optional fields and new event types, so a later Acta 1.x can add to them without a new Oriel.
+
+Acta's schemas describe the record from 1.1: they sit in the Acta package, at `@kurvball/acta/schema/v1/`, which
+`require.resolve('@kurvball/acta/schema/v1/record.schema.json')` finds wherever the package manager put it. Their ids
+name `https://acta.kurvball.ca/schema/v1/`, served once Acta's docs site is. Oriel's own
 [JSON contract](/reference/json/) is 1.0's, frozen: a recording 1.1 writes carries fields it doesn't know, so validate
 it with Acta's.
 
@@ -35,6 +38,15 @@ What a 1.0 user may notice:
   `checkpoint`, `checkpoint.restored`, `context.compacted`), so an exhaustive `switch` over it needs their cases;
 - `step.started` and `ask.opened` events name their kind as a word, which the reducer reads into the closed
   `StepKind` and `AskKind`; and a `ClaudeCodeReader` has a `source`.
+
+What a user of Acta 1.0's record may notice from Acta 1.3, which Oriel installs from npm:
+
+- a recording can carry more optional fields: a document section's `changedBy`, which the transcript readers set when
+  an agent's edit changed it, and a run's `name`, `kind`, `project` and `origin`, which every reader takes as options;
+- `RunEvent` has six more types (`limit.reported`, `session.started`, `ask.deferred`, `ask.resumed`, `ask.reminded`,
+  `ask.relayed`), so an exhaustive `switch` over it needs their cases;
+- `CANONICAL_VERSION` is 2, so `canonical` keeps those fields too: a record that holds none of them gives the same form
+  as before but for its `version`.
 
 ## `reduce`
 
@@ -94,18 +106,22 @@ and the next message starts it again.
 `readAs(run, line, at?)` reads a sub-agent's own transcript line into its run, `close(run)` ends that run at its last
 line, and `children` maps each sub-agent's run to its agent id, so you can find its transcript.
 
-| Option    | Type    | Default               | What it does                                                                             |
-| --------- | ------- | --------------------- | ---------------------------------------------------------------------------------------- |
-| `run`     | string  | the session's id      | The run's id                                                                             |
-| `title`   | string  | `Claude Code session` | The run's title                                                                          |
-| `person`  | string  | `You`                 | The person's name                                                                        |
-| `agent`   | string  | `Claude`              | The agent's name                                                                         |
-| `model`   | string  | the first message's   | The model the run names                                                                  |
-| `started` | string  | none                  | The time to use before any line gives one                                                |
-| `details` | boolean | `false`               | Keeps the first 40 lines of each tool result                                             |
-| `scrub`   | boolean | `true`                | Scrubs every event it returns                                                            |
-| `partial` | boolean | `false`               | Adds an Agent SDK stream's text deltas as partial text, outside scrubbing                |
-| `told`    | `Told`  | none                  | The role the run's agent was given: `{ role: { id, version, hash }, rendering, target }` |
+| Option    | Type     | Default               | What it does                                                                             |
+| --------- | -------- | --------------------- | ---------------------------------------------------------------------------------------- |
+| `run`     | string   | the session's id      | The run's id                                                                             |
+| `title`   | string   | `Claude Code session` | The run's title                                                                          |
+| `person`  | string   | `You`                 | The person's name                                                                        |
+| `agent`   | string   | `Claude`              | The agent's name                                                                         |
+| `model`   | string   | the first message's   | The model the run names                                                                  |
+| `started` | string   | none                  | The time to use before any line gives one                                                |
+| `details` | boolean  | `false`               | Keeps the first 40 lines of each tool result                                             |
+| `scrub`   | boolean  | `true`                | Scrubs every event it returns                                                            |
+| `partial` | boolean  | `false`               | Adds an Agent SDK stream's text deltas as partial text, outside scrubbing                |
+| `told`    | `Told`   | none                  | The role the run's agent was given: `{ role: { id, version, hash }, rendering, target }` |
+| `name`    | string   | none                  | A short name beside the run's title                                                      |
+| `kind`    | string   | none                  | What kind of run it is, such as `path`, `fix` or `spike`                                 |
+| `project` | string   | none                  | The project the run belongs to                                                           |
+| `origin`  | `Origin` | none                  | The record the run was started from: `{ run, session?, turn? }`                          |
 
 ```ts title="sdk.ts"
 const reader = claudeCodeReader({ run: 'session-1' });
@@ -139,9 +155,9 @@ const events = fromSnapshots(frames, { turn: 'reply-1', run: 'idea-1' });
 
 <Since v="0.1.0" />
 
-`docFromMarkdown(id, markdown, fallbackTitle, previous?)` returns a document: the first `#` heading is its title, and
-each `##` heading starts a section. Against a `previous` version, each section whose text changed is `changed`, with
-its text `before`.
+`docFromMarkdown(id, markdown, fallbackTitle, previous?, by?)` returns a document: the first `#` heading is its title,
+and each `##` heading starts a section. Against a `previous` version, each section whose text changed is `changed`,
+with its text `before`, and `changedBy` the speaker `by` names.
 
 ```ts title="notes.ts"
 const doc = docFromMarkdown('notes.md', text, 'notes.md');
@@ -247,7 +263,7 @@ const over = isSettled(run.state);
 
 `canonical(recording)` returns the form two runs of the same work share: structural ids, and no times, usage or source
 ids. `canonicalText(form)` writes it as one line of JSON with sorted keys, ready to compare, and `CANONICAL_VERSION`
-is the version of the rules it follows.
+is the version of the rules it follows. A form carries that version, so compare forms made by the same one.
 
 ```ts title="compare.ts"
 const same = canonicalText(canonical(base)) === canonicalText(canonical(head));

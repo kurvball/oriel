@@ -155,7 +155,7 @@ export function jsonPage(): string[] {
     'Oriel publishes JSON Schemas, draft 2020-12. Each is served at its `$id`, so a validator can fetch it by name.',
     '',
     "The recording and view-model schemas are Oriel 1.0's, frozen. From 1.1 the record is Acta's, and Acta's schemas describe it, open within version 1:",
-    "they sit in the Acta package inside Oriel's (`node_modules/@kurvball/acta/schema/v1/`). A recording these schemas",
+    'they sit in the Acta package Oriel installs from npm, at `@kurvball/acta/schema/v1/`. A recording these schemas',
     "take still reads and replays, but one 1.1 writes carries fields they don't take, so validate it with Acta's.",
     '',
     '| Schema | `$id` |',

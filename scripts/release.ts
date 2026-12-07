@@ -26,6 +26,7 @@ function run(command: string, args: string[], options: { quiet?: boolean } = {})
     throw new Error(`${command} ${args.join(' ')} failed:\n${said}`);
   }
   if (!options.quiet && done.stdout.trim()) process.stdout.write(done.stdout);
+  if (!options.quiet && done.stderr.trim()) process.stderr.write(done.stderr);
   return done.stdout.trim();
 }
 

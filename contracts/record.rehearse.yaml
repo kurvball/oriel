@@ -1,7 +1,7 @@
 name: A transcript's recording, as oriel record prints it
-describe: The forked synthetic Claude Code transcript and its two sub-agents, recorded and scrubbed through the Acta Oriel carries. A field that changes here changes for every reader of a recording. The fixture's times are fixed, so they are kept.
+describe: The forked synthetic Claude Code transcript and its two sub-agents, recorded and scrubbed through the Acta Oriel installs from npm. A field that changes here changes for every reader of a recording. The fixture's times are fixed, so they are kept.
 contract: true
-covers: ['src/cli/record.ts', 'src/cli/oriel.ts', 'src/core/index.ts', 'vendor/*.tgz']
+covers: ['src/cli/record.ts', 'src/cli/oriel.ts', 'src/core/index.ts', 'pnpm-lock.yaml']
 run: node src/cli/oriel.ts record test/fixtures/transcripts/forked/session.jsonl --title "Two checkouts" --compact > "{{output}}/recording.json"
 output:
   file: recording.json
