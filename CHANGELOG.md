@@ -2,6 +2,14 @@
 
 Every version of Oriel, newest first.
 
+## 1.13.1
+
+_Released 2026-12-09._
+
+### Patch Changes
+
+- Markdown lists keep their bullets and numbers in an app whose stylesheet resets lists, as Tailwind's does: the stylesheet now sets them itself, with a second mark for a list inside a list. A new story, Lists, shows them.
+
 ## 1.13.0
 
 _Released 2026-12-07._
