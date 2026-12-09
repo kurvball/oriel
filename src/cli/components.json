@@ -1134,6 +1134,10 @@
         "page": "#/c/markdown/full"
       },
       {
+        "name": "Lists",
+        "page": "#/c/markdown/lists"
+      },
+      {
         "name": "Alerts",
         "page": "#/c/markdown/alerts"
       },
