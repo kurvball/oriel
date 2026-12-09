@@ -48,17 +48,18 @@ Import these from `@kurvball/oriel/core`. Components take the model's records or
 
 ## Pick the component for the moment
 
-| The moment                             | Components                                                                      |
-| -------------------------------------- | ------------------------------------------------------------------------------- |
-| A conversation                         | `Thread`, `Turn`, `StreamingText`, `Markdown`, `CodeBlock`                      |
-| An agent at work                       | `LiveLine`, `Steps` (`depth="quiet"` for one busy line)                         |
-| The person's next message              | `Composer`, `AttachmentChip`                                                    |
-| An agent waits on a person             | `Ask`, `AskRow`, `AskList`, `Decided`                                           |
-| Where work stands                      | `StatusWord`, `Elapsed`, `PhaseTrack`, `RunRow`                                 |
-| Several agents                         | `RunRoster`, `RunTree`                                                          |
-| A document an agent wrote, and changes | `Document`, `DocSection`, `Callout`, `Quote`, `Figure`, `FileList`, `ProseDiff` |
-| Nothing yet, or an error               | `StateView`, `Failure`                                                          |
-| A question about selected words        | `SelectionAsk`, from `@kurvball/oriel/selection-ask`                            |
+| The moment                              | Components                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------- |
+| A conversation                          | `Thread`, `Turn`, `StreamingText`, `Markdown`, `CodeBlock`                      |
+| An agent at work                        | `LiveLine`, `Steps` (`depth="quiet"` for one busy line)                         |
+| The person's next message               | `Composer`, `AttachmentChip`                                                    |
+| An agent waits on a person              | `Ask`, `AskRow`, `AskList`, `Decided`                                           |
+| Where work stands                       | `StatusWord`, `Elapsed`, `PhaseTrack`, `RunRow`                                 |
+| Several agents                          | `RunRoster`, `RunTree`                                                          |
+| A document an agent wrote, and changes  | `Document`, `DocSection`, `Callout`, `Quote`, `Figure`, `FileList`, `ProseDiff` |
+| Pages written about code, and its files | `PageList`, `PageView`, `NodeMap`, `FileTree`, `SourceView`, `FilePath`         |
+| Nothing yet, or an error                | `StateView`, `Failure`                                                          |
+| A question about selected words         | `SelectionAsk`, from `@kurvball/oriel/selection-ask`                            |
 
 Check a component's props with `show` before you use it, or in its reference page:
 https://oriel.kurvball.ca/reference/components/

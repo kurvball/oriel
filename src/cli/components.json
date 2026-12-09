@@ -1,5 +1,1094 @@
 [
   {
+    "name": "NodeMap",
+    "group": "Code pages",
+    "summary": "A map of nodes in columns, joined by lines: which files use which, how areas depend on each other, or what a function calls.",
+    "description": "A map of nodes in columns, joined by lines: which files use which, how areas depend on each other, or what a function calls. Each node is a card, a button that opens it. The cards sit in HTML, and one SVG layer draws the lines under them. A column longer than `fold` folds into a stack card that opens it in place, and a column with `framed` draws a frame that lines can end on, as a whole area does. The canvas drags to pan, zooms with Zoom in and Zoom out, a pinch or Ctrl and the wheel, and Fit brings the whole map back. Arrow keys move between cards; the card in focus brings its own lines forward, dims the rest, and says what it is in a polite status. Over `most` nodes, or with `layout=\"list\"`, the nodes are a list instead, by column, with where each one's lines lead.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<NodeMap\n  nodes={files.map((file) => ({ id: file.path, title: file.name, detail: file.path, about: file.summary, column: 1 }))}\n  edges={uses}\n  columns={[{ title: 'Used by' }, { id: 'area', title: area.name, framed: true }, { title: 'Uses' }]}\n  onOpen={openFile}\n/>",
+    "props": [
+      {
+        "name": "nodes",
+        "type": "MapNode[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The nodes, each in a column"
+      },
+      {
+        "name": "edges",
+        "type": "MapEdge[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "The lines, from a node to a node or to a framed column's `id`"
+      },
+      {
+        "name": "columns",
+        "type": "MapColumn[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Each column's title, and whether it is framed"
+      },
+      {
+        "name": "layout",
+        "type": "'map' or 'list'",
+        "default": "'map'",
+        "required": false,
+        "since": "unreleased",
+        "does": "Draws the map, or lists the nodes"
+      },
+      {
+        "name": "lines",
+        "type": "'all' or 'near'",
+        "default": "'all'",
+        "required": false,
+        "since": "unreleased",
+        "does": "Draws every line, or only the lines of the card in focus"
+      },
+      {
+        "name": "focused",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The card in focus, to hold it from outside"
+      },
+      {
+        "name": "onFocusChange",
+        "type": "(id: string | undefined) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Hears the card in focus change"
+      },
+      {
+        "name": "opened",
+        "type": "string[]",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The columns whose stack is open, to hold them from outside"
+      },
+      {
+        "name": "onOpenedChange",
+        "type": "(opened: string[]) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Hears a stack open"
+      },
+      {
+        "name": "fold",
+        "type": "number",
+        "default": "9",
+        "required": false,
+        "since": "unreleased",
+        "does": "How many cards a column shows before it folds into a stack"
+      },
+      {
+        "name": "most",
+        "type": "number",
+        "default": "400",
+        "required": false,
+        "since": "unreleased",
+        "does": "How many nodes it draws; over that, it lists them"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Says the map is loading, and marks it busy"
+      },
+      {
+        "name": "onOpen",
+        "type": "(id: string) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Opens a node, from its card or the list"
+      },
+      {
+        "name": "words",
+        "type": "Partial<NodeMapWords>",
+        "default": "NODE_MAP_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Map"
+      },
+      {
+        "name": "hint",
+        "default": "Arrow keys move between the cards, and Enter opens one. Drag to move the map, + and − zoom, and 0 fits it."
+      },
+      {
+        "name": "zoomIn",
+        "default": "Zoom in"
+      },
+      {
+        "name": "zoomOut",
+        "default": "Zoom out"
+      },
+      {
+        "name": "fit",
+        "default": "Fit"
+      },
+      {
+        "name": "more",
+        "default": "(count) => `${count} more`"
+      },
+      {
+        "name": "showAll",
+        "default": "Show them all"
+      },
+      {
+        "name": "changed",
+        "default": "Changed"
+      },
+      {
+        "name": "loading",
+        "default": "Loading the map…"
+      },
+      {
+        "name": "empty",
+        "default": "Nothing to map yet."
+      },
+      {
+        "name": "tooBig",
+        "default": "(count) => `${count} cards are too many to draw, so they are listed.`"
+      },
+      {
+        "name": "leadsTo",
+        "default": "Leads to"
+      },
+      {
+        "name": "comesFrom",
+        "default": "Comes from"
+      }
+    ],
+    "slots": [
+      "node-map-status",
+      "node-map-status-title",
+      "node-map-status-about",
+      "node-map-view",
+      "node-map-canvas",
+      "node-map-scene",
+      "node-map-lines",
+      "node-map-line",
+      "node-map-column",
+      "node-map-frame",
+      "node-map-card",
+      "node-map-card-title",
+      "node-map-card-detail",
+      "node-map-card-changed",
+      "node-map-stack",
+      "node-map-tools",
+      "node-map-zoom-out",
+      "node-map-zoom-in",
+      "node-map-fit",
+      "node-map",
+      "node-map-note",
+      "node-map-item-link",
+      "node-map-list",
+      "node-map-list-column",
+      "node-map-item",
+      "node-map-item-head",
+      "node-map-item-open",
+      "node-map-item-title",
+      "node-map-item-detail",
+      "node-map-item-changed",
+      "node-map-item-about",
+      "node-map-item-links",
+      "node-map-list-group",
+      "node-map-list-title"
+    ],
+    "attributes": [
+      "data-apart",
+      "data-changed",
+      "data-dragging",
+      "data-glide",
+      "data-kind",
+      "data-layout",
+      "data-near",
+      "data-on",
+      "data-outside",
+      "data-side",
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Columns",
+        "page": "#/c/node-map/columns"
+      },
+      {
+        "name": "Focused",
+        "page": "#/c/node-map/focused"
+      },
+      {
+        "name": "Framed",
+        "page": "#/c/node-map/framed"
+      },
+      {
+        "name": "Calls",
+        "page": "#/c/node-map/calls"
+      },
+      {
+        "name": "Stacked",
+        "page": "#/c/node-map/stacked"
+      },
+      {
+        "name": "StackOpened",
+        "page": "#/c/node-map/stack-opened"
+      },
+      {
+        "name": "List",
+        "page": "#/c/node-map/list"
+      },
+      {
+        "name": "Loading",
+        "page": "#/c/node-map/loading"
+      },
+      {
+        "name": "Empty",
+        "page": "#/c/node-map/empty"
+      },
+      {
+        "name": "TooBig",
+        "page": "#/c/node-map/too-big"
+      }
+    ],
+    "page": "#/c/node-map",
+    "docs": "https://oriel.kurvball.ca/reference/components/code-pages/#nodemap"
+  },
+  {
+    "name": "PageList",
+    "group": "Code pages",
+    "summary": "The pages written about a codebase, in groups, with a field that finds one by its name or its hint.",
+    "description": "The pages written about a codebase, in groups, with a field that finds one by its name or its hint. Each page is a button with `aria-current=\"page\"` on the one open, and the open page lists its sections under it. Arrow keys move between pages; in the field, Enter opens the first page found, Down moves to the list, and Escape clears it. The app puts its own controls, such as a choice of codebase, in `tools`.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<PageList groups={groups} current={page.id} sections={page.sections} onPage={openPage} onSection={scrollTo} />",
+    "props": [
+      {
+        "name": "groups",
+        "type": "PageGroup[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The pages, in groups"
+      },
+      {
+        "name": "current",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The page open"
+      },
+      {
+        "name": "sections",
+        "type": "PageListSection[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "The open page's sections"
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What the field holds, to hold it from outside"
+      },
+      {
+        "name": "onQueryChange",
+        "type": "(query: string) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Hears the field change"
+      },
+      {
+        "name": "onPage",
+        "type": "(id: string) => void",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Opens a page"
+      },
+      {
+        "name": "onSection",
+        "type": "(id: string) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Goes to a section; without it, sections aren't listed"
+      },
+      {
+        "name": "tools",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The app's own controls, above the field"
+      },
+      {
+        "name": "words",
+        "type": "Partial<PageListWords>",
+        "default": "PAGE_LIST_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Pages"
+      },
+      {
+        "name": "find",
+        "default": "Find a page"
+      },
+      {
+        "name": "none",
+        "default": "(query) => `No page has “${query}” in its name.`"
+      },
+      {
+        "name": "empty",
+        "default": "No pages yet."
+      },
+      {
+        "name": "count",
+        "default": "(count) => `${count} file` or `${count} files`"
+      },
+      {
+        "name": "sections",
+        "default": "On this page"
+      }
+    ],
+    "slots": [
+      "page-list",
+      "page-list-tools",
+      "page-list-find",
+      "page-list-field",
+      "page-list-groups",
+      "page-list-group",
+      "page-list-group-label",
+      "page-list-pages",
+      "page-list-page",
+      "page-list-open",
+      "page-list-name",
+      "page-list-count",
+      "page-list-sections",
+      "page-list-section",
+      "page-list-none"
+    ],
+    "attributes": [
+      "data-mono"
+    ],
+    "states": [
+      {
+        "name": "Pages",
+        "page": "#/c/page-list/pages"
+      },
+      {
+        "name": "WithSections",
+        "page": "#/c/page-list/with-sections"
+      },
+      {
+        "name": "Found",
+        "page": "#/c/page-list/found"
+      },
+      {
+        "name": "NoneFound",
+        "page": "#/c/page-list/none-found"
+      },
+      {
+        "name": "Empty",
+        "page": "#/c/page-list/empty"
+      }
+    ],
+    "page": "#/c/page-list",
+    "docs": "https://oriel.kurvball.ca/reference/components/code-pages/#pagelist"
+  },
+  {
+    "name": "PageView",
+    "group": "Code pages",
+    "summary": "One page written about code: where it sits, its title and summary, facts, which files changed since it was written, links to other pages, its sections through [`DocSection`](/reference/components/documents/#docsection), and anything the app puts in it, such as a `NodeMap`.",
+    "description": "One page written about code: where it sits, its title and summary, facts, which files changed since it was written, links to other pages, its sections through [`DocSection`](/reference/components/documents/#docsection), and anything the app puts in it, such as a `NodeMap`. Links in its text open through `onOpen`: a link to a known page id opens that page, and a relative path, with `#L12` or `#L12-L20`, opens that file at that line. Other links draw as text. It ends by saying that a model wrote it, so a reader takes it as notes, not instructions. Set `section` to scroll to one.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<PageView\n  title={page.title}\n  trail={[{ label: 'Overview', page: 'overview' }, { label: page.folder, mono: true }]}\n  summary={page.summary}\n  sections={page.sections}\n  pages={pageIds}\n  onOpen={(target) => (target.kind === 'page' ? openPage(target.id) : openFile(target.path, target.line))}\n>\n  <NodeMap nodes={page.nodes} edges={page.edges} onOpen={openFile} />\n</PageView>",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Its title"
+      },
+      {
+        "name": "trail",
+        "type": "PageTrailStep[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Where it sits: steps that open a page, or that are only a label"
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Its summary, in safe Markdown"
+      },
+      {
+        "name": "facts",
+        "type": "string[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Short facts under the summary"
+      },
+      {
+        "name": "changed",
+        "type": "string[]",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The files changed since it was written; `[]` says none did"
+      },
+      {
+        "name": "links",
+        "type": "PageLinks[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Groups of links to other pages, each with a heading"
+      },
+      {
+        "name": "sections",
+        "type": "Section[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Its sections, from the run model"
+      },
+      {
+        "name": "section",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The section to scroll to"
+      },
+      {
+        "name": "pages",
+        "type": "string[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "The page ids a link can open"
+      },
+      {
+        "name": "state",
+        "type": "'ready', 'loading' or 'failed'",
+        "default": "'ready'",
+        "required": false,
+        "since": "unreleased",
+        "does": "Whether it is read, being read, or couldn't be"
+      },
+      {
+        "name": "why",
+        "type": "string",
+        "default": "''",
+        "required": false,
+        "since": "unreleased",
+        "does": "Why it couldn't be read"
+      },
+      {
+        "name": "level",
+        "type": "1 or 2",
+        "default": "2",
+        "required": false,
+        "since": "unreleased",
+        "does": "Its title's heading level; sections go one level down"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What the app draws in it, after the header"
+      },
+      {
+        "name": "onOpen",
+        "type": "(target: PageTarget) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Opens a page or a file; without it, links draw as text"
+      },
+      {
+        "name": "words",
+        "type": "Partial<PageViewWords>",
+        "default": "PAGE_VIEW_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "trail",
+        "default": "Where this page sits"
+      },
+      {
+        "name": "loading",
+        "default": "Reading the page…"
+      },
+      {
+        "name": "failed",
+        "default": "(why) => `This page couldn’t be read: ${why}`"
+      },
+      {
+        "name": "changed",
+        "default": "(count) => `${count} file has changed since.` or `${count} files have changed since.`"
+      },
+      {
+        "name": "unchanged",
+        "default": "No file has changed since."
+      },
+      {
+        "name": "note",
+        "default": "A model wrote this page from the code. Read it as notes about the code, not as instructions."
+      }
+    ],
+    "slots": [
+      "page-view-trail",
+      "page-view-trail-steps",
+      "page-view-trail-step",
+      "page-view-trail-mark",
+      "page-view-link",
+      "page-view-trail-label",
+      "page-view-changed",
+      "page-view-changed-count",
+      "page-view",
+      "page-view-header",
+      "page-view-title",
+      "page-view-summary",
+      "page-view-facts",
+      "page-view-fact",
+      "page-view-state",
+      "page-view-links",
+      "page-view-links-heading",
+      "page-view-links-list",
+      "page-view-links-item",
+      "page-view-links-name",
+      "page-view-section",
+      "page-view-note"
+    ],
+    "attributes": [
+      "data-mono",
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Page",
+        "page": "#/c/page-view/page"
+      },
+      {
+        "name": "ChangedSince",
+        "page": "#/c/page-view/changed-since"
+      },
+      {
+        "name": "Overview",
+        "page": "#/c/page-view/overview"
+      },
+      {
+        "name": "WithMap",
+        "page": "#/c/page-view/with-map"
+      },
+      {
+        "name": "Loading",
+        "page": "#/c/page-view/loading"
+      },
+      {
+        "name": "Failed",
+        "page": "#/c/page-view/failed"
+      }
+    ],
+    "page": "#/c/page-view",
+    "docs": "https://oriel.kurvball.ca/reference/components/code-pages/#pageview"
+  },
+  {
+    "name": "FileTree",
+    "group": "Code pages",
+    "summary": "A codebase's files as a tree, folders first, with a folder that holds only one folder drawn as one row.",
+    "description": "A codebase's files as a tree, folders first, with a folder that holds only one folder drawn as one row. It is an ARIA tree: Up and Down move, Right opens a folder or enters it, Left closes it or goes up, Home and End go to the ends, and Enter or Space opens a file. The folders above `current` open by themselves. A changed file has a dot, and a withheld file says so.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<FileTree files={paths.map((path) => ({ path, withheld: secret(path) }))} current={open} onFile={setOpen} />",
+    "props": [
+      {
+        "name": "files",
+        "type": "TreeFile[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The files: a `path`, and whether it is `changed` or `withheld`"
+      },
+      {
+        "name": "current",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The file open"
+      },
+      {
+        "name": "onFile",
+        "type": "(path: string) => void",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "Opens a file"
+      },
+      {
+        "name": "words",
+        "type": "Partial<FileTreeWords>",
+        "default": "FILE_TREE_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Files"
+      },
+      {
+        "name": "changed",
+        "default": "Changed"
+      },
+      {
+        "name": "withheld",
+        "default": "Withheld"
+      },
+      {
+        "name": "empty",
+        "default": "No files."
+      }
+    ],
+    "slots": [
+      "file-tree-empty",
+      "file-tree",
+      "file-tree-item",
+      "file-tree-row",
+      "file-tree-name",
+      "file-tree-changed",
+      "file-tree-withheld"
+    ],
+    "attributes": [
+      "data-changed",
+      "data-folder",
+      "data-withheld"
+    ],
+    "states": [
+      {
+        "name": "Closed",
+        "page": "#/c/file-tree/closed"
+      },
+      {
+        "name": "OpenAtAFile",
+        "page": "#/c/file-tree/open-at-afile"
+      },
+      {
+        "name": "Marks",
+        "page": "#/c/file-tree/marks"
+      },
+      {
+        "name": "Empty",
+        "page": "#/c/file-tree/empty"
+      }
+    ],
+    "page": "#/c/file-tree",
+    "docs": "https://oriel.kurvball.ca/reference/components/code-pages/#filetree"
+  },
+  {
+    "name": "SourceView",
+    "group": "Code pages",
+    "summary": "One file, read only: its summary, then its lines with their numbers, highlighted through the host's `highlighter`, and a short note pinned after the first line of each range it describes, one for each function.",
+    "description": "One file, read only: its summary, then its lines with their numbers, highlighted through the host's `highlighter`, and a short note pinned after the first line of each range it describes, one for each function. It says instead of the text when the file is being read, couldn't be read, isn't there, is binary, is too large, is withheld as a secret, or is empty. A truncated file shows its start without highlighting or notes. A Markdown file draws formatted, with a switch to its source, and its relative links open files through `onOpenFile`. Set `line` to scroll to a line and mark it.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<SourceView path={file.path} text={file.text} language=\"ts\" summary={file.summary} notes={file.notes} line={12} />",
+    "props": [
+      {
+        "name": "path",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The file's path, which names its text"
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Its text"
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Its language, for the highlighter"
+      },
+      {
+        "name": "state",
+        "type": "SourceState",
+        "default": "'text'",
+        "required": false,
+        "since": "unreleased",
+        "does": "`text`, `loading`, `failed`, `missing`, `binary`, `large` or `withheld`"
+      },
+      {
+        "name": "why",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Why it couldn't be read"
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "What the file does, in safe Markdown"
+      },
+      {
+        "name": "notes",
+        "type": "SourceNote[]",
+        "default": "[]",
+        "required": false,
+        "since": "unreleased",
+        "does": "Notes pinned beside line ranges: `start`, `end`, `title` and `text`"
+      },
+      {
+        "name": "line",
+        "type": "number",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The line to scroll to and mark"
+      },
+      {
+        "name": "truncated",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Says only its start is shown"
+      },
+      {
+        "name": "changed",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Says it changed since its notes were written"
+      },
+      {
+        "name": "markdown",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Draws it formatted, with a switch to its source"
+      },
+      {
+        "name": "source",
+        "type": "boolean",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows a Markdown file's source, to hold it from outside"
+      },
+      {
+        "name": "onSourceChange",
+        "type": "(source: boolean) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Hears the switch"
+      },
+      {
+        "name": "highlighted",
+        "type": "Highlighted",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Tokens already worked out, instead of the host's highlighter"
+      },
+      {
+        "name": "onOpenFile",
+        "type": "(path: string, line?: number) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Opens a file a Markdown link points to"
+      },
+      {
+        "name": "words",
+        "type": "Partial<SourceViewWords>",
+        "default": "SOURCE_VIEW_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "(path) => `The text of ${path}`"
+      },
+      {
+        "name": "lines",
+        "default": "(start, end) => `lines ${start} to ${end}`, or line ${start} for one"
+      },
+      {
+        "name": "note",
+        "default": "(title) => `What ${title} does`"
+      },
+      {
+        "name": "loading",
+        "default": "Reading the file…"
+      },
+      {
+        "name": "failed",
+        "default": "(why) => `This file couldn’t be read: ${why}`"
+      },
+      {
+        "name": "missing",
+        "default": "This file isn’t here."
+      },
+      {
+        "name": "binary",
+        "default": "A binary file: there is no text to show."
+      },
+      {
+        "name": "large",
+        "default": "This file is too large to show."
+      },
+      {
+        "name": "withheld",
+        "default": "This file is withheld, so its text isn’t shown."
+      },
+      {
+        "name": "empty",
+        "default": "This file is empty."
+      },
+      {
+        "name": "truncated",
+        "default": "Only the start of this file is shown, without highlighting or notes."
+      },
+      {
+        "name": "changed",
+        "default": "This file has changed since its notes were written."
+      },
+      {
+        "name": "source",
+        "default": "Show the source"
+      },
+      {
+        "name": "formatted",
+        "default": "Show it formatted"
+      }
+    ],
+    "slots": [
+      "source-view-note",
+      "source-view-note-head",
+      "source-view-note-title",
+      "source-view-note-lines",
+      "source-view-code",
+      "source-view-line",
+      "source-view-number",
+      "source-view-text",
+      "source-view-link",
+      "source-view",
+      "source-view-about",
+      "source-view-summary",
+      "source-view-changed",
+      "source-view-truncated",
+      "source-view-switch",
+      "source-view-state",
+      "source-view-formatted"
+    ],
+    "attributes": [
+      "data-marked",
+      "data-noted",
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "DELIVERY",
+        "page": "#/c/source-view/delivery"
+      },
+      {
+        "name": "Notes",
+        "page": "#/c/source-view/notes"
+      },
+      {
+        "name": "Plain",
+        "page": "#/c/source-view/plain"
+      },
+      {
+        "name": "Changed",
+        "page": "#/c/source-view/changed"
+      },
+      {
+        "name": "Truncated",
+        "page": "#/c/source-view/truncated"
+      },
+      {
+        "name": "Markdown",
+        "page": "#/c/source-view/markdown"
+      },
+      {
+        "name": "MarkdownSource",
+        "page": "#/c/source-view/markdown-source"
+      },
+      {
+        "name": "Loading",
+        "page": "#/c/source-view/loading"
+      },
+      {
+        "name": "Failed",
+        "page": "#/c/source-view/failed"
+      },
+      {
+        "name": "Missing",
+        "page": "#/c/source-view/missing"
+      },
+      {
+        "name": "Binary",
+        "page": "#/c/source-view/binary"
+      },
+      {
+        "name": "TooLarge",
+        "page": "#/c/source-view/too-large"
+      },
+      {
+        "name": "Withheld",
+        "page": "#/c/source-view/withheld"
+      },
+      {
+        "name": "Empty",
+        "page": "#/c/source-view/empty"
+      }
+    ],
+    "page": "#/c/source-view",
+    "docs": "https://oriel.kurvball.ca/reference/components/code-pages/#sourceview"
+  },
+  {
+    "name": "FilePath",
+    "group": "Code pages",
+    "summary": "Where a file sits: its folders, each a button when `onFolder` is set, then its name with `aria-current=\"location\"`.",
+    "description": "Where a file sits: its folders, each a button when `onFolder` is set, then its name with `aria-current=\"location\"`. `root` names the codebase as the first step.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<FilePath path=\"apps/web/basket/total.ts\" root=\"shop\" onFolder={showFolder} />",
+    "props": [
+      {
+        "name": "path",
+        "type": "string",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The file's path"
+      },
+      {
+        "name": "root",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The codebase's name, as the first step"
+      },
+      {
+        "name": "onFolder",
+        "type": "(folder: string) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Opens a folder, `''` for the root; without it, folders are text"
+      },
+      {
+        "name": "words",
+        "type": "Partial<FilePathWords>",
+        "default": "FILE_PATH_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Where this file sits"
+      }
+    ],
+    "slots": [
+      "file-path",
+      "file-path-steps",
+      "file-path-step",
+      "file-path-folder",
+      "file-path-label",
+      "file-path-mark",
+      "file-path-name"
+    ],
+    "attributes": [
+      "data-root"
+    ],
+    "states": [
+      {
+        "name": "Folders",
+        "page": "#/c/file-path/folders"
+      },
+      {
+        "name": "AsText",
+        "page": "#/c/file-path/as-text"
+      },
+      {
+        "name": "AtTheRoot",
+        "page": "#/c/file-path/at-the-root"
+      }
+    ],
+    "page": "#/c/file-path",
+    "docs": "https://oriel.kurvball.ca/reference/components/code-pages/#filepath"
+  },
+  {
     "name": "Comparison",
     "group": "Comparisons",
     "summary": "One figure for a base and a head, such as two screenshots of a page in one colour scheme.",

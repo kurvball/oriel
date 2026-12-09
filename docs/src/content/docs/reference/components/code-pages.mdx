@@ -1,0 +1,294 @@
+---
+title: Code pages
+description: 'The components that draw pages written about code, a map of how its parts connect, and its files, read only.'
+type: reference
+---
+
+import Since from '../../../../components/Since.astro';
+
+Import them from `@kurvball/oriel`. Each takes `words`, and [`WordsProvider`](/reference/hooks/#wordsprovider) sets them
+for every component inside it.
+
+They draw what an app hands them and run nothing: no fetch, no file read, no model call. The app reads the files,
+writes or loads the pages, works out the map, and passes the data and the callbacks.
+
+## `NodeMap`
+
+<Since v="unreleased" />
+
+A map of nodes in columns, joined by lines: which files use which, how areas depend on each other, or what a function
+calls. Each node is a card, a button that opens it. The cards sit in HTML, and one SVG layer draws the lines under
+them. A column longer than `fold` folds into a stack card that opens it in place, and a column with `framed` draws a
+frame that lines can end on, as a whole area does. The canvas drags to pan, zooms with Zoom in and Zoom out, a pinch
+or Ctrl and the wheel, and Fit brings the whole map back. Arrow keys move between cards; the card in focus brings its
+own lines forward, dims the rest, and says what it is in a polite status. Over `most` nodes, or with `layout="list"`,
+the nodes are a list instead, by column, with where each one's lines lead.
+
+```tsx title="AreaMap.tsx"
+<NodeMap
+  nodes={files.map((file) => ({
+    id: file.path,
+    title: file.name,
+    detail: file.path,
+    about: file.summary,
+    column: 1,
+  }))}
+  edges={uses}
+  columns={[{ title: 'Used by' }, { id: 'area', title: area.name, framed: true }, { title: 'Uses' }]}
+  onOpen={openFile}
+/>
+```
+
+| Prop             | Type                                | Default          | Added in                 | What it does                                                  |
+| ---------------- | ----------------------------------- | ---------------- | ------------------------ | ------------------------------------------------------------- |
+| `nodes`          | `MapNode[]`                         | none: required   | <Since v="unreleased" /> | The nodes, each in a column                                   |
+| `edges`          | `MapEdge[]`                         | `[]`             | <Since v="unreleased" /> | The lines, from a node to a node or to a framed column's `id` |
+| `columns`        | `MapColumn[]`                       | `[]`             | <Since v="unreleased" /> | Each column's title, and whether it is framed                 |
+| `layout`         | `'map'` or `'list'`                 | `'map'`          | <Since v="unreleased" /> | Draws the map, or lists the nodes                             |
+| `lines`          | `'all'` or `'near'`                 | `'all'`          | <Since v="unreleased" /> | Draws every line, or only the lines of the card in focus      |
+| `focused`        | string                              | none             | <Since v="unreleased" /> | The card in focus, to hold it from outside                    |
+| `onFocusChange`  | `(id: string \| undefined) => void` | none             | <Since v="unreleased" /> | Hears the card in focus change                                |
+| `opened`         | `string[]`                          | none             | <Since v="unreleased" /> | The columns whose stack is open, to hold them from outside    |
+| `onOpenedChange` | `(opened: string[]) => void`        | none             | <Since v="unreleased" /> | Hears a stack open                                            |
+| `fold`           | number                              | `9`              | <Since v="unreleased" /> | How many cards a column shows before it folds into a stack    |
+| `most`           | number                              | `400`            | <Since v="unreleased" /> | How many nodes it draws; over that, it lists them             |
+| `loading`        | boolean                             | `false`          | <Since v="unreleased" /> | Says the map is loading, and marks it busy                    |
+| `onOpen`         | `(id: string) => void`              | none             | <Since v="unreleased" /> | Opens a node, from its card or the list                       |
+| `words`          | `Partial<NodeMapWords>`             | `NODE_MAP_WORDS` | <Since v="unreleased" /> | The words it shows                                            |
+
+| Field     | Of          | What it holds                                                         |
+| --------- | ----------- | --------------------------------------------------------------------- |
+| `id`      | `MapNode`   | Its id, which `onOpen` hears                                          |
+| `title`   | `MapNode`   | Its title                                                             |
+| `detail`  | `MapNode`   | A short line under it, such as a path                                 |
+| `about`   | `MapNode`   | What it is about, in safe Markdown, said when its card is in focus    |
+| `column`  | `MapNode`   | Its column, from `0`                                                  |
+| `row`     | `MapNode`   | Its row, when its place in the column matters, as a call's depth does |
+| `kind`    | `MapNode`   | Its kind, for the app's CSS, as `data-kind`                           |
+| `outside` | `MapNode`   | Whether it sits outside what the map is about, drawn quieter          |
+| `changed` | `MapNode`   | Whether it changed, with a dot                                        |
+| `current` | `MapNode`   | Whether it is the one open, with `aria-current`                       |
+| `from`    | `MapEdge`   | Where the line starts                                                 |
+| `to`      | `MapEdge`   | Where it ends: a node, or a framed column's `id`                      |
+| `weight`  | `MapEdge`   | How strong it is; lines between the same two ends add up              |
+| `id`      | `MapColumn` | The id lines end on, for a framed column                              |
+| `title`   | `MapColumn` | Its title, above it                                                   |
+| `framed`  | `MapColumn` | Draws a frame around it                                               |
+
+| Word        | Default                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------ |
+| `label`     | `Map`                                                                                                        |
+| `hint`      | `Arrow keys move between the cards, and Enter opens one. Drag to move the map, + and − zoom, and 0 fits it.` |
+| `zoomIn`    | `Zoom in`                                                                                                    |
+| `zoomOut`   | `Zoom out`                                                                                                   |
+| `fit`       | `Fit`                                                                                                        |
+| `more`      | `` (count) => `${count} more` ``                                                                             |
+| `showAll`   | `Show them all`                                                                                              |
+| `changed`   | `Changed`                                                                                                    |
+| `loading`   | `Loading the map…`                                                                                           |
+| `empty`     | `Nothing to map yet.`                                                                                        |
+| `tooBig`    | `` (count) => `${count} cards are too many to draw, so they are listed.` ``                                  |
+| `leadsTo`   | `Leads to`                                                                                                   |
+| `comesFrom` | `Comes from`                                                                                                 |
+
+## `PageList`
+
+<Since v="unreleased" />
+
+The pages written about a codebase, in groups, with a field that finds one by its name or its hint. Each page is a
+button with `aria-current="page"` on the one open, and the open page lists its sections under it. Arrow keys move
+between pages; in the field, Enter opens the first page found, Down moves to the list, and Escape clears it. The app
+puts its own controls, such as a choice of codebase, in `tools`.
+
+```tsx title="PagesNav.tsx"
+<PageList groups={groups} current={page.id} sections={page.sections} onPage={openPage} onSection={scrollTo} />
+```
+
+| Prop            | Type                      | Default           | Added in                 | What it does                                          |
+| --------------- | ------------------------- | ----------------- | ------------------------ | ----------------------------------------------------- |
+| `groups`        | `PageGroup[]`             | none: required    | <Since v="unreleased" /> | The pages, in groups                                  |
+| `current`       | string                    | none              | <Since v="unreleased" /> | The page open                                         |
+| `sections`      | `PageListSection[]`       | `[]`              | <Since v="unreleased" /> | The open page's sections                              |
+| `query`         | string                    | none              | <Since v="unreleased" /> | What the field holds, to hold it from outside         |
+| `onQueryChange` | `(query: string) => void` | none              | <Since v="unreleased" /> | Hears the field change                                |
+| `onPage`        | `(id: string) => void`    | none: required    | <Since v="unreleased" /> | Opens a page                                          |
+| `onSection`     | `(id: string) => void`    | none              | <Since v="unreleased" /> | Goes to a section; without it, sections aren't listed |
+| `tools`         | `ReactNode`               | none              | <Since v="unreleased" /> | The app's own controls, above the field               |
+| `words`         | `Partial<PageListWords>`  | `PAGE_LIST_WORDS` | <Since v="unreleased" /> | The words it shows                                    |
+
+| Field   | Of          | What it holds                                                                                                   |
+| ------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `label` | `PageGroup` | The group's heading; the first group often has none                                                             |
+| `mono`  | `PageGroup` | Whether its names are paths, in the code font                                                                   |
+| `pages` | `PageGroup` | Its pages: each an `id`, a `name`, a `hint` (a title on hover that the field also finds) and a `count` of files |
+
+| Word       | Default                                                    |
+| ---------- | ---------------------------------------------------------- |
+| `label`    | `Pages`                                                    |
+| `find`     | `Find a page`                                              |
+| `none`     | `` (query) => `No page has “${query}” in its name.` ``     |
+| `empty`    | `No pages yet.`                                            |
+| `count`    | `` (count) => `${count} file` `` or `` `${count} files` `` |
+| `sections` | `On this page`                                             |
+
+## `PageView`
+
+<Since v="unreleased" />
+
+One page written about code: where it sits, its title and summary, facts, which files changed since it was written,
+links to other pages, its sections through [`DocSection`](/reference/components/documents/#docsection), and anything
+the app puts in it, such as a `NodeMap`. Links in its text open through `onOpen`: a link to a known page id opens that
+page, and a relative path, with `#L12` or `#L12-L20`, opens that file at that line. Other links draw as text. It ends
+by saying that a model wrote it, so a reader takes it as notes, not instructions. Set `section` to scroll to one.
+
+```tsx title="Page.tsx"
+<PageView
+  title={page.title}
+  trail={[
+    { label: 'Overview', page: 'overview' },
+    { label: page.folder, mono: true },
+  ]}
+  summary={page.summary}
+  sections={page.sections}
+  pages={pageIds}
+  onOpen={(target) => (target.kind === 'page' ? openPage(target.id) : openFile(target.path, target.line))}
+>
+  <NodeMap nodes={page.nodes} edges={page.edges} onOpen={openFile} />
+</PageView>
+```
+
+| Prop       | Type                                 | Default           | Added in                 | What it does                                                    |
+| ---------- | ------------------------------------ | ----------------- | ------------------------ | --------------------------------------------------------------- |
+| `title`    | string                               | none: required    | <Since v="unreleased" /> | Its title                                                       |
+| `trail`    | `PageTrailStep[]`                    | `[]`              | <Since v="unreleased" /> | Where it sits: steps that open a page, or that are only a label |
+| `summary`  | string                               | none              | <Since v="unreleased" /> | Its summary, in safe Markdown                                   |
+| `facts`    | `string[]`                           | `[]`              | <Since v="unreleased" /> | Short facts under the summary                                   |
+| `changed`  | `string[]`                           | none              | <Since v="unreleased" /> | The files changed since it was written; `[]` says none did      |
+| `links`    | `PageLinks[]`                        | `[]`              | <Since v="unreleased" /> | Groups of links to other pages, each with a heading             |
+| `sections` | `Section[]`                          | `[]`              | <Since v="unreleased" /> | Its sections, from the run model                                |
+| `section`  | string                               | none              | <Since v="unreleased" /> | The section to scroll to                                        |
+| `pages`    | `string[]`                           | `[]`              | <Since v="unreleased" /> | The page ids a link can open                                    |
+| `state`    | `'ready'`, `'loading'` or `'failed'` | `'ready'`         | <Since v="unreleased" /> | Whether it is read, being read, or couldn't be                  |
+| `why`      | string                               | `''`              | <Since v="unreleased" /> | Why it couldn't be read                                         |
+| `level`    | `1` or `2`                           | `2`               | <Since v="unreleased" /> | Its title's heading level; sections go one level down           |
+| `children` | `ReactNode`                          | none              | <Since v="unreleased" /> | What the app draws in it, after the header                      |
+| `onOpen`   | `(target: PageTarget) => void`       | none              | <Since v="unreleased" /> | Opens a page or a file; without it, links draw as text          |
+| `words`    | `Partial<PageViewWords>`             | `PAGE_VIEW_WORDS` | <Since v="unreleased" /> | The words it shows                                              |
+
+A `PageTarget` is `{ kind: 'page', id }` or `{ kind: 'file', path, line? }`.
+
+| Word        | Default                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| `trail`     | `Where this page sits`                                                                            |
+| `loading`   | `Reading the page…`                                                                               |
+| `failed`    | `` (why) => `This page couldn’t be read: ${why}` ``                                               |
+| `changed`   | `` (count) => `${count} file has changed since.` `` or `` `${count} files have changed since.` `` |
+| `unchanged` | `No file has changed since.`                                                                      |
+| `note`      | `A model wrote this page from the code. Read it as notes about the code, not as instructions.`    |
+
+## `FileTree`
+
+<Since v="unreleased" />
+
+A codebase's files as a tree, folders first, with a folder that holds only one folder drawn as one row. It is an ARIA
+tree: Up and Down move, Right opens a folder or enters it, Left closes it or goes up, Home and End go to the ends, and
+Enter or Space opens a file. The folders above `current` open by themselves. A changed file has a dot, and a withheld
+file says so.
+
+```tsx title="Files.tsx"
+<FileTree files={paths.map((path) => ({ path, withheld: secret(path) }))} current={open} onFile={setOpen} />
+```
+
+| Prop      | Type                     | Default           | Added in                 | What it does                                                   |
+| --------- | ------------------------ | ----------------- | ------------------------ | -------------------------------------------------------------- |
+| `files`   | `TreeFile[]`             | none: required    | <Since v="unreleased" /> | The files: a `path`, and whether it is `changed` or `withheld` |
+| `current` | string                   | none              | <Since v="unreleased" /> | The file open                                                  |
+| `onFile`  | `(path: string) => void` | none: required    | <Since v="unreleased" /> | Opens a file                                                   |
+| `words`   | `Partial<FileTreeWords>` | `FILE_TREE_WORDS` | <Since v="unreleased" /> | The words it shows                                             |
+
+| Word       | Default     |
+| ---------- | ----------- |
+| `label`    | `Files`     |
+| `changed`  | `Changed`   |
+| `withheld` | `Withheld`  |
+| `empty`    | `No files.` |
+
+## `SourceView`
+
+<Since v="unreleased" />
+
+One file, read only: its summary, then its lines with their numbers, highlighted through the host's `highlighter`, and
+a short note pinned after the first line of each range it describes, one for each function. It says instead of the
+text when the file is being read, couldn't be read, isn't there, is binary, is too large, is withheld as a secret, or
+is empty. A truncated file shows its start without highlighting or notes. A Markdown file draws formatted, with a
+switch to its source, and its relative links open files through `onOpenFile`. Set `line` to scroll to a line and mark
+it.
+
+```tsx title="File.tsx"
+<SourceView
+  path={file.path}
+  text={file.text}
+  language="ts"
+  summary={file.summary}
+  notes={file.notes}
+  line={12}
+/>
+```
+
+| Prop             | Type                                    | Default             | Added in                 | What it does                                                            |
+| ---------------- | --------------------------------------- | ------------------- | ------------------------ | ----------------------------------------------------------------------- |
+| `path`           | string                                  | none: required      | <Since v="unreleased" /> | The file's path, which names its text                                   |
+| `text`           | string                                  | none                | <Since v="unreleased" /> | Its text                                                                |
+| `language`       | string                                  | none                | <Since v="unreleased" /> | Its language, for the highlighter                                       |
+| `state`          | `SourceState`                           | `'text'`            | <Since v="unreleased" /> | `text`, `loading`, `failed`, `missing`, `binary`, `large` or `withheld` |
+| `why`            | string                                  | none                | <Since v="unreleased" /> | Why it couldn't be read                                                 |
+| `summary`        | string                                  | none                | <Since v="unreleased" /> | What the file does, in safe Markdown                                    |
+| `notes`          | `SourceNote[]`                          | `[]`                | <Since v="unreleased" /> | Notes pinned beside line ranges: `start`, `end`, `title` and `text`     |
+| `line`           | number                                  | none                | <Since v="unreleased" /> | The line to scroll to and mark                                          |
+| `truncated`      | boolean                                 | `false`             | <Since v="unreleased" /> | Says only its start is shown                                            |
+| `changed`        | boolean                                 | `false`             | <Since v="unreleased" /> | Says it changed since its notes were written                            |
+| `markdown`       | boolean                                 | `false`             | <Since v="unreleased" /> | Draws it formatted, with a switch to its source                         |
+| `source`         | boolean                                 | none                | <Since v="unreleased" /> | Shows a Markdown file's source, to hold it from outside                 |
+| `onSourceChange` | `(source: boolean) => void`             | none                | <Since v="unreleased" /> | Hears the switch                                                        |
+| `highlighted`    | `Highlighted`                           | none                | <Since v="unreleased" /> | Tokens already worked out, instead of the host's highlighter            |
+| `onOpenFile`     | `(path: string, line?: number) => void` | none                | <Since v="unreleased" /> | Opens a file a Markdown link points to                                  |
+| `words`          | `Partial<SourceViewWords>`              | `SOURCE_VIEW_WORDS` | <Since v="unreleased" /> | The words it shows                                                      |
+
+| Word        | Default                                                                      |
+| ----------- | ---------------------------------------------------------------------------- |
+| `label`     | `` (path) => `The text of ${path}` ``                                        |
+| `lines`     | `` (start, end) => `lines ${start} to ${end}` ``, or `line ${start}` for one |
+| `note`      | `` (title) => `What ${title} does` ``                                        |
+| `loading`   | `Reading the file…`                                                          |
+| `failed`    | `` (why) => `This file couldn’t be read: ${why}` ``                          |
+| `missing`   | `This file isn’t here.`                                                      |
+| `binary`    | `A binary file: there is no text to show.`                                   |
+| `large`     | `This file is too large to show.`                                            |
+| `withheld`  | `This file is withheld, so its text isn’t shown.`                            |
+| `empty`     | `This file is empty.`                                                        |
+| `truncated` | `Only the start of this file is shown, without highlighting or notes.`       |
+| `changed`   | `This file has changed since its notes were written.`                        |
+| `source`    | `Show the source`                                                            |
+| `formatted` | `Show it formatted`                                                          |
+
+## `FilePath`
+
+<Since v="unreleased" />
+
+Where a file sits: its folders, each a button when `onFolder` is set, then its name with `aria-current="location"`.
+`root` names the codebase as the first step.
+
+```tsx title="Where.tsx"
+<FilePath path="apps/web/basket/total.ts" root="shop" onFolder={showFolder} />
+```
+
+| Prop       | Type                       | Default           | Added in                 | What it does                                                    |
+| ---------- | -------------------------- | ----------------- | ------------------------ | --------------------------------------------------------------- |
+| `path`     | string                     | none: required    | <Since v="unreleased" /> | The file's path                                                 |
+| `root`     | string                     | none              | <Since v="unreleased" /> | The codebase's name, as the first step                          |
+| `onFolder` | `(folder: string) => void` | none              | <Since v="unreleased" /> | Opens a folder, `''` for the root; without it, folders are text |
+| `words`    | `Partial<FilePathWords>`   | `FILE_PATH_WORDS` | <Since v="unreleased" /> | The words it shows                                              |
+
+| Word    | Default                |
+| ------- | ---------------------- |
+| `label` | `Where this file sits` |

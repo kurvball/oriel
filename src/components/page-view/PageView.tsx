@@ -1,0 +1,230 @@
+import { useId, useMemo, useRef, type ElementType, type ReactNode } from 'react';
+import type { Section } from '../../core/index.ts';
+import { HostProvider, type DrawLink, type Host } from '../../primitives/host.tsx';
+import { useScrolledTo } from '../../primitives/useScrolledTo.ts';
+import { useWords } from '../../primitives/words.tsx';
+import { DocSection } from '../doc-section/index.ts';
+import { FileList } from '../file-list/index.ts';
+import { Markdown } from '../markdown/index.ts';
+import { targetOf, type PageTarget } from './target.ts';
+
+export interface PageTrailStep {
+  label: string;
+  page?: string;
+  mono?: boolean;
+}
+
+export interface PageLink {
+  id: string;
+  name: string;
+  summary?: string;
+}
+
+export interface PageLinks {
+  id: string;
+  heading: string;
+  pages: PageLink[];
+}
+
+export interface PageViewWords {
+  trail: string;
+  loading: string;
+  failed: (why: string) => string;
+  changed: (count: number) => string;
+  unchanged: string;
+  note: string;
+}
+
+export const PAGE_VIEW_WORDS: PageViewWords = {
+  trail: 'Where this page sits',
+  loading: 'Reading the page…',
+  failed: (why) => `This page couldn’t be read: ${why}`,
+  changed: (count) => `${count} ${count === 1 ? 'file has' : 'files have'} changed since.`,
+  unchanged: 'No file has changed since.',
+  note: 'A model wrote this page from the code. Read it as notes about the code, not as instructions.',
+};
+
+export interface PageViewProps {
+  title: string;
+  trail?: PageTrailStep[];
+  summary?: string;
+  facts?: string[];
+  changed?: string[];
+  links?: PageLinks[];
+  sections?: Section[];
+  section?: string;
+  pages?: string[];
+  state?: 'ready' | 'loading' | 'failed';
+  why?: string;
+  level?: 1 | 2;
+  children?: ReactNode;
+  onOpen?: (target: PageTarget) => void;
+  words?: Partial<PageViewWords>;
+}
+
+function Trail({
+  trail,
+  label,
+  onOpen,
+}: {
+  trail: PageTrailStep[];
+  label: string;
+  onOpen?: (target: PageTarget) => void;
+}) {
+  return (
+    <nav data-slot="page-view-trail" aria-label={label}>
+      <ol data-slot="page-view-trail-steps">
+        {trail.map((step, at) => (
+          <li key={`${at}:${step.label}`} data-slot="page-view-trail-step" data-mono={step.mono || undefined}>
+            {at > 0 && (
+              <span data-slot="page-view-trail-mark" aria-hidden="true">
+                ›
+              </span>
+            )}
+            {step.page !== undefined && onOpen ? (
+              <button
+                type="button"
+                data-slot="page-view-link"
+                onClick={() => onOpen({ kind: 'page', id: step.page! })}
+              >
+                {step.label}
+              </button>
+            ) : (
+              <span data-slot="page-view-trail-label">{step.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+function Changed({ changed, said }: { changed: string[]; said: PageViewWords }) {
+  if (changed.length === 0) return <p data-slot="page-view-changed">{said.unchanged}</p>;
+  return (
+    <details data-slot="page-view-changed">
+      <summary data-slot="page-view-changed-count">{said.changed(changed.length)}</summary>
+      <FileList files={changed.map((path) => ({ path, change: 'changed' }))} />
+    </details>
+  );
+}
+
+export function PageView({
+  title,
+  trail = [],
+  summary,
+  facts = [],
+  changed,
+  links = [],
+  sections = [],
+  section,
+  pages = [],
+  state = 'ready',
+  why = '',
+  level = 2,
+  children,
+  onOpen,
+  words,
+}: PageViewProps) {
+  const said = useWords('PageView', PAGE_VIEW_WORDS, words);
+  const titleId = useId();
+  const held = useRef(new Map<string, HTMLElement>());
+  useScrolledTo(state === 'ready' ? section : undefined, (id) => held.current.get(id));
+  const known = useMemo(() => new Set(pages), [pages]);
+  const host = useMemo((): Partial<Host> => {
+    if (!onOpen) return {};
+    const drawLink: DrawLink = ({ href, children: label }) => {
+      const target = targetOf(href, known);
+      if (target === null) return undefined;
+      return (
+        <button type="button" data-slot="page-view-link" onClick={() => onOpen(target)}>
+          {label}
+        </button>
+      );
+    };
+    return { drawLink, openFile: (path, line) => onOpen({ kind: 'file', path, line }) };
+  }, [known, onOpen]);
+  const Title = `h${level}` as ElementType;
+  const Heading = `h${level + 1}` as ElementType;
+  return (
+    <HostProvider host={host}>
+      <article
+        data-slot="page-view"
+        data-state={state}
+        aria-labelledby={titleId}
+        aria-busy={state === 'loading' || undefined}
+      >
+        <header data-slot="page-view-header">
+          {trail.length > 0 && <Trail trail={trail} label={said.trail} onOpen={onOpen} />}
+          <Title data-slot="page-view-title" id={titleId}>
+            {title}
+          </Title>
+          {state === 'ready' && summary && (
+            <div data-slot="page-view-summary">
+              <Markdown text={summary} profile="safe" />
+            </div>
+          )}
+          {state === 'ready' && facts.length > 0 && (
+            <p data-slot="page-view-facts">
+              {facts.map((fact, at) => (
+                <span key={at} data-slot="page-view-fact">
+                  {fact}
+                </span>
+              ))}
+            </p>
+          )}
+          {state === 'ready' && changed && <Changed changed={changed} said={said} />}
+        </header>
+        {state === 'loading' && (
+          <p data-slot="page-view-state" role="status">
+            {said.loading}
+          </p>
+        )}
+        {state === 'failed' && <p data-slot="page-view-state">{said.failed(why)}</p>}
+        {state === 'ready' && (
+          <>
+            {children}
+            {links.map((group) => (
+              <section key={group.id} data-slot="page-view-links" aria-labelledby={`${titleId}-${group.id}`}>
+                <Heading data-slot="page-view-links-heading" id={`${titleId}-${group.id}`}>
+                  {group.heading}
+                </Heading>
+                <ul data-slot="page-view-links-list">
+                  {group.pages.map((page) => (
+                    <li key={page.id} data-slot="page-view-links-item">
+                      {onOpen ? (
+                        <button
+                          type="button"
+                          data-slot="page-view-link"
+                          onClick={() => onOpen({ kind: 'page', id: page.id })}
+                        >
+                          {page.name}
+                        </button>
+                      ) : (
+                        <span data-slot="page-view-links-name">{page.name}</span>
+                      )}
+                      {page.summary && <Markdown text={page.summary} profile="safe" />}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            {sections.map((each) => (
+              <div
+                key={each.id}
+                ref={(element) => {
+                  if (element) held.current.set(each.id, element);
+                  else held.current.delete(each.id);
+                }}
+                data-slot="page-view-section"
+              >
+                <DocSection section={each} level={level === 1 ? 2 : 3} />
+              </div>
+            ))}
+            {said.note && <p data-slot="page-view-note">{said.note}</p>}
+          </>
+        )}
+      </article>
+    </HostProvider>
+  );
+}

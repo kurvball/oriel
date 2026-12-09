@@ -44,6 +44,7 @@ const FILES = [
   'LICENSE',
   'README.md',
   'CHANGELOG.md',
+  'THIRD-PARTY-NOTICES.md',
 ];
 
 const LEFT_OUT = /\.(test|stories)\.(js|d\.ts)$|\/reach\.(js|d\.ts)$/;

@@ -41,6 +41,14 @@ export function PlusMark() {
   );
 }
 
+export function MinusMark() {
+  return (
+    <svg {...box} aria-hidden="true" focusable="false">
+      <path d="M3.5 8h9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function ReplyMark() {
   return (
     <svg {...box} aria-hidden="true" focusable="false">

@@ -1,0 +1,7 @@
+name: A person reads a Markdown file's source
+piece: src/components/source-view/SourceView.stories.tsx#Markdown
+steps:
+  - click: Show the source
+    role: button
+  - snapshot: Show it formatted
+    role: button

@@ -1,0 +1,14 @@
+---
+'@kurvball/oriel': minor
+---
+
+Six components draw pages written about code, a map of how its parts connect, and its files, read only. They run nothing: the app reads the files, loads the pages, and passes the data and callbacks.
+
+- `NodeMap` draws nodes in columns as HTML cards over one SVG layer of lines, with its own pan, zoom and fit, arrow keys between cards, one card in focus that brings its lines forward, long columns folded into stacks that open in place, framed columns lines can end on, and a list instead when asked or when there are too many nodes. Its view maths come from t3code's settings map, under MIT, credited in the new `THIRD-PARTY-NOTICES.md`, which the package ships.
+- `PageList` lists the pages in groups, with a field that finds one, and the open page's sections.
+- `PageView` draws one page: where it sits, its summary, facts, the files changed since it was written, links to other pages, and its sections through `DocSection`. Links in its text open a page or a file at a line.
+- `FileTree` draws a codebase's files as an ARIA tree, with changed and withheld files marked.
+- `SourceView` draws one file's lines, highlighted, with a short note pinned beside each range it describes, and says instead of the text when the file is loading, failed, missing, binary, too large, withheld or empty. A Markdown file draws formatted, with a switch to its source.
+- `FilePath` draws where a file sits, with its folders as buttons.
+
+`NodeMap` and `FileTree` place what they draw through the object model, never a `style` attribute, so a `style-src 'self'` policy still holds. The playground gains the Code pages screen.

@@ -67,6 +67,7 @@
     "dist",
     "schema",
     "CHANGELOG.md",
+    "THIRD-PARTY-NOTICES.md",
     "skill"
   ],
   "scripts": {

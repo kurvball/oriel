@@ -59,3 +59,9 @@
 @import './components/call-view/call-view.css';
 @import './components/file-view/file-view.css';
 @import './components/piece-view/piece-view.css';
+@import './components/node-map/node-map.css';
+@import './components/page-list/page-list.css';
+@import './components/page-view/page-view.css';
+@import './components/file-tree/file-tree.css';
+@import './components/source-view/source-view.css';
+@import './components/file-path/file-path.css';

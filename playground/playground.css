@@ -300,6 +300,32 @@ a {
   border-inline-start: 1px solid var(--border);
 }
 
+.code-grid {
+  display: grid;
+  grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+  gap: var(--oriel-space-5);
+  align-items: start;
+}
+
+.code-main {
+  display: grid;
+  gap: var(--oriel-space-4);
+  min-width: 0;
+  padding-inline-start: var(--oriel-space-5);
+  border-inline-start: 1px solid var(--border);
+}
+
+@media (max-width: 56rem) {
+  .code-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .code-main {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}
+
 .tabs {
   display: flex;
   gap: var(--oriel-space-2);

@@ -1,0 +1,7 @@
+name: A person opens a stack of cards
+piece: src/components/node-map/NodeMap.stories.tsx#Stacked
+steps:
+  - click: 7 more Show them all
+    role: button
+  - snapshot: step-08.tsx apps/web/checkout/steps/step-08.tsx
+    role: button
