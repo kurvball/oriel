@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { checkStories, type StoryModule } from '../../../test/stories.tsx';
@@ -30,6 +32,19 @@ const described = (element: HTMLElement) =>
 describe('Markdown', () => {
   it('passes axe and the gate rule in every story', async () => {
     await checkStories(stories as unknown as StoryModule);
+  });
+
+  it('gives lists their marks itself, so a reset in the app that takes them from every list leaves them here', () => {
+    const css = readFileSync(join(import.meta.dirname, 'markdown.css'), 'utf8');
+    const rule = (selector: string) =>
+      css.slice(css.indexOf(`[data-slot='markdown'] ${selector} {`)).split('}')[0] ?? '';
+    expect(css.startsWith('@layer oriel {')).toBe(true);
+    expect(rule('ul')).toContain('list-style: disc;');
+    expect(rule('ol')).toContain('list-style: decimal;');
+    expect(rule(':is(ul, ol)')).toContain('padding-inline-start: 1.5em;');
+    render(<Markdown text={'- one\n- two\n\n1. first\n2. second'} />);
+    expect(screen.getAllByRole('list')).toHaveLength(2);
+    expect(screen.getAllByRole('listitem')).toHaveLength(4);
   });
 
   it.each(['safe', 'full'] as const)(

@@ -30,6 +30,31 @@ export const Safe = {};
 
 export const Full = { args: { profile: 'full' } };
 
+export const Lists = {
+  args: {
+    profile: 'full',
+    text: [
+      'What the fix touches:',
+      '',
+      '- The total, where the coupon is taken off',
+      '- The basket page',
+      '  - its summary',
+      '  - its empty state',
+      '',
+      'In this order:',
+      '',
+      '1. Read the coupon',
+      '2. Take it off the total',
+      '   1. as a percentage of the basket',
+      '   2. or as an amount',
+      '3. Show the new total',
+      '',
+      '- [x] Read the total',
+      '- [ ] Fix the percentage case',
+    ].join('\n'),
+  },
+};
+
 export const Alerts = {
   args: {
     profile: 'full',
