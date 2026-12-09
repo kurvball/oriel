@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { ANSWERED, NOW } from '../../../test/fixtures/stories.ts';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { HostProvider } from '../../primitives/host.tsx';
+import { ANSWERED, ASKED, NOW, turn } from '../../../test/fixtures/stories.ts';
 import { checkStories, type StoryModule } from '../../../test/stories.tsx';
 import { Turn } from './Turn.tsx';
 import * as stories from './Turn.stories.tsx';
@@ -25,5 +26,49 @@ describe('Turn', () => {
       <Turn turn={{ ...ANSWERED, state: 'failed' }} now={NOW} paced={false} words={{ failed: 'Broke.' }} />,
     );
     expect(screen.getByText('Broke.')).toBeTruthy();
+  });
+
+  it('in the daybook, is named by its speaker and time, and copies or reads aloud its words once settled', async () => {
+    const copy = vi.fn(() => Promise.resolve());
+    const { container } = render(
+      <HostProvider host={{ copy }}>
+        <Turn turn={ANSWERED} look="daybook" now={NOW} paced={false} words={{ time: () => '11:58' }} />
+      </HostProvider>,
+    );
+    const article = screen.getByRole('article', { name: 'Claude, at 11:58' });
+    expect(article.getAttribute('data-look')).toBe('daybook');
+    expect(container.querySelector('[data-slot="turn-time"]')?.getAttribute('dateTime')).toBe(
+      ANSWERED.started,
+    );
+    expect(screen.getByRole('button', { name: 'Read aloud' })).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    });
+    expect(copy).toHaveBeenCalledWith(ANSWERED.text);
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
+  });
+
+  it('in the daybook, quotes what the person answers, names a teammate beside the time, and has no actions while streaming', () => {
+    const { container, rerender } = render(
+      <Turn turn={ASKED} look="daybook" quote="The total" paced={false} words={{ time: () => '11:58' }} />,
+    );
+    expect(container.querySelector('[data-slot="turn-quote"]')?.textContent).toBe('In answer to: The total');
+    rerender(
+      <Turn
+        turn={turn('t', { speaker: { kind: 'teammate', name: 'Ada' }, text: 'Checked.' })}
+        look="daybook"
+        paced={false}
+        words={{ time: () => '11:58' }}
+      />,
+    );
+    expect(container.querySelector('[data-slot="turn-by"]')?.textContent).toBe('Ada, at 11:58');
+    rerender(
+      <Turn
+        turn={turn('s', { state: 'streaming', text: 'Half', ended: undefined })}
+        look="daybook"
+        paced={false}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull();
   });
 });

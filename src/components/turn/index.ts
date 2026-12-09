@@ -1,1 +1,1 @@
-export { Turn, TURN_WORDS, type TurnProps, type TurnWords } from './Turn.tsx';
+export { Turn, TURN_WORDS, type TurnLook, type TurnProps, type TurnWords } from './Turn.tsx';

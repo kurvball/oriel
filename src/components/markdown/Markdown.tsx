@@ -161,16 +161,16 @@ const Block = memo(
 export function Markdown({ text, profile = 'safe', streaming = false, drawLink, words }: MarkdownProps) {
   const said = useWords('Markdown', MARKDOWN_WORDS, words);
   const parts = useParts(profile, said, drawLink);
-  const { blocks, definitions } = useMemo(() => blocksOf(text), [text]);
+  const { sources } = useMemo(() => blocksOf(text), [text]);
   return (
     <div data-slot="markdown" data-profile={profile} data-streaming={streaming || undefined}>
-      {blocks.map((source, at) => (
+      {sources.map((source, at) => (
         <Block
           key={at}
-          source={definitions ? `${source}\n\n${definitions}` : source}
+          source={source}
           profile={profile}
           alerts={said.alerts}
-          parts={streaming && at === blocks.length - 1 ? parts.open : parts.settled}
+          parts={streaming && at === sources.length - 1 ? parts.open : parts.settled}
         />
       ))}
     </div>

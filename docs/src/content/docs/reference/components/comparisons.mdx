@@ -1,6 +1,6 @@
 ---
 title: Comparisons
-description: 'The components that compare a base with a head: screenshots side by side, a slider or an overlay, the areas that changed, a table of differences and a diff by line.'
+description: 'The components that compare a base with a head: screenshots side by side, a slider or an overlay, the areas that changed, a table of differences, a diff by line and the files a change touched.'
 type: reference
 ---
 
@@ -164,3 +164,39 @@ head the two columns, so an app that says Before and After passes those:
 | `noHead`    | `Not on the head.`                          |
 | `base`      | `Base`, over the base's column when split   |
 | `head`      | `Head`, over the head's column when split   |
+
+## `ChangedFiles`
+
+<Since v="unreleased" />
+
+The files a change touched, as a reviewer reads them: each file's path, how it changed, the path it was renamed from,
+why it changed and where it lives, such as its repository. Each row is a button that opens the file onto its
+[`TextDiff`](#textdiff), drawn only once it is open; a file that isn't text, or is too long to show, says so instead.
+Which files are open is the app's to keep with `open` and `onOpenChange`, or the list keeps it itself.
+
+```tsx title="PhaseFiles.tsx"
+<ChangedFiles files={files} layout={split ? 'split' : 'lines'} />
+```
+
+A `ChangedFile` is `{ id?, path, change, from?, where?, why?, base?, head?, binary?, large? }`: `change` one of
+`added`, `changed`, `removed` or `renamed`, `why` the reasons it changed, and `base` and `head` its text on each side,
+`null` where there is none. Its `id`, or its `path` when it has none, is what `open` holds; give each file an `id` when
+two share a path, as in two repositories.
+
+| Prop           | Type                         | Default               | Added in                 | What it does                                                     |
+| -------------- | ---------------------------- | --------------------- | ------------------------ | ---------------------------------------------------------------- |
+| `files`        | `ChangedFile[]`              | none: required        | <Since v="unreleased" /> | The files, in order                                              |
+| `open`         | `string[]`                   | none open             | <Since v="unreleased" /> | The ids of the files open on their diff, when the app keeps them |
+| `onOpenChange` | `(open: string[]) => void`   | none                  | <Since v="unreleased" /> | Called with those ids when a file opens or folds                 |
+| `layout`       | `'lines'` or `'split'`       | `'lines'`             | <Since v="unreleased" /> | The layout of each file's `TextDiff`                             |
+| `words`        | `Partial<ChangedFilesWords>` | `CHANGED_FILES_WORDS` | <Since v="unreleased" /> | The words it shows                                               |
+
+| Word      | Default                                                |
+| --------- | ------------------------------------------------------ |
+| `label`   | `Changed files`                                        |
+| `changes` | `Added`, `Changed`, `Removed` and `Renamed`, by change |
+| `from`    | `` (path) => `from ${path}` ``                         |
+| `why`     | the reasons, joined by `·`                             |
+| `binary`  | `It isn’t text, so there’s no diff to show.`           |
+| `large`   | `It’s too long to show here.`                          |
+| `empty`   | `No files changed.`                                    |

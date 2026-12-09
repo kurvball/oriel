@@ -45,10 +45,13 @@ rounds limit. Choosing the models and the limit stays in the app's settings.
 <AgentRoster agents={agents} limit={3} />
 ```
 
-A `RosterAgent` is `{ id, name, role?, model?, does?, now?, state, work? }`, `state` a run's state: `working`,
-`waiting`, `done`, `failed` or `stopped`. A `RosterWork` is `{ id, title, state, rounds? }`, `state` a `PlanItemState`
-and `rounds` its `ReviewRound`s. An item's `done` reads Passed here, as its review passed, and a stopped item reads Out
-of rounds when its last round stopped. A `limit` of 0 or less is left out.
+A `RosterAgent` is `{ id, name, mark?, role?, model?, does?, now?, where?, state, work? }`, `state` a run's state:
+`working`, `waiting`, `done`, `failed` or `stopped`. Its `mark`, any node such as the app's sign for the agent, leads
+its name and is hidden from a screen reader, since the name says who it is; `where` is where it works, such as a
+repository, on a line of its own. A `RosterWork` is `{ id, title, phase?, state, rounds? }`, `state` a `PlanItemState`
+and `rounds` its `ReviewRound`s; with a `phase`, its state says which phase it belongs to. An item's `done` reads
+Passed here, as its review passed, and a stopped item reads Out of rounds when its last round stopped. A `limit` of 0
+or less is left out.
 
 | Prop           | Type                        | Default              | Added in            | What it does                                                           |
 | -------------- | --------------------------- | -------------------- | ------------------- | ---------------------------------------------------------------------- |
@@ -65,6 +68,8 @@ of rounds when its last round stopped. A `limit` of 0 or less is left out.
 | `states`      | `Working`, `Waiting`, `Done`, `Failed`, `Stopped`                    |
 | `work`        | `` (count) => `Its work: ${count} items` ``, or `1 item`             |
 | `workStates`  | `Planned`, `Waits`, `Building`, `Passed`, `Stopped`                  |
+| `phased`      | `` (phase, state) => `Phase ${phase} · ${state}` ``                  |
+| `where`       | `` (where) => `In ${where}` ``                                       |
 | `outOfRounds` | `Out of rounds`                                                      |
 | `limit`       | `` (rounds) => `Each item gets up to ${rounds} rounds of review.` `` |
 | `empty`       | `No agents yet`                                                      |

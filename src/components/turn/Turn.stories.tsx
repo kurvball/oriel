@@ -75,3 +75,32 @@ export const WithAttachments = {
     },
   },
 };
+
+export const Daybook = { args: { look: 'daybook' } };
+
+export const DaybookPerson = {
+  args: { look: 'daybook', turn: ASKED, quote: 'The total subtracts a coupon’s amount' },
+};
+
+export const DaybookTeammate = {
+  args: {
+    look: 'daybook',
+    turn: turn('t9', {
+      speaker: { kind: 'teammate', name: 'Ada' },
+      text: 'I checked the fixed coupons too: they were already right.',
+      started: ago(5),
+      ended: ago(5),
+    }),
+  },
+};
+
+export const DaybookStreaming = {
+  args: {
+    look: 'daybook',
+    turn: turn('t10', {
+      state: 'streaming',
+      text: "The total subtracts a coupon's amount even when",
+      ended: undefined,
+    }),
+  },
+};

@@ -582,6 +582,142 @@
     "docs": "https://oriel.kurvball.ca/reference/components/comparisons/#textdiff"
   },
   {
+    "name": "ChangedFiles",
+    "group": "Comparisons",
+    "summary": "The files a change touched, as a reviewer reads them: each file's path, how it changed, the path it was renamed from, why it changed and where it lives, such as its repository.",
+    "description": "The files a change touched, as a reviewer reads them: each file's path, how it changed, the path it was renamed from, why it changed and where it lives, such as its repository. Each row is a button that opens the file onto its [`TextDiff`](#textdiff), drawn only once it is open; a file that isn't text, or is too long to show, says so instead. Which files are open is the app's to keep with `open` and `onOpenChange`, or the list keeps it itself.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<ChangedFiles files={files} layout={split ? 'split' : 'lines'} />",
+    "props": [
+      {
+        "name": "files",
+        "type": "ChangedFile[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The files, in order"
+      },
+      {
+        "name": "open",
+        "type": "string[]",
+        "default": "none open",
+        "required": false,
+        "since": "unreleased",
+        "does": "The ids of the files open on their diff, when the app keeps them"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: string[]) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Called with those ids when a file opens or folds"
+      },
+      {
+        "name": "layout",
+        "type": "'lines' or 'split'",
+        "default": "'lines'",
+        "required": false,
+        "since": "unreleased",
+        "does": "The layout of each file's `TextDiff`"
+      },
+      {
+        "name": "words",
+        "type": "Partial<ChangedFilesWords>",
+        "default": "CHANGED_FILES_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Changed files"
+      },
+      {
+        "name": "changes",
+        "default": "Added, Changed, Removed and Renamed, by change"
+      },
+      {
+        "name": "from",
+        "default": "(path) => `from ${path}`"
+      },
+      {
+        "name": "why",
+        "default": "the reasons, joined by ·"
+      },
+      {
+        "name": "binary",
+        "default": "It isn’t text, so there’s no diff to show."
+      },
+      {
+        "name": "large",
+        "default": "It’s too long to show here."
+      },
+      {
+        "name": "empty",
+        "default": "No files changed."
+      }
+    ],
+    "slots": [
+      "changed-files-note",
+      "changed-files-empty",
+      "changed-files",
+      "changed-files-file",
+      "changed-files-toggle",
+      "changed-files-names",
+      "changed-files-path",
+      "changed-files-from",
+      "changed-files-why",
+      "changed-files-change",
+      "changed-files-where",
+      "changed-files-diff"
+    ],
+    "attributes": [
+      "data-binary",
+      "data-change",
+      "data-large"
+    ],
+    "states": [
+      {
+        "name": "Closed",
+        "page": "#/c/changed-files/closed"
+      },
+      {
+        "name": "OpenOnItsLines",
+        "page": "#/c/changed-files/open-on-its-lines"
+      },
+      {
+        "name": "SideBySide",
+        "page": "#/c/changed-files/side-by-side"
+      },
+      {
+        "name": "Renamed",
+        "page": "#/c/changed-files/renamed"
+      },
+      {
+        "name": "Removed",
+        "page": "#/c/changed-files/removed"
+      },
+      {
+        "name": "NotText",
+        "page": "#/c/changed-files/not-text"
+      },
+      {
+        "name": "TooLarge",
+        "page": "#/c/changed-files/too-large"
+      },
+      {
+        "name": "NoFiles",
+        "page": "#/c/changed-files/no-files"
+      }
+    ],
+    "page": "#/c/changed-files",
+    "docs": "https://oriel.kurvball.ca/reference/components/comparisons/#changedfiles"
+  },
+  {
     "name": "LiveLine",
     "group": "Conversation",
     "summary": "One line that says what an agent is doing now, for how long, with a Stop button when you give it `onStop`.",
@@ -702,6 +838,14 @@
         "does": "The turns, oldest first"
       },
       {
+        "name": "look",
+        "type": "'stack' or 'daybook'",
+        "default": "'stack'",
+        "required": false,
+        "since": "unreleased",
+        "does": "Each turn under its speaker's name, or the daybook, with a line at each new day"
+      },
+      {
         "name": "following",
         "type": "boolean",
         "default": "follows the person",
@@ -790,18 +934,33 @@
       {
         "name": "said",
         "default": "(speaker, text) => `${speaker}: ${text}`, cut at 600 characters"
+      },
+      {
+        "name": "today",
+        "default": "Today, the line of the day now falls on"
+      },
+      {
+        "name": "yesterday",
+        "default": "Yesterday, the line of the day before"
+      },
+      {
+        "name": "day",
+        "default": "(at, now) => string: the day's weekday, month and date, with its year when that isn't now's"
       }
     ],
     "slots": [
       "thread",
       "thread-log",
       "thread-empty",
+      "thread-day",
+      "thread-day-label",
       "thread-item",
       "thread-announce",
       "thread-jump"
     ],
     "attributes": [
-      "data-following"
+      "data-following",
+      "data-look"
     ],
     "states": [
       {
@@ -819,6 +978,14 @@
       {
         "name": "AwayFromLatest",
         "page": "#/c/thread/away-from-latest"
+      },
+      {
+        "name": "Daybook",
+        "page": "#/c/thread/daybook"
+      },
+      {
+        "name": "DaybookAcrossDays",
+        "page": "#/c/thread/daybook-across-days"
       }
     ],
     "page": "#/c/thread",
@@ -840,6 +1007,22 @@
         "required": true,
         "since": "0.2.0",
         "does": "The turn, from the run model"
+      },
+      {
+        "name": "look",
+        "type": "'stack' or 'daybook'",
+        "default": "'stack'",
+        "required": false,
+        "since": "unreleased",
+        "does": "Its speaker's name over it, or the daybook look, with its time and actions under it"
+      },
+      {
+        "name": "quote",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it answers, quoted above its own"
       },
       {
         "name": "depth",
@@ -902,16 +1085,45 @@
       {
         "name": "attachments",
         "default": "Attachments"
+      },
+      {
+        "name": "quoted",
+        "default": "In answer to: , said before the quote, visually hidden"
+      },
+      {
+        "name": "at",
+        "default": "(speaker, time) => `${speaker}, at ${time}`, its name in the daybook"
+      },
+      {
+        "name": "time",
+        "default": "(at) => string: the hour and minute, in the reader's locale"
+      },
+      {
+        "name": "copy",
+        "default": "Copy"
+      },
+      {
+        "name": "copied",
+        "default": "Copied"
       }
     ],
     "slots": [
+      "turn-said",
+      "turn-actions",
+      "turn-copy",
+      "turn-status",
+      "turn-by",
+      "turn-time",
       "turn",
       "turn-header",
       "turn-speaker",
+      "turn-quote",
+      "turn-quote-text",
       "turn-attachments",
       "turn-note"
     ],
     "attributes": [
+      "data-look",
       "data-speaker",
       "data-state",
       "data-tone"
@@ -952,10 +1164,274 @@
       {
         "name": "WithAttachments",
         "page": "#/c/turn/with-attachments"
+      },
+      {
+        "name": "Daybook",
+        "page": "#/c/turn/daybook"
+      },
+      {
+        "name": "DaybookPerson",
+        "page": "#/c/turn/daybook-person"
+      },
+      {
+        "name": "DaybookTeammate",
+        "page": "#/c/turn/daybook-teammate"
+      },
+      {
+        "name": "DaybookStreaming",
+        "page": "#/c/turn/daybook-streaming"
       }
     ],
     "page": "#/c/turn",
     "docs": "https://oriel.kurvball.ca/reference/components/conversation/#turn"
+  },
+  {
+    "name": "PhaseJoint",
+    "group": "Conversation",
+    "summary": "The joint in a conversation where one phase of the work ends and the next begins: the phase's number and title, kept in view at the top of the thread while its turns scroll under it.",
+    "description": "The joint in a conversation where one phase of the work ends and the next begins: the phase's number and title, kept in view at the top of the thread while its turns scroll under it. With `fresh`, it says the agent started the phase fresh from its notes, and `onNotes` adds a button that opens them; with `stopped`, it says the agent was stopped, so it kept nothing from the phase before. It is a note, named by its phase and its time.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<PhaseJoint phase={2} title=\"Saved searches in the side list\" at={turn.started} fresh onNotes={openNotes} />",
+    "props": [
+      {
+        "name": "phase",
+        "type": "number",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The phase that begins"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Its title"
+      },
+      {
+        "name": "at",
+        "type": "ISO time",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "When it began, said in its name"
+      },
+      {
+        "name": "fresh",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "The agent started it fresh from its notes"
+      },
+      {
+        "name": "stopped",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "The agent was stopped, so it kept nothing from before"
+      },
+      {
+        "name": "onNotes",
+        "type": "() => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Opens the notes, with `fresh`"
+      },
+      {
+        "name": "words",
+        "type": "Partial<PhaseJointWords>",
+        "default": "PHASE_JOINT_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "phase",
+        "default": "(phase) => `Phase ${phase}`"
+      },
+      {
+        "name": "label",
+        "default": "(phase, time) => `Phase ${phase}, at ${time}`, without the time with no at"
+      },
+      {
+        "name": "fresh",
+        "default": "(phase) => `Started phase ${phase} fresh from its notes`"
+      },
+      {
+        "name": "notes",
+        "default": "See them"
+      },
+      {
+        "name": "stopped",
+        "default": "(phase) => `It was stopped, so it kept nothing from phase ${phase - 1}.`"
+      },
+      {
+        "name": "time",
+        "default": "(at) => string: the hour and minute, in the reader's locale"
+      }
+    ],
+    "slots": [
+      "phase-joint",
+      "phase-joint-name",
+      "phase-joint-phase",
+      "phase-joint-title",
+      "phase-joint-news",
+      "phase-joint-fresh",
+      "phase-joint-notes",
+      "phase-joint-stopped"
+    ],
+    "attributes": [
+      "data-fresh",
+      "data-stopped"
+    ],
+    "states": [
+      {
+        "name": "Fresh",
+        "page": "#/c/phase-joint/fresh"
+      },
+      {
+        "name": "WithoutNotes",
+        "page": "#/c/phase-joint/without-notes"
+      },
+      {
+        "name": "Stopped",
+        "page": "#/c/phase-joint/stopped"
+      },
+      {
+        "name": "Untitled",
+        "page": "#/c/phase-joint/untitled"
+      }
+    ],
+    "page": "#/c/phase-joint",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#phasejoint"
+  },
+  {
+    "name": "ThreadCleared",
+    "group": "Conversation",
+    "summary": "Where the person cleared the conversation: when, and who still has all of it, since clearing hides the turns from the person, not from the agent.",
+    "description": "Where the person cleared the conversation: when, and who still has all of it, since clearing hides the turns from the person, not from the agent. With `onRevealedChange`, a button shows the earlier turns again, and hides them; which turns show is the app's to choose. An earlier clearing, with `latest={false}`, is a quiet line between turns.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<ThreadCleared at={cleared.at} who=\"Claude\" revealed={revealed} onRevealedChange={setRevealed} />",
+    "props": [
+      {
+        "name": "at",
+        "type": "ISO time",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "When it was cleared"
+      },
+      {
+        "name": "who",
+        "type": "string",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Who still has all of it"
+      },
+      {
+        "name": "latest",
+        "type": "boolean",
+        "default": "true",
+        "required": false,
+        "since": "unreleased",
+        "does": "The latest clearing, or a quiet line"
+      },
+      {
+        "name": "revealed",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Whether the earlier turns show"
+      },
+      {
+        "name": "onRevealedChange",
+        "type": "(revealed: boolean) => void",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows or hides the earlier turns"
+      },
+      {
+        "name": "words",
+        "type": "Partial<ThreadClearedWords>",
+        "default": "THREAD_CLEARED_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "cleared",
+        "default": "(time) => `You cleared the conversation at ${time}.`"
+      },
+      {
+        "name": "clearedHere",
+        "default": "(time) => `You cleared the conversation here, at ${time}.`, once revealed"
+      },
+      {
+        "name": "kept",
+        "default": "(who) => `${who} still has all of it.`"
+      },
+      {
+        "name": "show",
+        "default": "Show it again"
+      },
+      {
+        "name": "hide",
+        "default": "Hide it again"
+      },
+      {
+        "name": "line",
+        "default": "(time) => `Cleared at ${time}`"
+      },
+      {
+        "name": "time",
+        "default": "(at) => string: the hour and minute, in the reader's locale"
+      }
+    ],
+    "slots": [
+      "thread-cleared-line",
+      "thread-cleared-line-label",
+      "thread-cleared",
+      "thread-cleared-mark",
+      "thread-cleared-words",
+      "thread-cleared-kept",
+      "thread-cleared-toggle"
+    ],
+    "attributes": [
+      "data-revealed"
+    ],
+    "states": [
+      {
+        "name": "Cleared",
+        "page": "#/c/thread-cleared/cleared"
+      },
+      {
+        "name": "Revealed",
+        "page": "#/c/thread-cleared/revealed"
+      },
+      {
+        "name": "Earlier",
+        "page": "#/c/thread-cleared/earlier"
+      },
+      {
+        "name": "WithoutToggle",
+        "page": "#/c/thread-cleared/without-toggle"
+      }
+    ],
+    "page": "#/c/thread-cleared",
+    "docs": "https://oriel.kurvball.ca/reference/components/conversation/#threadcleared"
   },
   {
     "name": "StreamingText",
@@ -1152,6 +1628,14 @@
       {
         "name": "Terms",
         "page": "#/c/markdown/terms"
+      },
+      {
+        "name": "Long",
+        "page": "#/c/markdown/long"
+      },
+      {
+        "name": "DeeplyNested",
+        "page": "#/c/markdown/deeply-nested"
       },
       {
         "name": "LinkHook",
@@ -4665,6 +5149,14 @@
         "default": "Planned, Waits, Building, Passed, Stopped"
       },
       {
+        "name": "phased",
+        "default": "(phase, state) => `Phase ${phase} · ${state}`"
+      },
+      {
+        "name": "where",
+        "default": "(where) => `In ${where}`"
+      },
+      {
         "name": "outOfRounds",
         "default": "Out of rounds"
       },
@@ -4683,11 +5175,13 @@
       "agent-roster-agents",
       "agent-roster-agent",
       "agent-roster-head",
+      "agent-roster-mark",
       "agent-roster-name",
       "agent-roster-role",
       "agent-roster-model",
       "agent-roster-now",
       "agent-roster-does",
+      "agent-roster-where",
       "agent-roster-toggle",
       "agent-roster-work",
       "agent-roster-item",
@@ -4715,6 +5209,10 @@
       {
         "name": "EveryState",
         "page": "#/c/agent-roster/every-state"
+      },
+      {
+        "name": "MarksAndPhases",
+        "page": "#/c/agent-roster/marks-and-phases"
       },
       {
         "name": "LeadAlone",
@@ -5181,6 +5679,108 @@
     ],
     "page": "#/c/phase-track",
     "docs": "https://oriel.kurvball.ca/reference/components/status/#phasetrack"
+  },
+  {
+    "name": "Checklist",
+    "group": "Status",
+    "summary": "A short list of steps, each done, under way or next, such as the steps a person follows to try a change, or what an app does before something it starts is ready.",
+    "description": "A short list of steps, each done, under way or next, such as the steps a person follows to try a change, or what an app does before something it starts is ready. A screen reader hears each step's state after its words, and the step under way is the list's current step. With `numbered`, each step not done shows its number and each done one a check; without it, a mark shows each state. With `counted`, a status line above says how many are done; with `timed`, each done step says how long it took, and the step under way says Now.",
+    "import": "@kurvball/oriel",
+    "since": "unreleased",
+    "example": "<Checklist items={steps} numbered counted words={{ label: 'Steps to try' }} />",
+    "props": [
+      {
+        "name": "items",
+        "type": "ChecklistItem[]",
+        "default": null,
+        "required": true,
+        "since": "unreleased",
+        "does": "The steps, in order"
+      },
+      {
+        "name": "numbered",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Numbers the steps not done, and checks the done ones"
+      },
+      {
+        "name": "counted",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Says how many are done, as a status"
+      },
+      {
+        "name": "timed",
+        "type": "boolean",
+        "default": "false",
+        "required": false,
+        "since": "unreleased",
+        "does": "Says how long each done step took, and Now"
+      },
+      {
+        "name": "words",
+        "type": "Partial<ChecklistWords>",
+        "default": "CHECKLIST_WORDS",
+        "required": false,
+        "since": "unreleased",
+        "does": "The words it shows"
+      }
+    ],
+    "words": [
+      {
+        "name": "label",
+        "default": "Checklist"
+      },
+      {
+        "name": "states",
+        "default": ", done, , under way and , next, said after each step's words, by state"
+      },
+      {
+        "name": "count",
+        "default": "(done, of) => `${done} of ${of} done`, or All done once every step is"
+      },
+      {
+        "name": "now",
+        "default": "Now"
+      }
+    ],
+    "slots": [
+      "checklist",
+      "checklist-count",
+      "checklist-items",
+      "checklist-item",
+      "checklist-mark",
+      "checklist-label",
+      "checklist-time"
+    ],
+    "attributes": [
+      "data-numbered",
+      "data-state"
+    ],
+    "states": [
+      {
+        "name": "Numbered",
+        "page": "#/c/checklist/numbered"
+      },
+      {
+        "name": "AllDone",
+        "page": "#/c/checklist/all-done"
+      },
+      {
+        "name": "NotStarted",
+        "page": "#/c/checklist/not-started"
+      },
+      {
+        "name": "Timed",
+        "page": "#/c/checklist/timed"
+      }
+    ],
+    "page": "#/c/checklist",
+    "docs": "https://oriel.kurvball.ca/reference/components/status/#checklist"
   },
   {
     "name": "PhasePlan",
@@ -7030,12 +7630,20 @@
         "does": "Which mark"
       },
       {
+        "name": "kind",
+        "type": "WorkKind",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Another kind of work, drawn as its shape"
+      },
+      {
         "name": "spoken",
         "type": "boolean",
         "default": "false",
         "required": false,
         "since": "1.6.0",
-        "does": "Says the attention in words"
+        "does": "Says the kind and the attention in words"
       },
       {
         "name": "words",
@@ -7050,14 +7658,24 @@
       {
         "name": "attention",
         "default": "Needs you, At work and New since you last opened it, by attention"
+      },
+      {
+        "name": "kinds",
+        "default": "A quick fix and A spike, by kind"
+      },
+      {
+        "name": "spoken",
+        "default": "<kind>. <attention>, leaving out what it doesn't have"
       }
     ],
     "slots": [
       "attention-mark",
+      "attention-mark-shape",
       "attention-mark-dot"
     ],
     "attributes": [
-      "data-attention"
+      "data-attention",
+      "data-kind"
     ],
     "states": [
       {
@@ -7075,6 +7693,22 @@
       {
         "name": "Silent",
         "page": "#/c/attention-mark/silent"
+      },
+      {
+        "name": "QuickFix",
+        "page": "#/c/attention-mark/quick-fix"
+      },
+      {
+        "name": "QuickFixNeedsYou",
+        "page": "#/c/attention-mark/quick-fix-needs-you"
+      },
+      {
+        "name": "SpikeAtWork",
+        "page": "#/c/attention-mark/spike-at-work"
+      },
+      {
+        "name": "SpikeNew",
+        "page": "#/c/attention-mark/spike-new"
       }
     ],
     "page": "#/c/attention-mark",
@@ -7084,7 +7718,7 @@
     "name": "WorkLink",
     "group": "Work links",
     "summary": "One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink or the latest news in grey.",
-    "description": "One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink or the latest news in grey. The row is a button that opens the work, so an app that routes by address calls its router in `onOpen`; the current one is marked and does nothing. Its label, for a screen reader, starts with what it shows, its name and its line, so a person who speaks to it can say what they see; then its attention, its reason when there is no line, and its full title when that differs from the name. Give it a `card` and the card opens beside the row on hover and focus, through the host's [`Card`](/reference/hooks/#tips-cards-and-menus); give it `actions` and a menu button shows on hover and focus, opening the host's `Menu`.",
+    "description": "One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink or the latest news in grey. The row is a button that opens the work, so an app that routes by address calls its router in `onOpen`; the current one is marked and does nothing. Its label, for a screen reader, starts with what it shows, its name and its line, so a person who speaks to it can say what they see; then its kind, when it has one, its attention, its reason when there is no line, and its full title when that differs from the name. Give it a `card` and the card opens beside the row on hover and focus, through the host's [`Card`](/reference/hooks/#tips-cards-and-menus); give it `actions` and a menu button shows on hover and focus, opening the host's `Menu`.",
     "import": "@kurvball/oriel",
     "since": "1.6.0",
     "example": "<WorkLink\n  name=\"Saved carts\"\n  attention=\"needs\"\n  line=\"Approve step 2's plan\"\n  onOpen={() => openWork('saved-carts')}\n  card={\n    <WorkLinkCard\n      title=\"Saved carts across devices\"\n      attention=\"needs\"\n      reason=\"Step 2's plan needs your approval\"\n    />\n  }\n/>",
@@ -7112,6 +7746,14 @@
         "required": false,
         "since": "1.6.0",
         "does": "Its mark"
+      },
+      {
+        "name": "kind",
+        "type": "WorkKind",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Another kind of work: its mark takes the kind's shape, and its label says the kind"
       },
       {
         "name": "line",
@@ -7181,7 +7823,7 @@
     "words": [
       {
         "name": "label",
-        "default": "<name>: <line>. <attention>. <reason>. <title>, leaving out what it doesn't have, given a WorkLinkSpoken"
+        "default": "<name>: <line>. <kind>. <attention>. <reason>. <title>, leaving out what it doesn't have, given a WorkLinkSpoken"
       },
       {
         "name": "finished",
@@ -7205,6 +7847,7 @@
       "data-attention",
       "data-current",
       "data-finished",
+      "data-kind",
       "data-line"
     ],
     "states": [
@@ -7231,6 +7874,14 @@
       {
         "name": "Finished",
         "page": "#/c/work-link/finished"
+      },
+      {
+        "name": "QuickFix",
+        "page": "#/c/work-link/quick-fix"
+      },
+      {
+        "name": "Spike",
+        "page": "#/c/work-link/spike"
       },
       {
         "name": "WithoutActions",

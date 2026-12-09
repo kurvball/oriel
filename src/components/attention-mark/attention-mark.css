@@ -30,13 +30,67 @@
     background: none;
   }
 
+  [data-slot='attention-mark'][data-kind] {
+    width: auto;
+    height: auto;
+  }
+
+  [data-slot='attention-mark-shape'] {
+    display: block;
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='attention-mark'][data-kind='fix'] [data-slot='attention-mark-shape'] {
+    width: 0.625rem;
+    height: 0.4375rem;
+  }
+
+  [data-slot='attention-mark'][data-kind='spike'] [data-slot='attention-mark-shape'] {
+    width: 0.5rem;
+    height: 0.75rem;
+  }
+
+  [data-slot='attention-mark-shape'] svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+  }
+
+  [data-slot='attention-mark-shape'] path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  [data-slot='attention-mark'][data-attention='needs'] [data-slot='attention-mark-shape'] {
+    color: var(--oriel-waiting);
+  }
+
+  [data-slot='attention-mark'][data-attention='running'] [data-slot='attention-mark-shape'] {
+    color: var(--oriel-working);
+    animation: oriel-pulse var(--oriel-duration-breathe) ease-in-out infinite;
+  }
+
+  [data-slot='attention-mark'][data-attention='new'] [data-slot='attention-mark-shape'] {
+    color: var(--foreground);
+  }
+
+  [data-slot='attention-mark'][data-attention='needs'] [data-slot='attention-mark-shape'] svg,
+  [data-slot='attention-mark'][data-attention='running'] [data-slot='attention-mark-shape'] svg {
+    fill: currentColor;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    [data-slot='attention-mark-dot'] {
+    [data-slot='attention-mark-dot'],
+    [data-slot='attention-mark-shape'] {
       animation: none !important;
     }
   }
 
-  [data-motion='reduced'] [data-slot='attention-mark-dot'] {
+  [data-motion='reduced'] [data-slot='attention-mark-dot'],
+  [data-motion='reduced'] [data-slot='attention-mark-shape'] {
     animation: none !important;
   }
 
@@ -52,6 +106,14 @@
     [data-slot='attention-mark'][data-attention='new'] [data-slot='attention-mark-dot'] {
       border-color: CanvasText;
       background: none;
+    }
+
+    [data-slot='attention-mark-shape'] {
+      color: CanvasText;
+    }
+
+    [data-slot='attention-mark'][data-attention='running'] [data-slot='attention-mark-shape'] {
+      color: Highlight;
     }
   }
 }

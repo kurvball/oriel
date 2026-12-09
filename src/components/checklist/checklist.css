@@ -1,0 +1,113 @@
+@layer oriel {
+  [data-slot='checklist'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-2);
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='checklist-count'] {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='checklist-items'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-slot='checklist-item'] {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
+    column-gap: var(--oriel-space-2);
+    align-items: start;
+  }
+
+  [data-slot='checklist-mark'] {
+    display: grid;
+    place-items: center;
+    width: 1rem;
+    height: 1.25rem;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot='checklist-mark'] svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  [data-slot='checklist']:not([data-numbered])
+    [data-slot='checklist-item']
+    [data-slot='checklist-mark']:empty::before {
+    box-sizing: border-box;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border: 1.5px solid var(--muted-foreground);
+    border-radius: 50%;
+    content: '';
+  }
+
+  [data-slot='checklist']:not([data-numbered])
+    [data-slot='checklist-item'][data-state='now']
+    [data-slot='checklist-mark']:empty::before {
+    border-color: var(--oriel-working);
+    background: var(--oriel-working);
+    animation: oriel-pulse var(--oriel-duration-breathe) ease-in-out infinite;
+  }
+
+  [data-slot='checklist-item'][data-state='done'] [data-slot='checklist-mark'] {
+    color: var(--oriel-done);
+  }
+
+  [data-slot='checklist-label'] {
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='checklist-item'][data-state='now'] [data-slot='checklist-label'] {
+    font-weight: 500;
+  }
+
+  [data-slot='checklist-item'][data-state='next'] [data-slot='checklist-label'] {
+    color: var(--muted-foreground);
+  }
+
+  [data-slot='checklist-time'] {
+    color: var(--muted-foreground);
+    font-family: var(--oriel-font-mono);
+    font-size: var(--oriel-text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='checklist-mark']::before {
+      animation: none !important;
+    }
+  }
+
+  [data-motion='reduced'] [data-slot='checklist-mark']::before {
+    animation: none !important;
+  }
+
+  @media (forced-colors: active) {
+    [data-slot='checklist-mark'],
+    [data-slot='checklist-item'][data-state='done'] [data-slot='checklist-mark'] {
+      color: CanvasText;
+    }
+
+    [data-slot='checklist']:not([data-numbered])
+      [data-slot='checklist-item'][data-state='now']
+      [data-slot='checklist-mark']:empty::before {
+      border-color: Highlight;
+      background: Highlight;
+    }
+  }
+}

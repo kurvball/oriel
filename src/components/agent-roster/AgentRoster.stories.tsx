@@ -116,6 +116,37 @@ export const EveryState = {
   },
 };
 
+const Sign = ({ points }: { points: string }) => (
+  <svg viewBox="0 0 12 12" width="12" height="12" focusable="false">
+    <polygon points={points} fill="currentColor" />
+  </svg>
+);
+
+export const MarksAndPhases = {
+  args: {
+    open: ['one'],
+    agents: [
+      { ...lead, mark: <Sign points="6,1 11,11 1,11" />, where: 'shop' },
+      {
+        ...first,
+        mark: <Sign points="1,1 11,1 11,11 1,11" />,
+        where: 'shop-api',
+        work: [
+          {
+            id: 'save',
+            title: 'A Save button by the search box',
+            phase: 1,
+            state: 'done',
+            rounds: [{ outcome: 'passed', said: 'It asks for a name, and keeps the search.' }],
+          },
+          { id: 'list', title: 'Saved searches in the side list', phase: 2, state: 'waits' },
+        ],
+      },
+      { ...reviewer, mark: <Sign points="6,1 11,6 6,11 1,6" /> },
+    ],
+  },
+};
+
 export const LeadAlone = {
   args: { agents: [{ ...lead, now: 'Reads the project, and writes the plan' }], limit: undefined },
 };

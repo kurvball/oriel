@@ -17,7 +17,7 @@ own CSS to style Oriel without its stylesheet, or on top of it:
 
 Slots and attributes are public API. Renaming or removing one is a major release.
 
-Oriel sets no style inline. Text that speaks only to screen readers (`thread-announce`, `code-block-status`,
+Oriel sets no style inline. Text that speaks only to screen readers (`thread-announce`, `turn-status`, `code-block-status`,
 `state-view-status`, `failure-status`, `selection-ask-status`, `document-status`, `changed-areas-summary`,
 `comparison-areas`, `differences-label`, `differences-word`, `text-diff-word`, `try-frame-modes-label`,
 `try-frame-address-label`, `try-frame-status`) carries `data-oriel-hidden`, and Oriel's stylesheet hides
@@ -73,26 +73,65 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 
 <Since v="0.2.0" />
 
-| Slot              | Element   | What it holds                                                   |
-| ----------------- | --------- | --------------------------------------------------------------- |
-| `thread`          | `section` | The thread. `data-following`: whether it follows the latest.    |
-| `thread-log`      | `div`     | The log of turns, with the role `log`; it scrolls               |
-| `thread-item`     | `div`     | A turn drawn by `renderTurn`                                    |
-| `thread-empty`    | `p`       | The words when there are no turns                               |
-| `thread-jump`     | `button`  | Jump to latest                                                  |
-| `thread-announce` | `div`     | The status that says each turn once it settles, visually hidden |
+| Slot               | Element   | What it holds                                                                                       |
+| ------------------ | --------- | --------------------------------------------------------------------------------------------------- |
+| `thread`           | `section` | The thread. `data-following`: whether it follows the latest. `data-look`: `daybook` in the daybook. |
+| `thread-log`       | `div`     | The log of turns, with the role `log`; it scrolls                                                   |
+| `thread-day`       | `div`     | The line at a new day, a separator named by the day                                                 |
+| `thread-day-label` | `span`    | The day's name on that line                                                                         |
+| `thread-item`      | `div`     | A turn drawn by `renderTurn`                                                                        |
+| `thread-empty`     | `p`       | The words when there are no turns                                                                   |
+| `thread-jump`      | `button`  | Jump to latest                                                                                      |
+| `thread-announce`  | `div`     | The status that says each turn once it settles, visually hidden                                     |
 
 ## `Turn`
 
 <Since v="0.2.0" />
 
-| Slot               | Element   | What it holds                                                          |
-| ------------------ | --------- | ---------------------------------------------------------------------- |
-| `turn`             | `article` | The turn. `data-speaker`: its speaker's kind. `data-state`: its state. |
-| `turn-header`      | `header`  | The speaker                                                            |
-| `turn-speaker`     | `span`    | The speaker's name, which names the turn                               |
-| `turn-attachments` | `ul`      | The attachments                                                        |
-| `turn-note`        | `p`       | Why it stopped or failed. `data-tone`: `stopped` or `failed`.          |
+| Slot               | Element   | What it holds                                                                                                 |
+| ------------------ | --------- | ------------------------------------------------------------------------------------------------------------- |
+| `turn`             | `article` | The turn. `data-speaker`: its speaker's kind. `data-state`: its state. `data-look`: `daybook` in the daybook. |
+| `turn-header`      | `header`  | The speaker, visually hidden in the daybook                                                                   |
+| `turn-speaker`     | `span`    | The speaker's name, which names the turn, with its time in the daybook                                        |
+| `turn-quote`       | `p`       | The words it answers, after a reply mark                                                                      |
+| `turn-quote-text`  | `span`    | Those words                                                                                                   |
+| `turn-attachments` | `ul`      | The attachments                                                                                               |
+| `turn-note`        | `p`       | Why it stopped or failed. `data-tone`: `stopped` or `failed`.                                                 |
+| `turn-said`        | `footer`  | Under a settled turn in the daybook: its actions and its time                                                 |
+| `turn-actions`     | `span`    | Read aloud and copy, shown on hover and focus                                                                 |
+| `turn-copy`        | `button`  | Copies its Markdown. `data-state`: `idle` or `copied`.                                                        |
+| `turn-status`      | `span`    | Says it was copied, visually hidden                                                                           |
+| `turn-by`          | `span`    | A teammate's name, beside the time                                                                            |
+| `turn-time`        | `time`    | When it began, hidden from screen readers, which hear it in its name                                          |
+
+## `PhaseJoint`
+
+<Since v="unreleased" />
+
+| Slot                  | Element  | What it holds                                                                   |
+| --------------------- | -------- | ------------------------------------------------------------------------------- |
+| `phase-joint`         | `div`    | The joint, a note. `data-fresh`: started fresh. `data-stopped`: it was stopped. |
+| `phase-joint-name`    | `span`   | The phase and its title                                                         |
+| `phase-joint-phase`   | `span`   | The phase's number, in words                                                    |
+| `phase-joint-title`   | `span`   | Its title                                                                       |
+| `phase-joint-news`    | `span`   | What happened at the joint                                                      |
+| `phase-joint-fresh`   | `span`   | That the agent started it fresh from its notes                                  |
+| `phase-joint-notes`   | `button` | Opens the notes                                                                 |
+| `phase-joint-stopped` | `span`   | That the agent was stopped, so it kept nothing from before                      |
+
+## `ThreadCleared`
+
+<Since v="unreleased" />
+
+| Slot                        | Element  | What it holds                                                 |
+| --------------------------- | -------- | ------------------------------------------------------------- |
+| `thread-cleared`            | `div`    | The latest clearing. `data-revealed`: the earlier turns show. |
+| `thread-cleared-mark`       | `span`   | Its mark, hidden from screen readers                          |
+| `thread-cleared-words`      | `p`      | When it was cleared, and who still has all of it              |
+| `thread-cleared-kept`       | `span`   | Who still has all of it                                       |
+| `thread-cleared-toggle`     | `button` | Shows or hides the earlier turns                              |
+| `thread-cleared-line`       | `div`    | An earlier clearing, a separator named by its time            |
+| `thread-cleared-line-label` | `span`   | Its words on that line                                        |
 
 ## `StreamingText`
 
@@ -274,6 +313,20 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `phase-track-label` | `span`  | Its name, visually hidden                                                                            |
 | `phase-track-state` | `span`  | Its state, visually hidden                                                                           |
 | `phase-track-where` | `p`     | Where the work stands                                                                                |
+
+## `Checklist`
+
+<Since v="unreleased" />
+
+| Slot              | Element | What it holds                                                                                        |
+| ----------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `checklist`       | `div`   | The checklist. `data-numbered` when it numbers its steps.                                            |
+| `checklist-count` | `p`     | How many steps are done, with the role `status`                                                      |
+| `checklist-items` | `ol`    | The steps                                                                                            |
+| `checklist-item`  | `li`    | One step. `data-state`: `done`, `now` or `next`; the one under way has `aria-current="step"`.        |
+| `checklist-mark`  | `span`  | Its mark, hidden from screen readers: a check when done, its number when numbered, or a state's mark |
+| `checklist-label` | `span`  | Its words, then its state, visually hidden                                                           |
+| `checklist-time`  | `span`  | How long it took, or Now, when timed                                                                 |
 
 ## `PhasePlan`
 
@@ -836,6 +889,25 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `text-diff-fold`         | `details` | Unchanged lines, folded                                                                                                                                                                       |
 | `text-diff-fold-summary` | `summary` | How many                                                                                                                                                                                      |
 
+## `ChangedFiles`
+
+<Since v="unreleased" />
+
+| Slot                   | Element  | What it holds                                                                                                       |
+| ---------------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| `changed-files`        | `ul`     | The files, named Changed files                                                                                      |
+| `changed-files-empty`  | `p`      | No files changed, in place of the list                                                                              |
+| `changed-files-file`   | `li`     | One file. `data-change`: `added`, `changed`, `removed` or `renamed`; `data-binary` and `data-large` when they hold. |
+| `changed-files-toggle` | `button` | Opens or folds the file's diff, with `aria-expanded`                                                                |
+| `changed-files-names`  | `span`   | Its path, the path it came from, and why it changed                                                                 |
+| `changed-files-path`   | `span`   | Its path                                                                                                            |
+| `changed-files-from`   | `span`   | The path it was renamed from                                                                                        |
+| `changed-files-why`    | `span`   | Why it changed                                                                                                      |
+| `changed-files-change` | `span`   | How it changed, in words                                                                                            |
+| `changed-files-where`  | `span`   | Where it lives, such as its repository                                                                              |
+| `changed-files-diff`   | `div`    | Its diff, drawn once it is open                                                                                     |
+| `changed-files-note`   | `p`      | Why there is no diff: it isn't text, or it is too long                                                              |
+
 ## `SelectionAsk`
 
 <Since v="0.3.0" />
@@ -949,18 +1021,20 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `agent-roster-empty`      | `p`                    | No agents yet, in place of the roster                                           |
 | `agent-roster-agents`     | `ul`                   | The agents                                                                      |
 | `agent-roster-agent`      | `li`                   | One agent. `data-state`: `working`, `waiting`, `done`, `failed` or `stopped`.   |
-| `agent-roster-head`       | `div`                  | Its name, role, model and state                                                 |
+| `agent-roster-head`       | `div`                  | Its mark, name, role, model and state                                           |
+| `agent-roster-mark`       | `span`                 | Its mark, before its name, hidden from screen readers                           |
 | `agent-roster-name`       | `h3`, or the level set | Its name                                                                        |
 | `agent-roster-role`       | `span`                 | Its role                                                                        |
 | `agent-roster-model`      | `span`                 | Its model                                                                       |
 | `agent-roster-now`        | `p`                    | What it is doing now                                                            |
 | `agent-roster-does`       | `p`                    | What it does                                                                    |
+| `agent-roster-where`      | `p`                    | Where it works, such as a repository                                            |
 | `agent-roster-toggle`     | `button`               | Shows or hides its work, with `aria-expanded`, named by the agent and the count |
 | `agent-roster-work`       | `ol`                   | Its work, named by the agent                                                    |
 | `agent-roster-item`       | `li`                   | One item. `data-state`: `planned`, `waits`, `building`, `done` or `stopped`.    |
 | `agent-roster-item-head`  | `span`                 | The item's title and state                                                      |
 | `agent-roster-item-title` | `span`                 | The item's title                                                                |
-| `agent-roster-item-state` | `span`                 | The item's state, in words                                                      |
+| `agent-roster-item-state` | `span`                 | The item's state, in words, after its phase when it has one                     |
 | `agent-roster-limit`      | `p`                    | The rounds each item gets                                                       |
 
 ## `ReviewRounds`
@@ -1002,24 +1076,25 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 
 <Since v="1.6.0" />
 
-| Slot                 | Element | What it holds                                                                                      |
-| -------------------- | ------- | -------------------------------------------------------------------------------------------------- |
-| `attention-mark`     | `span`  | The mark. `data-attention`: `needs`, `running` or `new`.                                           |
-| `attention-mark-dot` | `span`  | The dot, hidden from screen readers: it breathes while the work runs, and is a ring when it is new |
+| Slot                   | Element | What it holds                                                                                                                  |
+| ---------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `attention-mark`       | `span`  | The mark. `data-attention`: `needs`, `running`, `new` or, with a kind, `none`. `data-kind`: `fix` or `spike`, when it has one. |
+| `attention-mark-dot`   | `span`  | The dot, hidden from screen readers: it breathes while the work runs, and is a ring when it is new                             |
+| `attention-mark-shape` | `span`  | The kind's shape in place of the dot, hidden from screen readers: a bar for a fix, a wedge for a spike                         |
 
 ## `WorkLink`
 
 <Since v="1.6.0" />
 
-| Slot                    | Element  | What it holds                                                                     |
-| ----------------------- | -------- | --------------------------------------------------------------------------------- |
-| `work-link`             | `div`    | The row. `data-attention`, and `data-current` and `data-finished` when they hold. |
-| `work-link-open`        | `button` | What opens the work, with `aria-current="page"` on the current one                |
-| `work-link-mark`        | `span`   | The attention mark's place                                                        |
-| `work-link-name`        | `span`   | The short name                                                                    |
-| `work-link-line`        | `span`   | The second line. `data-line`: `ask` in the needs-you ink, or `news`.              |
-| `work-link-more`        | `span`   | The menu's place, shown on hover and focus                                        |
-| `work-link-more-button` | `button` | What opens the menu                                                               |
+| Slot                    | Element  | What it holds                                                                                                  |
+| ----------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `work-link`             | `div`    | The row. `data-attention`, `data-kind` when it has one, and `data-current` and `data-finished` when they hold. |
+| `work-link-open`        | `button` | What opens the work, with `aria-current="page"` on the current one                                             |
+| `work-link-mark`        | `span`   | The attention mark's place                                                                                     |
+| `work-link-name`        | `span`   | The short name                                                                                                 |
+| `work-link-line`        | `span`   | The second line. `data-line`: `ask` in the needs-you ink, or `news`.                                           |
+| `work-link-more`        | `span`   | The menu's place, shown on hover and focus                                                                     |
+| `work-link-more-button` | `button` | What opens the menu                                                                                            |
 
 ## `WorkLinkCard`
 

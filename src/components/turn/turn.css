@@ -44,4 +44,137 @@
   [data-slot='turn-note'][data-tone='failed'] {
     color: var(--oriel-failed);
   }
+
+  [data-slot='turn-quote'] {
+    display: flex;
+    align-items: center;
+    gap: var(--oriel-space-1);
+    max-width: 100%;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+  }
+
+  [data-slot='turn-quote'] svg {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  [data-slot='turn-quote-text'] {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='turn'][data-look='daybook'] {
+    align-items: flex-start;
+    gap: var(--oriel-space-1);
+    padding: 0;
+  }
+
+  [data-slot='turn'][data-look='daybook'] > [data-slot='streaming-text'],
+  [data-slot='turn'][data-look='daybook'] > [data-slot='steps'] {
+    align-self: stretch;
+  }
+
+  [data-slot='turn'][data-look='daybook'][data-speaker='person'],
+  [data-slot='turn'][data-look='daybook'][data-speaker='teammate'] {
+    align-self: flex-end;
+    align-items: flex-end;
+    max-width: min(85%, 37.5rem);
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+  }
+
+  [data-slot='turn'][data-look='daybook'][data-speaker='person'] > [data-slot='streaming-text'],
+  [data-slot='turn'][data-look='daybook'][data-speaker='teammate'] > [data-slot='streaming-text'] {
+    align-self: auto;
+    padding: 0.5625rem 0.9375rem;
+    border-radius: 1.125rem;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  [data-slot='turn'][data-look='daybook'][data-speaker='system'] {
+    font-size: var(--oriel-text-sm);
+  }
+
+  [data-slot='turn-said'] {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: var(--oriel-target-min);
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+    line-height: 1;
+  }
+
+  [data-slot='turn-actions'] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-slot='turn-actions'],
+  [data-slot='turn-time'] {
+    opacity: 0;
+    transition: opacity var(--oriel-duration-fast) var(--oriel-ease-out);
+  }
+
+  [data-slot='turn']:hover [data-slot='turn-actions'],
+  [data-slot='turn']:focus-within [data-slot='turn-actions'],
+  [data-slot='turn']:hover [data-slot='turn-time'],
+  [data-slot='turn']:focus-within [data-slot='turn-time'],
+  [data-slot='turn-actions']:has([aria-pressed='true']),
+  [data-slot='turn-actions']:has([data-state='copied']) {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    [data-slot='turn-actions'],
+    [data-slot='turn-time'] {
+      opacity: 1;
+    }
+  }
+
+  [data-slot='turn-time'],
+  [data-slot='turn-by'] {
+    margin-inline-start: var(--oriel-space-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot='turn-copy'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--oriel-target-min);
+    min-height: var(--oriel-target-min);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--oriel-radius-md);
+    background: none;
+    color: var(--muted-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  [data-slot='turn-copy']:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  [data-slot='turn-copy']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot='turn-actions'],
+    [data-slot='turn-time'] {
+      transition: none;
+    }
+  }
 }

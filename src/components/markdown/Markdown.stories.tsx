@@ -79,6 +79,33 @@ export const Terms = {
   },
 };
 
+const LOG = [
+  '## Every check the run made',
+  '',
+  ...Array.from(
+    { length: 250 },
+    (_, at) => `- Check ${at + 1}: the basket total with **coupon ${at + 1}** held`,
+  ),
+  '',
+  '| Check | Basket | Total |',
+  '| --- | --: | --: |',
+  ...Array.from({ length: 240 }, (_, at) => `| ${at + 1} | 40.00 | ${(40 - (at % 10)).toFixed(2)} |`),
+].join('\n');
+
+export const Long = { args: { profile: 'full', text: LOG } };
+
+const NESTED = [
+  'Quoted from the thread, quote by quote:',
+  '',
+  `${'> '.repeat(200)}The first words, under every quote.`,
+  '',
+  'The plan, step by step:',
+  '',
+  ...Array.from({ length: 80 }, (_, at) => `${'  '.repeat(at)}- Step ${at + 1}`),
+].join('\n');
+
+export const DeeplyNested = { args: { profile: 'full', text: NESTED } };
+
 const drawLink = ({ href, children }: MarkdownLink) =>
   href.startsWith('work:') ? (
     <OrielButton slot="work-open" data-work={href.slice('work:'.length)}>

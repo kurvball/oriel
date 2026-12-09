@@ -52,4 +52,46 @@ describe('Thread', () => {
     rerender(<Thread turns={[mine]} following paced={false} />);
     expect(screen.getByRole('status').textContent).toBe('');
   });
+
+  it('in the daybook, draws a line at each new day, saying Today and Yesterday against now', () => {
+    const at = (day: number, hour: number) => new Date(2026, 0, day, hour).toISOString();
+    const said = (id: string, started: string, kind: 'person' | 'agent' = 'agent') => ({
+      id,
+      run: 'r',
+      speaker: { kind, name: kind === 'person' ? 'Robin' : 'Claude' },
+      text: `Said ${id}.`,
+      state: 'done' as const,
+      steps: [],
+      attachments: [],
+      started,
+    });
+    const turns = [
+      said('a', at(12, 10), 'person'),
+      said('b', at(12, 11)),
+      said('c', at(14, 9), 'person'),
+      said('d', at(15, 9)),
+    ];
+    const { container, rerender } = render(
+      <Thread
+        turns={turns}
+        look="daybook"
+        now={new Date(2026, 0, 15, 12).getTime()}
+        paced={false}
+        words={{ day: () => 'Monday' }}
+      />,
+    );
+    expect(screen.getAllByRole('separator').map((line) => line.getAttribute('aria-label'))).toEqual([
+      'Monday',
+      'Yesterday',
+      'Today',
+    ]);
+    expect(container.querySelector('[data-slot="thread"]')?.getAttribute('data-look')).toBe('daybook');
+    expect(
+      [...container.querySelectorAll('[data-slot="turn"]')].every(
+        (turn) => turn.getAttribute('data-look') === 'daybook',
+      ),
+    ).toBe(true);
+    rerender(<Thread turns={turns.slice(0, 2)} look="daybook" paced={false} />);
+    expect(screen.queryByRole('separator')).toBeNull();
+  });
 });

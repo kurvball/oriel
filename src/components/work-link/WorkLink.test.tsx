@@ -34,6 +34,17 @@ describe('WorkLink', () => {
     ).toBeTruthy();
   });
 
+  it('marks another kind of work with its shape and says the kind after the name', () => {
+    const { container } = render(
+      <WorkLink name="Coupon rounding" kind="fix" attention="running" reason="One agent fixes it" />,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Coupon rounding. A quick fix. At work. One agent fixes it' }),
+    ).toBeTruthy();
+    expect(container.querySelector('[data-slot="work-link"]')?.getAttribute('data-kind')).toBe('fix');
+    expect(container.querySelector('[data-slot="attention-mark-shape"]')).toBeTruthy();
+  });
+
   it('says a finished one is done, then its title', () => {
     render(<WorkLink name="Receipts" title="Order emails" finished />);
     expect(screen.getByRole('button', { name: 'Receipts. Done. Order emails' })).toBeTruthy();

@@ -85,6 +85,36 @@ describe('AgentRoster', () => {
     expect(second.querySelector('[data-slot="agent-roster-item-state"]')?.textContent).toBe('Stopped');
   });
 
+  it('draws each agent’s mark before its name, unspoken, says where it works and each item’s phase', () => {
+    render(
+      <AgentRoster
+        open={['one']}
+        agents={[
+          {
+            id: 'one',
+            name: 'Member 1',
+            mark: <span>M</span>,
+            where: 'shop-api',
+            state: 'working',
+            work: [
+              { id: 'a', title: 'Rename', phase: 2, state: 'waits' },
+              { id: 'b', title: 'Remove', state: 'done' },
+            ],
+          },
+        ]}
+      />,
+    );
+    const agent = screen.getByRole('heading', { level: 3, name: 'Member 1' }).closest('li');
+    const mark = agent?.querySelector('[data-slot="agent-roster-mark"]');
+    expect(mark?.getAttribute('aria-hidden')).toBe('true');
+    expect(mark?.nextElementSibling?.getAttribute('data-slot')).toBe('agent-roster-name');
+    expect(agent?.querySelector('[data-slot="agent-roster-where"]')?.textContent).toBe('In shop-api');
+    const states = [...(agent?.querySelectorAll('[data-slot="agent-roster-item-state"]') ?? [])].map(
+      (each) => each.textContent,
+    );
+    expect(states).toEqual(['Phase 2 · Waits', 'Passed']);
+  });
+
   it('says when there are no agents yet', () => {
     render(<AgentRoster agents={[]} />);
     expect(screen.getByText('No agents yet')).toBeTruthy();

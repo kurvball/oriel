@@ -44,6 +44,26 @@ export const Finished = {
   args: { name: 'Receipt emails', title: 'Receipt emails', finished: true, reason: 'Merged' },
 };
 
+export const QuickFix = {
+  args: {
+    name: 'Coupon rounding',
+    title: 'Coupon rounding',
+    kind: 'fix',
+    attention: 'running',
+    reason: 'One agent fixes it',
+  },
+};
+
+export const Spike = {
+  args: {
+    name: 'Faster search',
+    title: 'Try a faster search index',
+    kind: 'spike',
+    attention: 'needs',
+    line: 'Say which way to go',
+  },
+};
+
 export const WithoutActions = {
   args: { actions: undefined, attention: 'running', reason: 'Two agents build step 3' },
 };

@@ -50,25 +50,50 @@ announces nothing; a hidden status says each turn once, when it settles. Then a 
 <Thread turns={model.turns} markdown="full" onStop={stop} />
 ```
 
-| Prop         | Type                          | Default            | Added in            | What it does                                   |
-| ------------ | ----------------------------- | ------------------ | ------------------- | ---------------------------------------------- |
-| `turns`      | `Turn[]`                      | none: required     | <Since v="0.2.0" /> | The turns, oldest first                        |
-| `following`  | boolean                       | follows the person | <Since v="0.2.0" /> | Holds the scroll pinned, or not, as stories do |
-| `depth`      | `'full'` or `'quiet'`         | `'full'`           | <Since v="0.2.0" /> | How each turn shows its steps                  |
-| `markdown`   | `'safe'`, `'full'` or `false` | `'safe'`           | <Since v="0.2.0" /> | The Markdown profile of each turn              |
-| `paced`      | boolean                       | `true`             | <Since v="0.2.0" /> | Reveals streamed text at a steady pace         |
-| `now`        | epoch ms                      | the clock          | <Since v="0.2.0" /> | Freezes the time                               |
-| `onStop`     | `() => void`                  | none               | <Since v="0.2.0" /> | Stops the streaming turn                       |
-| `renderTurn` | `(turn: Turn) => ReactNode`   | none               | <Since v="0.2.0" /> | Draws each turn your own way                   |
-| `children`   | `ReactNode`                   | none               | <Since v="0.2.0" /> | Drawn after the turns                          |
-| `words`      | `Partial<ThreadWords>`        | `THREAD_WORDS`     | <Since v="0.2.0" /> | The words it shows                             |
+With `look="daybook"`, the thread reads like a day's notes: each turn takes the [`Turn`](#turn) daybook look, the
+person's words on the right and the agent's across the page, and a line names each new day once the turns span more
+than one, Today and Yesterday against `now`. Draw the joints between turns with `renderTurn`: a
+[`PhaseJoint`](#phasejoint) where one phase of the work ends and the next begins, and a
+[`ThreadCleared`](#threadcleared) where the person cleared the conversation.
 
-| Word    | Default                                                               |
-| ------- | --------------------------------------------------------------------- |
-| `label` | `Conversation`                                                        |
-| `empty` | `No messages yet.`                                                    |
-| `jump`  | `Jump to latest`                                                      |
-| `said`  | `` (speaker, text) => `${speaker}: ${text}` ``, cut at 600 characters |
+```tsx title="Daybook.tsx"
+<Thread
+  turns={turns}
+  look="daybook"
+  now={now}
+  renderTurn={(turn) =>
+    turn.id === joint.id ? (
+      <PhaseJoint phase={2} title={joint.title} at={turn.started} fresh onNotes={openNotes} />
+    ) : (
+      <Turn turn={turn} look="daybook" markdown="full" />
+    )
+  }
+/>
+```
+
+| Prop         | Type                          | Default            | Added in                 | What it does                                                                    |
+| ------------ | ----------------------------- | ------------------ | ------------------------ | ------------------------------------------------------------------------------- |
+| `turns`      | `Turn[]`                      | none: required     | <Since v="0.2.0" />      | The turns, oldest first                                                         |
+| `look`       | `'stack'` or `'daybook'`      | `'stack'`          | <Since v="unreleased" /> | Each turn under its speaker's name, or the daybook, with a line at each new day |
+| `following`  | boolean                       | follows the person | <Since v="0.2.0" />      | Holds the scroll pinned, or not, as stories do                                  |
+| `depth`      | `'full'` or `'quiet'`         | `'full'`           | <Since v="0.2.0" />      | How each turn shows its steps                                                   |
+| `markdown`   | `'safe'`, `'full'` or `false` | `'safe'`           | <Since v="0.2.0" />      | The Markdown profile of each turn                                               |
+| `paced`      | boolean                       | `true`             | <Since v="0.2.0" />      | Reveals streamed text at a steady pace                                          |
+| `now`        | epoch ms                      | the clock          | <Since v="0.2.0" />      | Freezes the time                                                                |
+| `onStop`     | `() => void`                  | none               | <Since v="0.2.0" />      | Stops the streaming turn                                                        |
+| `renderTurn` | `(turn: Turn) => ReactNode`   | none               | <Since v="0.2.0" />      | Draws each turn your own way                                                    |
+| `children`   | `ReactNode`                   | none               | <Since v="0.2.0" />      | Drawn after the turns                                                           |
+| `words`      | `Partial<ThreadWords>`        | `THREAD_WORDS`     | <Since v="0.2.0" />      | The words it shows                                                              |
+
+| Word        | Default                                                                                         |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| `label`     | `Conversation`                                                                                  |
+| `empty`     | `No messages yet.`                                                                              |
+| `jump`      | `Jump to latest`                                                                                |
+| `said`      | `` (speaker, text) => `${speaker}: ${text}` ``, cut at 600 characters                           |
+| `today`     | `Today`, the line of the day `now` falls on                                                     |
+| `yesterday` | `Yesterday`, the line of the day before                                                         |
+| `day`       | `(at, now) => string`: the day's weekday, month and date, with its year when that isn't `now`'s |
 
 ## `Turn`
 
@@ -80,21 +105,101 @@ One speaker's turn: their name, any attachments, the steps an agent took, and th
 <Turn turn={turn} markdown="full" onStop={stop} />
 ```
 
-| Prop       | Type                          | Default        | Added in            | What it does                           |
-| ---------- | ----------------------------- | -------------- | ------------------- | -------------------------------------- |
-| `turn`     | `Turn`                        | none: required | <Since v="0.2.0" /> | The turn, from the run model           |
-| `depth`    | `'full'` or `'quiet'`         | `'full'`       | <Since v="0.2.0" /> | Steps as a list, or as one busy line   |
-| `markdown` | `'safe'`, `'full'` or `false` | `'safe'`       | <Since v="0.2.0" /> | The Markdown profile, or plain text    |
-| `paced`    | boolean                       | `true`         | <Since v="0.2.0" /> | Reveals streamed text at a steady pace |
-| `now`      | epoch ms                      | the clock      | <Since v="0.2.0" /> | Freezes the time                       |
-| `onStop`   | `() => void`                  | none           | <Since v="0.2.0" /> | Shows Stop while it streams            |
-| `words`    | `Partial<TurnWords>`          | `TURN_WORDS`   | <Since v="0.2.0" /> | The words it shows                     |
+With `look="daybook"`, the speaker's name moves out of sight, into the turn's name with its time, as in "Claude, at
+10:42". The person's words sit in a bubble on the right, a teammate's too, and the agent's run across the page. Under a
+settled turn, its time and two actions show on hover and focus: [`ReadAloudButton`](#readaloudbutton) reads its words
+without their Markdown marks, and a copy button copies its Markdown through the host's `copy`. A teammate's name shows
+beside the time. A `quote` shows above the words, as what the person answers.
 
-| Word          | Default                       |
-| ------------- | ----------------------------- |
-| `stopped`     | `Stopped before it finished.` |
-| `failed`      | `This reply didn't finish.`   |
-| `attachments` | `Attachments`                 |
+```tsx title="Said.tsx"
+<Turn turn={turn} look="daybook" quote={answered} markdown="full" />
+```
+
+| Prop       | Type                          | Default        | Added in                 | What it does                                                                        |
+| ---------- | ----------------------------- | -------------- | ------------------------ | ----------------------------------------------------------------------------------- |
+| `turn`     | `Turn`                        | none: required | <Since v="0.2.0" />      | The turn, from the run model                                                        |
+| `look`     | `'stack'` or `'daybook'`      | `'stack'`      | <Since v="unreleased" /> | Its speaker's name over it, or the daybook look, with its time and actions under it |
+| `quote`    | string                        | none           | <Since v="unreleased" /> | The words it answers, quoted above its own                                          |
+| `depth`    | `'full'` or `'quiet'`         | `'full'`       | <Since v="0.2.0" />      | Steps as a list, or as one busy line                                                |
+| `markdown` | `'safe'`, `'full'` or `false` | `'safe'`       | <Since v="0.2.0" />      | The Markdown profile, or plain text                                                 |
+| `paced`    | boolean                       | `true`         | <Since v="0.2.0" />      | Reveals streamed text at a steady pace                                              |
+| `now`      | epoch ms                      | the clock      | <Since v="0.2.0" />      | Freezes the time                                                                    |
+| `onStop`   | `() => void`                  | none           | <Since v="0.2.0" />      | Shows Stop while it streams                                                         |
+| `words`    | `Partial<TurnWords>`          | `TURN_WORDS`   | <Since v="0.2.0" />      | The words it shows                                                                  |
+
+| Word          | Default                                                                    |
+| ------------- | -------------------------------------------------------------------------- |
+| `stopped`     | `Stopped before it finished.`                                              |
+| `failed`      | `This reply didn't finish.`                                                |
+| `attachments` | `Attachments`                                                              |
+| `quoted`      | `In answer to: `, said before the quote, visually hidden                   |
+| `at`          | `` (speaker, time) => `${speaker}, at ${time}` ``, its name in the daybook |
+| `time`        | `(at) => string`: the hour and minute, in the reader's locale              |
+| `copy`        | `Copy`                                                                     |
+| `copied`      | `Copied`                                                                   |
+
+## `PhaseJoint`
+
+<Since v="unreleased" />
+
+The joint in a conversation where one phase of the work ends and the next begins: the phase's number and title, kept in
+view at the top of the thread while its turns scroll under it. With `fresh`, it says the agent started the phase fresh
+from its notes, and `onNotes` adds a button that opens them; with `stopped`, it says the agent was stopped, so it kept
+nothing from the phase before. It is a note, named by its phase and its time.
+
+```tsx title="Joint.tsx"
+<PhaseJoint phase={2} title="Saved searches in the side list" at={turn.started} fresh onNotes={openNotes} />
+```
+
+| Prop      | Type                       | Default             | Added in                 | What it does                                          |
+| --------- | -------------------------- | ------------------- | ------------------------ | ----------------------------------------------------- |
+| `phase`   | number                     | none: required      | <Since v="unreleased" /> | The phase that begins                                 |
+| `title`   | string                     | none                | <Since v="unreleased" /> | Its title                                             |
+| `at`      | ISO time                   | none                | <Since v="unreleased" /> | When it began, said in its name                       |
+| `fresh`   | boolean                    | `false`             | <Since v="unreleased" /> | The agent started it fresh from its notes             |
+| `stopped` | boolean                    | `false`             | <Since v="unreleased" /> | The agent was stopped, so it kept nothing from before |
+| `onNotes` | `() => void`               | none                | <Since v="unreleased" /> | Opens the notes, with `fresh`                         |
+| `words`   | `Partial<PhaseJointWords>` | `PHASE_JOINT_WORDS` | <Since v="unreleased" /> | The words it shows                                    |
+
+| Word      | Default                                                                            |
+| --------- | ---------------------------------------------------------------------------------- |
+| `phase`   | `` (phase) => `Phase ${phase}` ``                                                  |
+| `label`   | `` (phase, time) => `Phase ${phase}, at ${time}` ``, without the time with no `at` |
+| `fresh`   | `` (phase) => `Started phase ${phase} fresh from its notes` ``                     |
+| `notes`   | `See them`                                                                         |
+| `stopped` | `` (phase) => `It was stopped, so it kept nothing from phase ${phase - 1}.` ``     |
+| `time`    | `(at) => string`: the hour and minute, in the reader's locale                      |
+
+## `ThreadCleared`
+
+<Since v="unreleased" />
+
+Where the person cleared the conversation: when, and who still has all of it, since clearing hides the turns from the
+person, not from the agent. With `onRevealedChange`, a button shows the earlier turns again, and hides them; which turns
+show is the app's to choose. An earlier clearing, with `latest={false}`, is a quiet line between turns.
+
+```tsx title="Cleared.tsx"
+<ThreadCleared at={cleared.at} who="Claude" revealed={revealed} onRevealedChange={setRevealed} />
+```
+
+| Prop               | Type                          | Default                | Added in                 | What it does                         |
+| ------------------ | ----------------------------- | ---------------------- | ------------------------ | ------------------------------------ |
+| `at`               | ISO time                      | none: required         | <Since v="unreleased" /> | When it was cleared                  |
+| `who`              | string                        | none                   | <Since v="unreleased" /> | Who still has all of it              |
+| `latest`           | boolean                       | `true`                 | <Since v="unreleased" /> | The latest clearing, or a quiet line |
+| `revealed`         | boolean                       | `false`                | <Since v="unreleased" /> | Whether the earlier turns show       |
+| `onRevealedChange` | `(revealed: boolean) => void` | none                   | <Since v="unreleased" /> | Shows or hides the earlier turns     |
+| `words`            | `Partial<ThreadClearedWords>` | `THREAD_CLEARED_WORDS` | <Since v="unreleased" /> | The words it shows                   |
+
+| Word          | Default                                                                         |
+| ------------- | ------------------------------------------------------------------------------- |
+| `cleared`     | `` (time) => `You cleared the conversation at ${time}.` ``                      |
+| `clearedHere` | `` (time) => `You cleared the conversation here, at ${time}.` ``, once revealed |
+| `kept`        | `` (who) => `${who} still has all of it.` ``                                    |
+| `show`        | `Show it again`                                                                 |
+| `hide`        | `Hide it again`                                                                 |
+| `line`        | `` (time) => `Cleared at ${time}` ``                                            |
+| `time`        | `(at) => string`: the hour and minute, in the reader's locale                   |
 
 ## `StreamingText`
 
@@ -142,6 +247,24 @@ Markdown a model wrote, drawn as React elements, never as an HTML string. The `s
 | `alerts`       | `Note`, `Tip`, `Important`, `Warning`, `Caution` |
 | `taskDone`     | `Done`                                           |
 | `taskOpen`     | `Not done`                                       |
+
+### Long and deeply nested Markdown
+
+<Since v="unreleased" />
+
+Markdown renders in time that grows with its length, however long or deeply nested it is. A run of more than 200 lines
+without a blank one draws in parts, cut where a line starts a block when it can, and a long table repeats its head in
+each part. A line nests at most 32 lists or quotes and 128 columns of indentation; past that, its words join the deepest
+one. Past 1,000 runs of `*`, `_`, `~` or backticks, or 1,000 closing brackets, in one part, the rest show as they are
+written. A table of more than 20,000 cells draws its rows as written, without filling short ones. A reference link finds
+its definition in any block. Markdown within those bounds draws as it did.
+
+`plainText(markdown)` gives the words of Markdown without its marks, a block a line, as a voice reads them; the
+daybook's read-aloud button reads it.
+
+```tsx title="ReadAloud.tsx"
+<ReadAloudButton text={plainText(reply)} />
+```
 
 ### Terms and the app's links
 

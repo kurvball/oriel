@@ -58,6 +58,27 @@ export function CheckMark() {
   );
 }
 
+export function CopyMark() {
+  return (
+    <svg {...box} aria-hidden="true" focusable="false">
+      <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.5" />
+      <path d="M10.5 3.5V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function ClearedMark() {
+  return (
+    <svg {...box} aria-hidden="true" focusable="false">
+      <path
+        d="M3 4.5A1.5 1.5 0 0 1 4.5 3h7A1.5 1.5 0 0 1 13 4.5v5a1.5 1.5 0 0 1-1.5 1.5H7l-3 2.5V11h0"
+        strokeLinejoin="round"
+      />
+      <path d="M2.5 2.5l11 11" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function AlertMark() {
   return (
     <svg {...box} aria-hidden="true" focusable="false">

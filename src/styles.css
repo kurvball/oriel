@@ -10,6 +10,8 @@
 @import './components/steps/steps.css';
 @import './components/turn/turn.css';
 @import './components/thread/thread.css';
+@import './components/thread-cleared/thread-cleared.css';
+@import './components/phase-joint/phase-joint.css';
 @import './components/composer/composer.css';
 @import './components/attachment-chip/attachment-chip.css';
 @import './components/state-view/state-view.css';
@@ -17,6 +19,7 @@
 @import './components/status-word/status-word.css';
 @import './components/elapsed/elapsed.css';
 @import './components/phase-track/phase-track.css';
+@import './components/checklist/checklist.css';
 @import './components/run-row/run-row.css';
 @import './components/ask/ask.css';
 @import './components/ask-row/ask-row.css';
@@ -27,6 +30,7 @@
 @import './components/comparison/comparison.css';
 @import './components/differences/differences.css';
 @import './components/text-diff/text-diff.css';
+@import './components/changed-files/changed-files.css';
 @import './components/selection-ask/selection-ask.css';
 @import './components/callout/callout.css';
 @import './components/quote/quote.css';

@@ -33,6 +33,34 @@
     box-shadow: 0 2px 8px oklch(0 0 0 / 15%);
   }
 
+  [data-slot='thread'][data-look='daybook'] [data-slot='thread-log'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--oriel-space-5);
+    padding-block: var(--oriel-space-3);
+  }
+
+  [data-slot='thread'][data-look='daybook'] [data-slot='thread-item'] {
+    display: contents;
+  }
+
+  [data-slot='thread-day'] {
+    display: flex;
+    align-items: center;
+    gap: var(--oriel-space-3);
+    margin-block-end: calc(-1 * var(--oriel-space-2));
+    color: var(--muted-foreground);
+    font-size: var(--oriel-text-xs);
+    font-weight: 500;
+  }
+
+  [data-slot='thread-day']::after {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    content: '';
+  }
+
   [data-slot='thread-announce'] {
     position: absolute;
     width: 1px;

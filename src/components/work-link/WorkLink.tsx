@@ -4,11 +4,12 @@ import type { MenuItem } from '../../primitives/host.tsx';
 import { MoreMark } from '../../primitives/icons.tsx';
 import { OrielCard, OrielMenu, OrielTip } from '../../primitives/popups.tsx';
 import { useWords } from '../../primitives/words.tsx';
-import { ATTENTION_MARK_WORDS, AttentionMark } from '../attention-mark/index.ts';
+import { ATTENTION_MARK_WORDS, AttentionMark, type WorkKind } from '../attention-mark/index.ts';
 
 export interface WorkLinkSpoken {
   name: string;
   line?: string;
+  kind?: string;
   attention?: string;
   reason?: string;
   title?: string;
@@ -21,8 +22,8 @@ export interface WorkLinkWords {
 }
 
 export const WORK_LINK_WORDS: WorkLinkWords = {
-  label: ({ name, line, attention, reason, title }) =>
-    [line ? `${name}: ${line}` : name, attention, reason, title].filter(Boolean).join('. '),
+  label: ({ name, line, kind, attention, reason, title }) =>
+    [line ? `${name}: ${line}` : name, kind, attention, reason, title].filter(Boolean).join('. '),
   finished: 'Done',
   more: (title) => `More for ${title}`,
 };
@@ -31,6 +32,7 @@ export interface WorkLinkProps {
   name: string;
   title?: string;
   attention?: Attention;
+  kind?: WorkKind;
   line?: string;
   reason?: string;
   finished?: boolean;
@@ -45,6 +47,7 @@ export function WorkLink({
   name,
   title = name,
   attention = 'none',
+  kind,
   line,
   reason,
   finished = false,
@@ -60,6 +63,7 @@ export function WorkLink({
   const label = said.label({
     name,
     line,
+    kind: kind === undefined ? undefined : marks.kinds[kind],
     attention: spoken,
     reason: line ? undefined : reason || (finished ? said.finished : undefined),
     title: title === name ? undefined : title,
@@ -73,7 +77,7 @@ export function WorkLink({
       onClick={current ? undefined : onOpen}
     >
       <span data-slot="work-link-mark">
-        <AttentionMark attention={attention} />
+        <AttentionMark attention={attention} kind={kind} />
       </span>
       <span data-slot="work-link-name">{name}</span>
       {line && ' '}
@@ -88,6 +92,7 @@ export function WorkLink({
     <div
       data-slot="work-link"
       data-attention={attention}
+      data-kind={kind}
       data-current={current || undefined}
       data-finished={finished || undefined}
     >

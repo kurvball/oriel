@@ -24,15 +24,27 @@ it usually says the same in words.
 <AttentionMark attention="needs" spoken />
 ```
 
-| Prop        | Type                          | Default                | Added in            | What it does                 |
-| ----------- | ----------------------------- | ---------------------- | ------------------- | ---------------------------- |
-| `attention` | `Attention`                   | none: required         | <Since v="1.6.0" /> | Which mark                   |
-| `spoken`    | boolean                       | `false`                | <Since v="1.6.0" /> | Says the attention in words  |
-| `words`     | `Partial<AttentionMarkWords>` | `ATTENTION_MARK_WORDS` | <Since v="1.6.0" /> | The words it says, here only |
+A piece of work of another kind takes a `kind`, and the mark becomes its shape: `'fix'`, a quick fix, is a low bar, and
+`'spike'`, an exploratory try, a wedge pointing down. The shape shows even with no attention, as an outline; it fills
+in the waiting colour when the work needs the person, breathes in the working colour while it is at work, and darkens
+when it is new. A `WorkKind` is `'fix'` or `'spike'`.
+
+```tsx title="KindMark.tsx"
+<AttentionMark attention="running" kind="spike" spoken />
+```
+
+| Prop        | Type                          | Default                | Added in                 | What it does                             |
+| ----------- | ----------------------------- | ---------------------- | ------------------------ | ---------------------------------------- |
+| `attention` | `Attention`                   | none: required         | <Since v="1.6.0" />      | Which mark                               |
+| `kind`      | `WorkKind`                    | none                   | <Since v="unreleased" /> | Another kind of work, drawn as its shape |
+| `spoken`    | boolean                       | `false`                | <Since v="1.6.0" />      | Says the kind and the attention in words |
+| `words`     | `Partial<AttentionMarkWords>` | `ATTENTION_MARK_WORDS` | <Since v="1.6.0" />      | The words it says, here only             |
 
 | Word        | Default                                                                 |
 | ----------- | ----------------------------------------------------------------------- |
 | `attention` | `Needs you`, `At work` and `New since you last opened it`, by attention |
+| `kinds`     | `A quick fix` and `A spike`, by kind                                    |
+| `spoken`    | `<kind>. <attention>`, leaving out what it doesn't have                 |
 
 ## `WorkLink`
 
@@ -41,8 +53,8 @@ it usually says the same in words.
 One piece of work in a list: its mark, its name, and the line that matters now, the person's ask in the needs-you ink
 or the latest news in grey. The row is a button that opens the work, so an app that routes by address calls its router
 in `onOpen`; the current one is marked and does nothing. Its label, for a screen reader, starts with what it shows, its
-name and its line, so a person who speaks to it can say what they see; then its attention, its reason when there is no
-line, and its full title when that differs from the name. Give it a `card` and the card opens beside the row on hover and focus, through the host's
+name and its line, so a person who speaks to it can say what they see; then its kind, when it has one, its attention, its
+reason when there is no line, and its full title when that differs from the name. Give it a `card` and the card opens beside the row on hover and focus, through the host's
 [`Card`](/reference/hooks/#tips-cards-and-menus); give it `actions` and a menu button shows on hover and focus, opening
 the host's `Menu`.
 
@@ -62,25 +74,26 @@ the host's `Menu`.
 />
 ```
 
-| Prop        | Type                     | Default           | Added in            | What it does                                                                    |
-| ----------- | ------------------------ | ----------------- | ------------------- | ------------------------------------------------------------------------------- |
-| `name`      | string                   | none: required    | <Since v="1.6.0" /> | The short name the row shows                                                    |
-| `title`     | string                   | `name`            | <Since v="1.6.0" /> | The full title it says, last, when it differs from the name                     |
-| `attention` | `Attention`              | `'none'`          | <Since v="1.6.0" /> | Its mark                                                                        |
-| `line`      | string                   | none              | <Since v="1.6.0" /> | A second line: the ask when it needs the person, or the news                    |
-| `reason`    | string                   | none              | <Since v="1.6.0" /> | Why it stands where it does: said when there is no line, and shown by the card  |
-| `finished`  | boolean                  | `false`           | <Since v="1.6.0" /> | Greys a piece of work that is done, and says so when there is no line or reason |
-| `current`   | boolean                  | `false`           | <Since v="1.6.0" /> | Marks the one open now                                                          |
-| `onOpen`    | `() => void`             | none              | <Since v="1.6.0" /> | Opens it                                                                        |
-| `card`      | `ReactNode`              | none              | <Since v="1.6.0" /> | What opens beside it, usually a `WorkLinkCard`                                  |
-| `actions`   | `MenuItem[]`             | none              | <Since v="1.6.0" /> | Its menu                                                                        |
-| `words`     | `Partial<WorkLinkWords>` | `WORK_LINK_WORDS` | <Since v="1.6.0" /> | The words it says                                                               |
+| Prop        | Type                     | Default           | Added in                 | What it does                                                                       |
+| ----------- | ------------------------ | ----------------- | ------------------------ | ---------------------------------------------------------------------------------- |
+| `name`      | string                   | none: required    | <Since v="1.6.0" />      | The short name the row shows                                                       |
+| `title`     | string                   | `name`            | <Since v="1.6.0" />      | The full title it says, last, when it differs from the name                        |
+| `attention` | `Attention`              | `'none'`          | <Since v="1.6.0" />      | Its mark                                                                           |
+| `kind`      | `WorkKind`               | none              | <Since v="unreleased" /> | Another kind of work: its mark takes the kind's shape, and its label says the kind |
+| `line`      | string                   | none              | <Since v="1.6.0" />      | A second line: the ask when it needs the person, or the news                       |
+| `reason`    | string                   | none              | <Since v="1.6.0" />      | Why it stands where it does: said when there is no line, and shown by the card     |
+| `finished`  | boolean                  | `false`           | <Since v="1.6.0" />      | Greys a piece of work that is done, and says so when there is no line or reason    |
+| `current`   | boolean                  | `false`           | <Since v="1.6.0" />      | Marks the one open now                                                             |
+| `onOpen`    | `() => void`             | none              | <Since v="1.6.0" />      | Opens it                                                                           |
+| `card`      | `ReactNode`              | none              | <Since v="1.6.0" />      | What opens beside it, usually a `WorkLinkCard`                                     |
+| `actions`   | `MenuItem[]`             | none              | <Since v="1.6.0" />      | Its menu                                                                           |
+| `words`     | `Partial<WorkLinkWords>` | `WORK_LINK_WORDS` | <Since v="1.6.0" />      | The words it says                                                                  |
 
-| Word       | Default                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------ |
-| `label`    | `<name>: <line>. <attention>. <reason>. <title>`, leaving out what it doesn't have, given a `WorkLinkSpoken` |
-| `finished` | `Done`                                                                                                       |
-| `more`     | `More for <title>`                                                                                           |
+| Word       | Default                                                                                                              |
+| ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| `label`    | `<name>: <line>. <kind>. <attention>. <reason>. <title>`, leaving out what it doesn't have, given a `WorkLinkSpoken` |
+| `finished` | `Done`                                                                                                               |
+| `more`     | `More for <title>`                                                                                                   |
 
 ## `WorkLinkCard`
 

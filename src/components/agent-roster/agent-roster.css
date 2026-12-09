@@ -67,14 +67,29 @@
     margin-inline-start: auto;
   }
 
+  [data-slot='agent-roster-mark'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 1rem;
+    color: var(--muted-foreground);
+  }
+
   [data-slot='agent-roster-now'],
-  [data-slot='agent-roster-does'] {
+  [data-slot='agent-roster-does'],
+  [data-slot='agent-roster-where'] {
     margin: 0;
     overflow-wrap: anywhere;
   }
 
-  [data-slot='agent-roster-does'] {
+  [data-slot='agent-roster-does'],
+  [data-slot='agent-roster-where'] {
     color: var(--muted-foreground);
+  }
+
+  [data-slot='agent-roster-where'] {
+    font-size: var(--oriel-text-xs);
   }
 
   [data-slot='agent-roster-toggle'] {

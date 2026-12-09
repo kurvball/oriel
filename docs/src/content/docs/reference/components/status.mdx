@@ -1,6 +1,6 @@
 ---
 title: Status
-description: 'The components that say where work stands: a status word, elapsed time, a phase track, a run row, a banner of what goes on now, and how much of a usage window is used.'
+description: 'The components that say where work stands: a status word, elapsed time, a phase track, a checklist, a run row, a banner of what goes on now, and how much of a usage window is used.'
 type: reference
 ---
 
@@ -71,6 +71,38 @@ The phases of a piece of work as a track: done, now, next, or held at a gate (da
 | `label`  | `Phases`                                                                                                    |
 | `states` | `Done`, `Now`, `Next`, `Held`                                                                               |
 | `where`  | `` (at, count, label, state) => `Phase ${at} of ${count}: ${label}, held` ``, without `, held` unless it is |
+
+## `Checklist`
+
+<Since v="unreleased" />
+
+A short list of steps, each done, under way or next, such as the steps a person follows to try a change, or what an app
+does before something it starts is ready. A screen reader hears each step's state after its words, and the step under
+way is the list's current step. With `numbered`, each step not done shows its number and each done one a check; without
+it, a mark shows each state. With `counted`, a status line above says how many are done; with `timed`, each done step
+says how long it took, and the step under way says Now.
+
+```tsx title="TrySteps.tsx"
+<Checklist items={steps} numbered counted words={{ label: 'Steps to try' }} />
+```
+
+A `ChecklistItem` is `{ id, label, state, took? }`: `state` one of `done`, `now` or `next`, and `took` how long it
+took, in milliseconds.
+
+| Prop       | Type                      | Default           | Added in                 | What it does                                         |
+| ---------- | ------------------------- | ----------------- | ------------------------ | ---------------------------------------------------- |
+| `items`    | `ChecklistItem[]`         | none: required    | <Since v="unreleased" /> | The steps, in order                                  |
+| `numbered` | boolean                   | `false`           | <Since v="unreleased" /> | Numbers the steps not done, and checks the done ones |
+| `counted`  | boolean                   | `false`           | <Since v="unreleased" /> | Says how many are done, as a status                  |
+| `timed`    | boolean                   | `false`           | <Since v="unreleased" /> | Says how long each done step took, and Now           |
+| `words`    | `Partial<ChecklistWords>` | `CHECKLIST_WORDS` | <Since v="unreleased" /> | The words it shows                                   |
+
+| Word     | Default                                                                       |
+| -------- | ----------------------------------------------------------------------------- |
+| `label`  | `Checklist`                                                                   |
+| `states` | `, done`, `, under way` and `, next`, said after each step's words, by state  |
+| `count`  | `` (done, of) => `${done} of ${of} done` ``, or `All done` once every step is |
+| `now`    | `Now`                                                                         |
 
 ## `PhasePlan`
 
