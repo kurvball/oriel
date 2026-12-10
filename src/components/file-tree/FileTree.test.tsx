@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { checkStories, type StoryModule } from '../../../test/stories.tsx';
 import { FileTree } from './FileTree.tsx';
 import * as stories from './FileTree.stories.tsx';
-import { foldersAbove, rowsOf, treeOf } from './tree.ts';
+import { cleanPath, foldersAbove, rowsOf, treeOf } from './tree.ts';
 
 const FILES = [
   { path: 'src/cart/total.ts', changed: true },
@@ -61,6 +61,41 @@ describe('FileTree', () => {
     fireEvent.keyDown(deep, { key: 'ArrowLeft' });
     expect(deep.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('treeitem', { name: 'inside.ts' })).toBeNull();
+  });
+
+  it('reads every path the same way, and keeps a file and a folder of one name apart', () => {
+    const messy = [
+      { path: './src/a.ts' },
+      { path: '/src/b.ts' },
+      { path: 'src\\c.ts' },
+      { path: 'src/dir/' },
+      { path: 'a' },
+      { path: 'a/b.ts' },
+      { path: 'a/b.ts' },
+    ];
+    expect(cleanPath('./src//x/../a.ts')).toEqual({ path: 'src/a.ts', folder: false });
+    expect(cleanPath('src\\dir\\')).toEqual({ path: 'src/dir', folder: true });
+    expect(rowsOf(treeOf(messy), new Set(['a', 'src'])).map((row) => row.key)).toEqual([
+      'd:a',
+      'f:a/b.ts',
+      'd:src',
+      'd:src/dir',
+      'f:src/a.ts',
+      'f:src/b.ts',
+      'f:src/c.ts',
+      'f:a',
+    ]);
+    const onFile = vi.fn();
+    const { rerender } = render(<FileTree files={messy} current="/src/a.ts" onFile={onFile} />);
+    const a = screen.getByRole('treeitem', { name: 'a.ts' });
+    expect(a.getAttribute('aria-selected')).toBe('true');
+    expect(a.tabIndex).toBe(0);
+    expect(screen.getByRole('treeitem', { name: 'dir' }).getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(a);
+    expect(onFile).toHaveBeenCalledWith('./src/a.ts');
+    rerender(<FileTree files={messy} current="src/b.ts" onFile={onFile} />);
+    expect(screen.getByRole('treeitem', { name: 'b.ts' }).tabIndex).toBe(0);
+    expect(screen.getByRole('treeitem', { name: 'a.ts' }).tabIndex).toBe(-1);
   });
 
   it('says so when there are no files', () => {

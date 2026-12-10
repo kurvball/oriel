@@ -58,6 +58,12 @@ export default {
 
 export const Page = {};
 
+export const ReadOnly = { args: { onOpen: undefined } };
+
+export const AtASection = { args: { section: 'start' } };
+
+export const TopLevel = { args: { level: 1 } };
+
 export const ChangedSince = {
   args: { changed: ['apps/web/basket/total.ts', 'apps/web/basket/lines.ts'] },
 };

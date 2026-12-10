@@ -53,14 +53,18 @@ export interface PageViewProps {
   links?: PageLinks[];
   sections?: Section[];
   section?: string;
+  request?: number;
   pages?: string[];
   state?: 'ready' | 'loading' | 'failed';
   why?: string;
   level?: 1 | 2;
   children?: ReactNode;
+  allowImage?: (src: string) => boolean;
   onOpen?: (target: PageTarget) => void;
   words?: Partial<PageViewWords>;
 }
+
+const NO_IMAGES = (): boolean => false;
 
 function Trail({
   trail,
@@ -118,32 +122,38 @@ export function PageView({
   links = [],
   sections = [],
   section,
+  request,
   pages = [],
   state = 'ready',
   why = '',
   level = 2,
   children,
+  allowImage = NO_IMAGES,
   onOpen,
   words,
 }: PageViewProps) {
   const said = useWords('PageView', PAGE_VIEW_WORDS, words);
   const titleId = useId();
   const held = useRef(new Map<string, HTMLElement>());
-  useScrolledTo(state === 'ready' ? section : undefined, (id) => held.current.get(id));
+  useScrolledTo(state === 'ready' ? section : undefined, (id) => held.current.get(id), 'start', [
+    request,
+    title,
+  ]);
   const known = useMemo(() => new Set(pages), [pages]);
   const host = useMemo((): Partial<Host> => {
-    if (!onOpen) return {};
     const drawLink: DrawLink = ({ href, children: label }) => {
       const target = targetOf(href, known);
-      if (target === null) return undefined;
+      if (target === null && href.trim().startsWith('#')) return undefined;
+      if (target === null || !onOpen) return <span data-slot="page-view-link-text">{label}</span>;
       return (
         <button type="button" data-slot="page-view-link" onClick={() => onOpen(target)}>
           {label}
         </button>
       );
     };
-    return { drawLink, openFile: (path, line) => onOpen({ kind: 'file', path, line }) };
-  }, [known, onOpen]);
+    if (!onOpen) return { drawLink, allowImage };
+    return { drawLink, allowImage, openFile: (path, line) => onOpen({ kind: 'file', path, line }) };
+  }, [known, onOpen, allowImage]);
   const Title = `h${level}` as ElementType;
   const Heading = `h${level + 1}` as ElementType;
   return (
@@ -184,14 +194,14 @@ export function PageView({
         {state === 'ready' && (
           <>
             {children}
-            {links.map((group) => (
-              <section key={group.id} data-slot="page-view-links" aria-labelledby={`${titleId}-${group.id}`}>
-                <Heading data-slot="page-view-links-heading" id={`${titleId}-${group.id}`}>
+            {links.map((group, at) => (
+              <section key={at} data-slot="page-view-links" aria-labelledby={`${titleId}-links-${at}`}>
+                <Heading data-slot="page-view-links-heading" id={`${titleId}-links-${at}`}>
                   {group.heading}
                 </Heading>
                 <ul data-slot="page-view-links-list">
-                  {group.pages.map((page) => (
-                    <li key={page.id} data-slot="page-view-links-item">
+                  {group.pages.map((page, place) => (
+                    <li key={place} data-slot="page-view-links-item">
                       {onOpen ? (
                         <button
                           type="button"

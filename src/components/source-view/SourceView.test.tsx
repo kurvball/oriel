@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { checkStories, type StoryModule } from '../../../test/stories.tsx';
-import { joinedIn, linesOf } from './paths.ts';
+import { HostProvider } from '../../primitives/host.tsx';
+import { linesOf, markOf, notedLines, placedNotes } from './notes.ts';
 import { SourceView } from './SourceView.tsx';
 import * as stories from './SourceView.stories.tsx';
 
@@ -24,6 +25,7 @@ describe('SourceView', () => {
     const lines = container.querySelectorAll('[data-slot="source-view-line"]');
     expect(lines).toHaveLength(5);
     expect(lines[3]!.hasAttribute('data-marked')).toBe(true);
+    expect(lines[3]!.textContent).toBe('4Marked: line 4.  return a;');
     expect([...lines].map((line) => line.hasAttribute('data-noted'))).toEqual([
       false,
       false,
@@ -55,21 +57,118 @@ describe('SourceView', () => {
   it('draws Markdown, switches to its source, and opens the files its links name', () => {
     const onOpenFile = vi.fn();
     const onSourceChange = vi.fn();
-    render(
+    const { container } = render(
       <SourceView
         path="docs/guide/README.md"
-        text={'See [the setup](../setup.md#L4) and [the site](https://example.com).'}
+        text={
+          'See [the setup](../setup.md#L4-L6), [the site](https://example.com), [a script](javascript:alert(1)), [the top](#top) and ![the logo](logo.png).'
+        }
         markdown
         onOpenFile={onOpenFile}
         onSourceChange={onSourceChange}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'the setup' }));
-    expect(onOpenFile).toHaveBeenCalledWith('docs/setup.md', 4);
+    expect(onOpenFile).toHaveBeenCalledWith('docs/setup.md', 4, 6);
     expect(screen.queryByRole('button', { name: 'the site' })).toBeNull();
+    expect([...container.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['#top']);
+    expect(container.querySelectorAll('[data-slot="source-view-link-text"]')).toHaveLength(2);
+    expect(container.querySelector('img')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Show the source' }));
     expect(onSourceChange).toHaveBeenCalledWith(true);
     expect(screen.getByRole('region', { name: 'The text of docs/guide/README.md' })).toBeTruthy();
+  });
+
+  it('draws every link as text when nothing opens files, and shows images only when the app allows them', () => {
+    const { container } = render(
+      <SourceView
+        path="docs/README.md"
+        text={'Read [the setup](setup.md) and see ![the logo](https://example.com/logo.png).'}
+        markdown
+        allowImage={(src) => src.startsWith('https://example.com/')}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'the setup' })).toBeNull();
+    expect(container.querySelector('[data-slot="source-view-link-text"]')!.textContent).toBe('the setup');
+    expect(container.querySelector('img')!.getAttribute('src')).toBe('https://example.com/logo.png');
+  });
+
+  it('marks a range, and says when the line asked for is not in the file', () => {
+    const { container, rerender } = render(<SourceView path="src/b.ts" text={TEXT} line={2} end={9} />);
+    const marked = () =>
+      [...container.querySelectorAll('[data-slot="source-view-line"]')].map((line) =>
+        line.hasAttribute('data-marked'),
+      );
+    expect(marked()).toEqual([false, true, true, true, true]);
+    expect(screen.getByText('Marked: lines 2 to 5, from here.')).toBeTruthy();
+    rerender(<SourceView path="src/b.ts" text={TEXT} line={0} />);
+    expect(marked()).toEqual([false, false, false, false, false]);
+    expect(screen.getByText('This file has no line 0, so nothing is marked.')).toBeTruthy();
+    expect(markOf(4, 2, 5)).toEqual({ start: 2, end: 4 });
+    expect(markOf(1e20, undefined, 5)).toBeNull();
+  });
+
+  it('brings the line into view again when asked again, or when the text changes', () => {
+    const scrolled = vi.fn();
+    const before = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrolled;
+    const { rerender } = render(<SourceView path="src/b.ts" text={TEXT} line={3} />);
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    rerender(<SourceView path="src/b.ts" text={TEXT} line={3} />);
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    rerender(<SourceView path="src/b.ts" text={TEXT} line={3} request={1} />);
+    expect(scrolled).toHaveBeenCalledTimes(2);
+    rerender(<SourceView path="src/b.ts" text={`${TEXT}// more\n`} line={3} request={1} />);
+    expect(scrolled).toHaveBeenCalledTimes(3);
+    HTMLElement.prototype.scrollIntoView = before;
+  });
+
+  it('keeps every note, moved to the nearest line when its lines are outside the file', () => {
+    const notes = [
+      { start: 0, end: 2, title: 'a', text: 'x' },
+      { start: 4.6, end: 3, title: 'b', text: 'x' },
+      { start: 4.6, end: 3, title: 'b', text: 'x' },
+      { start: 50, end: 60, title: 'c', text: 'x' },
+    ];
+    const placed = placedNotes(notes, 5);
+    expect(placed.map((each) => [each.start, each.end, each.moved])).toEqual([
+      [1, 2, true],
+      [3, 5, false],
+      [3, 5, false],
+      [5, 5, true],
+    ]);
+    expect(notedLines(placed, 5)).toEqual([false, true, true, true, true, true]);
+    render(<SourceView path="src/b.ts" text={TEXT} notes={notes} />);
+    expect(screen.getAllByRole('note')).toHaveLength(4);
+    expect(
+      screen.getAllByText('The lines this note names are outside the file, so it sits at the nearest line.'),
+    ).toHaveLength(2);
+  });
+
+  it('takes only plain token names from a highlighter, and says when a file is too long to highlight', () => {
+    const { container, rerender } = render(
+      <SourceView
+        path="src/a.ts"
+        text="ab"
+        highlighted={{
+          lines: [
+            [
+              { text: 'a', token: 'keyword bad"x Upper' },
+              { text: 'b', token: '"><' },
+            ],
+          ],
+        }}
+      />,
+    );
+    const code = container.querySelector('[data-slot="source-view-text"]')!;
+    expect(code.innerHTML).toBe('<span class="oriel-code-keyword">a</span>b');
+    const long = `${'x'.repeat(120_001)}\n`;
+    rerender(
+      <HostProvider host={{ highlighter: () => ({ lines: [] }) }}>
+        <SourceView path="src/a.ts" text={long} language="ts" />
+      </HostProvider>,
+    );
+    expect(screen.getByText('This file is too long to highlight, so it is shown plain.')).toBeTruthy();
   });
 
   it('says why a file has no text to show', () => {
@@ -85,11 +184,7 @@ describe('SourceView', () => {
     expect(screen.getByText('This file is empty.')).toBeTruthy();
   });
 
-  it('joins a link to the file’s folder, and splits lines of any ending', () => {
-    expect(joinedIn('docs/guide', '../a.md')).toEqual({ path: 'docs/a.md' });
-    expect(joinedIn('docs', '/top.md#L2')).toEqual({ path: 'top.md', line: 2 });
-    expect(joinedIn('docs', 'mailto:a@b.c')).toBeNull();
-    expect(joinedIn('', '..')).toBeNull();
+  it('splits lines of any ending', () => {
     expect(linesOf('a\r\nb\rc\n')).toEqual(['a', 'b', 'c']);
   });
 });

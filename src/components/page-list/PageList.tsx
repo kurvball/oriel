@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, useState, type ElementType, type KeyboardEvent, type ReactNode } from 'react';
 import { useWords } from '../../primitives/words.tsx';
 
 export interface PageEntry {
@@ -46,6 +46,7 @@ export interface PageListProps {
   onPage: (id: string) => void;
   onSection?: (id: string) => void;
   tools?: ReactNode;
+  level?: 2 | 3 | 4 | 5 | 6;
   words?: Partial<PageListWords>;
 }
 
@@ -67,12 +68,14 @@ export function PageList({
   onPage,
   onSection,
   tools,
+  level = 2,
   words,
 }: PageListProps) {
   const said = useWords('PageList', PAGE_LIST_WORDS, words);
   const [typed, setTyped] = useState('');
   const field = useRef<HTMLInputElement>(null);
   const rows = useRef(new Map<string, HTMLButtonElement>());
+  const Label = `h${level}` as ElementType;
   const asked = query ?? typed;
   const wanted = asked.trim().toLowerCase();
   const has = (page: PageEntry) =>
@@ -129,8 +132,8 @@ export function PageList({
       </label>
       <div data-slot="page-list-groups">
         {found.map((group, at) => (
-          <div key={group.label ?? at} data-slot="page-list-group" data-mono={group.mono || undefined}>
-            {group.label && <h2 data-slot="page-list-group-label">{group.label}</h2>}
+          <div key={at} data-slot="page-list-group" data-mono={group.mono || undefined}>
+            {group.label && <Label data-slot="page-list-group-label">{group.label}</Label>}
             <ul data-slot="page-list-pages">
               {group.pages.map((page) => (
                 <li key={page.id} data-slot="page-list-page">

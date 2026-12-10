@@ -60,9 +60,17 @@ describe('PageList', () => {
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'What it does' }));
     fireEvent.click(document.activeElement!);
+    fireEvent.click(document.activeElement!);
+    expect(onSection).toHaveBeenCalledTimes(2);
     expect(onSection).toHaveBeenCalledWith('what');
     fireEvent.keyDown(document.activeElement!, { key: 'Home' });
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
     expect(document.activeElement).toBe(field);
+  });
+
+  it('puts its group labels at the heading level it is given', () => {
+    render(<PageList groups={GROUPS} level={4} onPage={() => undefined} />);
+    expect(screen.getAllByRole('heading', { level: 4 }).length).toBeGreaterThan(0);
+    expect(screen.queryAllByRole('heading', { level: 2 })).toHaveLength(0);
   });
 });

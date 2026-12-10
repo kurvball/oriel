@@ -28,11 +28,15 @@ describe('PageView', () => {
       kind: 'file',
       path: 'apps/web/total.ts',
       line: 12,
+      end: 20,
     });
+    expect(targetOf('area%3Apay', pages)).toEqual({ kind: 'page', id: 'area:pay' });
+    expect(targetOf('docs/a%20b.md?raw', pages)).toEqual({ kind: 'file', path: 'docs/a b.md' });
+    expect(targetOf('../outside.ts', pages)).toBeNull();
     expect(targetOf('./README.md', pages)).toEqual({ kind: 'file', path: 'README.md' });
     expect(targetOf('https://example.com', pages)).toBeNull();
     expect(targetOf('#top', pages)).toBeNull();
-    expect(targetOf('/etc/passwd', pages)).toBeNull();
+    expect(targetOf('/apps/web/total.ts#Lx', pages)).toEqual({ kind: 'file', path: 'apps/web/total.ts' });
   });
 
   it('opens the pages and files its words name', () => {
@@ -69,7 +73,7 @@ describe('PageView', () => {
     expect(screen.getByText('This page couldn’t be read: gone.')).toBeTruthy();
   });
 
-  it('brings the section asked for into view', () => {
+  it('brings the section asked for into view, and again each time it is asked for', () => {
     const scrolled = vi.fn();
     const before = HTMLElement.prototype.scrollIntoView;
     HTMLElement.prototype.scrollIntoView = scrolled;
@@ -77,6 +81,39 @@ describe('PageView', () => {
     expect(scrolled).not.toHaveBeenCalled();
     rerender(<PageView title="Basket" sections={[SECTION]} section="start" />);
     expect(scrolled).toHaveBeenCalledWith({ block: 'start' });
+    rerender(<PageView title="Basket" sections={[SECTION]} section="start" />);
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    rerender(<PageView title="Basket" sections={[SECTION]} section="start" request={1} />);
+    expect(scrolled).toHaveBeenCalledTimes(2);
     HTMLElement.prototype.scrollIntoView = before;
+  });
+
+  it('never lets a link leave the app, and loads no image unless the app allows it', () => {
+    const away = {
+      id: 'away',
+      heading: 'Away',
+      blocks: [
+        {
+          kind: 'text' as const,
+          text: 'See [the site](https://example.com), [the top](#top) and ![a chart](https://example.com/a.png).',
+        },
+      ],
+    };
+    const { container, rerender } = render(<PageView title="Basket" sections={[away]} />);
+    expect([...container.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['#top']);
+    expect(container.querySelector('[data-slot="page-view-link-text"]')!.textContent).toBe('the site');
+    expect(container.querySelector('img')).toBeNull();
+    rerender(<PageView title="Basket" sections={[away]} allowImage={() => true} />);
+    expect(container.querySelector('img')).not.toBeNull();
+  });
+
+  it('names each group of links by its heading, whatever its id', () => {
+    render(
+      <PageView
+        title="Basket"
+        links={[{ id: 'see also', heading: 'See also', pages: [{ id: 'a', name: 'A' }] }]}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'See also' })).toBeTruthy();
   });
 });

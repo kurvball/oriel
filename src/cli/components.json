@@ -3,7 +3,7 @@
     "name": "NodeMap",
     "group": "Code pages",
     "summary": "A map of nodes in columns, joined by lines: which files use which, how areas depend on each other, or what a function calls.",
-    "description": "A map of nodes in columns, joined by lines: which files use which, how areas depend on each other, or what a function calls. Each node is a card, a button that opens it. The cards sit in HTML, and one SVG layer draws the lines under them. A column longer than `fold` folds into a stack card that opens it in place, and a column with `framed` draws a frame that lines can end on, as a whole area does. The canvas drags to pan, zooms with Zoom in and Zoom out, a pinch or Ctrl and the wheel, and Fit brings the whole map back. Arrow keys move between cards; the card in focus brings its own lines forward, dims the rest, and says what it is in a polite status. Over `most` nodes, or with `layout=\"list\"`, the nodes are a list instead, by column, with where each one's lines lead.",
+    "description": "A map of nodes in columns, joined by lines: which files use which, how areas depend on each other, or what a function calls. Each node is a card, a button that opens it. The cards sit in HTML, and one SVG layer draws the lines under them. A column longer than `fold` folds into a stack card that opens it in place, and a column with `framed` draws a frame that lines can end on, as a whole area does. An open stack folds again from the card that ends it. The map opens where its cards can be read, or whole with `start=\"fit\"`, and keeps its view when the nodes change. The canvas drags to pan, zooms with Zoom in and Zoom out, a pinch or Ctrl and the wheel, and Fit brings the whole map back. One card holds the tab stop, and arrow keys move it, bringing a card cut off by the edge into view; a click opens a card without moving the map. The card in focus brings its own lines forward and dims the rest, and the line under the map shows what it is. A screen reader hears the same from each card's description, which names what its lines lead to and come from, and the map's hint says how to move. The keyboard leads until the pointer moves. Over `most` nodes, or with `layout=\"list\"`, the nodes are a list instead, by column, with where each one's lines lead.",
     "import": "@kurvball/oriel",
     "since": "unreleased",
     "example": "<NodeMap\n  nodes={files.map((file) => ({\n    id: file.path,\n    title: file.name,\n    detail: file.path,\n    about: file.summary,\n    column: 1,\n  }))}\n  edges={uses}\n  columns={[{ title: 'Used by' }, { id: 'area', title: area.name, framed: true }, { title: 'Uses' }]}\n  onOpen={openFile}\n/>",
@@ -49,20 +49,28 @@
         "does": "Draws every line, or only the lines of the card in focus"
       },
       {
+        "name": "start",
+        "type": "'readable' or 'fit'",
+        "default": "'readable'",
+        "required": false,
+        "since": "unreleased",
+        "does": "Opens where the cards can be read, or with the whole map in view"
+      },
+      {
         "name": "focused",
-        "type": "string",
+        "type": "string | null",
         "default": null,
         "required": false,
         "since": "unreleased",
-        "does": "The card in focus, to hold it from outside"
+        "does": "The card in focus, to hold it from outside; `null` holds none"
       },
       {
         "name": "onFocusChange",
-        "type": "(id: string | undefined) => void",
+        "type": "(id: string | null) => void",
         "default": null,
         "required": false,
         "since": "unreleased",
-        "does": "Hears the card in focus change"
+        "does": "Hears the card in focus change, `null` when none is"
       },
       {
         "name": "opened",
@@ -78,7 +86,7 @@
         "default": null,
         "required": false,
         "since": "unreleased",
-        "does": "Hears a stack open"
+        "does": "Hears a stack open or fold again"
       },
       {
         "name": "fold",
@@ -151,6 +159,10 @@
         "default": "Show them all"
       },
       {
+        "name": "fewer",
+        "default": "Show fewer"
+      },
+      {
         "name": "changed",
         "default": "Changed"
       },
@@ -173,12 +185,24 @@
       {
         "name": "comesFrom",
         "default": "Comes from"
+      },
+      {
+        "name": "between",
+        "default": "A middle dot between two spaces, between a title and what it is about"
+      },
+      {
+        "name": "separator",
+        "default": "A comma and a space, between the titles a card leads to"
       }
     ],
     "slots": [
+      "node-map",
+      "node-map-note",
       "node-map-status",
       "node-map-status-title",
       "node-map-status-about",
+      "node-map-descriptions",
+      "node-map-description",
       "node-map-view",
       "node-map-canvas",
       "node-map-scene",
@@ -195,10 +219,11 @@
       "node-map-zoom-out",
       "node-map-zoom-in",
       "node-map-fit",
-      "node-map",
-      "node-map-note",
+      "node-map-hint",
       "node-map-item-link",
       "node-map-list",
+      "node-map-list-group",
+      "node-map-list-title",
       "node-map-list-column",
       "node-map-item",
       "node-map-item-head",
@@ -207,9 +232,7 @@
       "node-map-item-detail",
       "node-map-item-changed",
       "node-map-item-about",
-      "node-map-item-links",
-      "node-map-list-group",
-      "node-map-list-title"
+      "node-map-item-links"
     ],
     "attributes": [
       "data-apart",
@@ -220,6 +243,7 @@
       "data-layout",
       "data-near",
       "data-on",
+      "data-opened",
       "data-outside",
       "data-side",
       "data-state"
@@ -232,6 +256,14 @@
       {
         "name": "Focused",
         "page": "#/c/node-map/focused"
+      },
+      {
+        "name": "AllLines",
+        "page": "#/c/node-map/all-lines"
+      },
+      {
+        "name": "AtFit",
+        "page": "#/c/node-map/at-fit"
       },
       {
         "name": "Framed",
@@ -273,7 +305,7 @@
     "name": "PageList",
     "group": "Code pages",
     "summary": "The pages written about a codebase, in groups, with a field that finds one by its name or its hint.",
-    "description": "The pages written about a codebase, in groups, with a field that finds one by its name or its hint. Each page is a button with `aria-current=\"page\"` on the one open, and the open page lists its sections under it. Arrow keys move between pages; in the field, Enter opens the first page found, Down moves to the list, and Escape clears it. The app puts its own controls, such as a choice of codebase, in `tools`.",
+    "description": "The pages written about a codebase, in groups, with a field that finds one by its name or its hint. Each page is a button with `aria-current=\"page\"` on the one open, and the open page lists its sections under it. Arrow keys move between pages; in the field, Enter opens the first page found, Down moves to the list, and Escape clears it. The app puts its own controls, such as a choice of codebase, in `tools`, and sets the group labels' heading `level` to fit its outline. `onSection` hears every choice of a section, the same one again included; pass `PageView` a new `request` so it scrolls there again.",
     "import": "@kurvball/oriel",
     "since": "unreleased",
     "example": "<PageList groups={groups} current={page.id} sections={page.sections} onPage={openPage} onSection={scrollTo} />",
@@ -343,6 +375,14 @@
         "does": "The app's own controls, above the field"
       },
       {
+        "name": "level",
+        "type": "2 to 6",
+        "default": "2",
+        "required": false,
+        "since": "unreleased",
+        "does": "Its group labels' heading level"
+      },
+      {
         "name": "words",
         "type": "Partial<PageListWords>",
         "default": "PAGE_LIST_WORDS",
@@ -407,6 +447,14 @@
         "page": "#/c/page-list/with-sections"
       },
       {
+        "name": "WithTools",
+        "page": "#/c/page-list/with-tools"
+      },
+      {
+        "name": "InASection",
+        "page": "#/c/page-list/in-asection"
+      },
+      {
         "name": "Found",
         "page": "#/c/page-list/found"
       },
@@ -426,10 +474,10 @@
     "name": "PageView",
     "group": "Code pages",
     "summary": "One page written about code: where it sits, its title and summary, facts, which files changed since it was written, links to other pages, its sections through [`DocSection`](/reference/components/documents/#docsection), and anything the app puts in it, such as a `NodeMap`.",
-    "description": "One page written about code: where it sits, its title and summary, facts, which files changed since it was written, links to other pages, its sections through [`DocSection`](/reference/components/documents/#docsection), and anything the app puts in it, such as a `NodeMap`. Links in its text open through `onOpen`: a link to a known page id opens that page, and a relative path, with `#L12` or `#L12-L20`, opens that file at that line. Other links draw as text. It ends by saying that a model wrote it, so a reader takes it as notes, not instructions. Set `section` to scroll to one.",
+    "description": "One page written about code: where it sits, its title and summary, facts, which files changed since it was written, links to other pages, its sections through [`DocSection`](/reference/components/documents/#docsection), and anything the app puts in it, such as a `NodeMap`. Links in its text open through `onOpen`: a link to a known page id opens that page, and a path from the codebase's root, with `#L12` or `#L12-L20`, opens that file at that line or range. A link to a part of the page, such as `#usage`, stays a link; any other link, and every link without `onOpen`, draws as text, so nothing a model wrote can take the app elsewhere. It loads no image unless `allowImage` allows it. It ends by saying that a model wrote it, so a reader takes it as notes, not instructions. Set `section` to scroll to one, and change `request` to scroll to it again.",
     "import": "@kurvball/oriel",
     "since": "unreleased",
-    "example": "<PageView\n  title={page.title}\n  trail={[\n    { label: 'Overview', page: 'overview' },\n    { label: page.folder, mono: true },\n  ]}\n  summary={page.summary}\n  sections={page.sections}\n  pages={pageIds}\n  onOpen={(target) => (target.kind === 'page' ? openPage(target.id) : openFile(target.path, target.line))}\n>\n  <NodeMap nodes={page.nodes} edges={page.edges} onOpen={openFile} />\n</PageView>",
+    "example": "<PageView\n  title={page.title}\n  trail={[\n    { label: 'Overview', page: 'overview' },\n    { label: page.folder, mono: true },\n  ]}\n  summary={page.summary}\n  sections={page.sections}\n  pages={pageIds}\n  onOpen={(target) =>\n    target.kind === 'page' ? openPage(target.id) : openFile(target.path, target.line, target.end)\n  }\n>\n  <NodeMap nodes={page.nodes} edges={page.edges} onOpen={openFile} />\n</PageView>",
     "props": [
       {
         "name": "title",
@@ -496,6 +544,14 @@
         "does": "The section to scroll to"
       },
       {
+        "name": "request",
+        "type": "number",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Change it to scroll to `section` again when `section` hasn't changed"
+      },
+      {
         "name": "pages",
         "type": "string[]",
         "default": "[]",
@@ -534,6 +590,14 @@
         "required": false,
         "since": "unreleased",
         "does": "What the app draws in it, after the header"
+      },
+      {
+        "name": "allowImage",
+        "type": "(src: string) => boolean",
+        "default": "none: no image",
+        "required": false,
+        "since": "unreleased",
+        "does": "Which images its text may load"
       },
       {
         "name": "onOpen",
@@ -587,6 +651,7 @@
       "page-view-trail-label",
       "page-view-changed",
       "page-view-changed-count",
+      "page-view-link-text",
       "page-view",
       "page-view-header",
       "page-view-title",
@@ -610,6 +675,18 @@
       {
         "name": "Page",
         "page": "#/c/page-view/page"
+      },
+      {
+        "name": "ReadOnly",
+        "page": "#/c/page-view/read-only"
+      },
+      {
+        "name": "AtASection",
+        "page": "#/c/page-view/at-asection"
+      },
+      {
+        "name": "TopLevel",
+        "page": "#/c/page-view/top-level"
       },
       {
         "name": "ChangedSince",
@@ -639,7 +716,7 @@
     "name": "FileTree",
     "group": "Code pages",
     "summary": "A codebase's files as a tree, folders first, with a folder that holds only one folder drawn as one row.",
-    "description": "A codebase's files as a tree, folders first, with a folder that holds only one folder drawn as one row. It is an ARIA tree: Up and Down move, Right opens a folder or enters it, Left closes it or goes up, Home and End go to the ends, and Enter or Space opens a file. The folders above `current` open by themselves. A changed file has a dot, and a withheld file says so.",
+    "description": "A codebase's files as a tree, folders first, with a folder that holds only one folder drawn as one row. It is an ARIA tree: Up and Down move, Right opens a folder or enters it, Left closes it or goes up, Home and End go to the ends, and Enter or Space opens a file. The folders above `current` open by themselves, and the tab stop follows it. A changed file has a dot, and a withheld file says so. It reads every path one way: `./`, a leading `/`, `\\` and `..` are tidied, a path that ends in `/` is a folder, the same path twice is one row, and a file and a folder of one name are two rows. `onFile` hears the path as it was given.",
     "import": "@kurvball/oriel",
     "since": "unreleased",
     "example": "<FileTree files={paths.map((path) => ({ path, withheld: secret(path) }))} current={open} onFile={setOpen} />",
@@ -725,6 +802,10 @@
       {
         "name": "Empty",
         "page": "#/c/file-tree/empty"
+      },
+      {
+        "name": "MessyPaths",
+        "page": "#/c/file-tree/messy-paths"
       }
     ],
     "page": "#/c/file-tree",
@@ -734,7 +815,7 @@
     "name": "SourceView",
     "group": "Code pages",
     "summary": "One file, read only: its summary, then its lines with their numbers, highlighted through the host's `highlighter`, and a short note pinned after the first line of each range it describes, one for each function.",
-    "description": "One file, read only: its summary, then its lines with their numbers, highlighted through the host's `highlighter`, and a short note pinned after the first line of each range it describes, one for each function. It says instead of the text when the file is being read, couldn't be read, isn't there, is binary, is too large, is withheld as a secret, or is empty. A truncated file shows its start without highlighting or notes. A Markdown file draws formatted, with a switch to its source, and its relative links open files through `onOpenFile`. Set `line` to scroll to a line and mark it.",
+    "description": "One file, read only: its summary, then its lines with their numbers, highlighted through the host's `highlighter`, and a short note pinned after the first line of each range it describes, one for each function. It says instead of the text when the file is being read, couldn't be read, isn't there, is binary, is too large, is withheld as a secret, or is empty. A truncated file shows its start without highlighting or notes, and a file longer than `highlightUpTo` shows plain and says so. A note's lines round to whole lines and an end before its start swaps; a note whose lines are outside the file sits at the nearest line and says so. A Markdown file draws formatted, with a switch to its source. Its links to files, read from its own folder, and its `#L12` links open through `onOpenFile`; a link to a part of the file stays a link, and any other link draws as text. It loads no image unless `allowImage` allows it. Set `line`, and `end` for a range, to scroll to those lines and mark them; a line the file hasn't got says so. Change `request` to scroll there again.",
     "import": "@kurvball/oriel",
     "since": "unreleased",
     "example": "<SourceView\n  path={file.path}\n  text={file.text}\n  language=\"ts\"\n  summary={file.summary}\n  notes={file.notes}\n  line={12}\n/>",
@@ -801,7 +882,23 @@
         "default": null,
         "required": false,
         "since": "unreleased",
-        "does": "The line to scroll to and mark"
+        "does": "The line to scroll to and mark; one the file hasn't got says so"
+      },
+      {
+        "name": "end",
+        "type": "number",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "The last line to mark, for a range from `line`"
+      },
+      {
+        "name": "request",
+        "type": "number",
+        "default": null,
+        "required": false,
+        "since": "unreleased",
+        "does": "Change it to scroll to `line` again when `line` hasn't changed"
       },
       {
         "name": "truncated",
@@ -852,12 +949,28 @@
         "does": "Tokens already worked out, instead of the host's highlighter"
       },
       {
+        "name": "highlightUpTo",
+        "type": "number",
+        "default": "120000",
+        "required": false,
+        "since": "unreleased",
+        "does": "How many characters it highlights; a longer file shows plain"
+      },
+      {
+        "name": "allowImage",
+        "type": "(src: string) => boolean",
+        "default": "none: no image",
+        "required": false,
+        "since": "unreleased",
+        "does": "Which images a formatted Markdown file may load"
+      },
+      {
         "name": "onOpenFile",
-        "type": "(path: string, line?: number) => void",
+        "type": "(path: string, line?: number, end?: number) => void",
         "default": null,
         "required": false,
         "since": "unreleased",
-        "does": "Opens a file a Markdown link points to"
+        "does": "Opens a file a Markdown link points to, at its line or range"
       },
       {
         "name": "words",
@@ -924,29 +1037,54 @@
       {
         "name": "formatted",
         "default": "Show it formatted"
+      },
+      {
+        "name": "marked",
+        "default": "(start, end) => `Marked: lines ${start} to ${end}, from here.`, or Marked: line ${start}. for one, which screen readers hear"
+      },
+      {
+        "name": "noLine",
+        "default": "(line) => `This file has no line ${line}, so nothing is marked.`"
+      },
+      {
+        "name": "unhighlighted",
+        "default": "This file is too long to highlight, so it is shown plain."
+      },
+      {
+        "name": "moved",
+        "default": "The lines this note names are outside the file, so it sits at the nearest line."
+      },
+      {
+        "name": "between",
+        "default": "A middle dot between two spaces, between a note's title and its lines"
       }
     ],
     "slots": [
-      "source-view-note",
-      "source-view-note-head",
-      "source-view-note-title",
-      "source-view-note-lines",
-      "source-view-code",
-      "source-view-line",
-      "source-view-number",
-      "source-view-text",
+      "source-view-link-text",
       "source-view-link",
       "source-view",
       "source-view-about",
       "source-view-summary",
       "source-view-changed",
       "source-view-truncated",
+      "source-view-unhighlighted",
+      "source-view-no-line",
       "source-view-switch",
       "source-view-state",
-      "source-view-formatted"
+      "source-view-formatted",
+      "source-view-note",
+      "source-view-note-head",
+      "source-view-note-title",
+      "source-view-note-lines",
+      "source-view-note-moved",
+      "source-view-line",
+      "source-view-number",
+      "source-view-text",
+      "source-view-code"
     ],
     "attributes": [
       "data-marked",
+      "data-moved",
       "data-noted",
       "data-state"
     ],
@@ -1002,6 +1140,30 @@
       {
         "name": "Empty",
         "page": "#/c/source-view/empty"
+      },
+      {
+        "name": "MarkdownReadOnly",
+        "page": "#/c/source-view/markdown-read-only"
+      },
+      {
+        "name": "Range",
+        "page": "#/c/source-view/range"
+      },
+      {
+        "name": "NoSuchLine",
+        "page": "#/c/source-view/no-such-line"
+      },
+      {
+        "name": "NotesOutside",
+        "page": "#/c/source-view/notes-outside"
+      },
+      {
+        "name": "NoText",
+        "page": "#/c/source-view/no-text"
+      },
+      {
+        "name": "TooLongToHighlight",
+        "page": "#/c/source-view/too-long-to-highlight"
       }
     ],
     "page": "#/c/source-view",

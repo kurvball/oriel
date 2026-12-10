@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronMark } from '../../primitives/icons.tsx';
 import { placed } from '../../primitives/placed.ts';
 import { useWords } from '../../primitives/words.tsx';
-import { foldersAbove, rowsOf, treeOf, type TreeFile, type TreeRow } from './tree.ts';
+import { cleanPath, fileKey, foldersAbove, rowsOf, treeOf, type TreeFile, type TreeRow } from './tree.ts';
 
 export interface FileTreeWords {
   label: string;
@@ -28,22 +28,23 @@ export interface FileTreeProps {
 export function FileTree({ files, current, onFile, words }: FileTreeProps) {
   const said = useWords('FileTree', FILE_TREE_WORDS, words);
   const root = useMemo(() => treeOf(files), [files]);
-  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(foldersAbove(current)));
-  const [seen, setSeen] = useState(current);
+  const here = current === undefined ? undefined : cleanPath(current).path;
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(foldersAbove(here)));
+  const [seen, setSeen] = useState(here);
   const [chosen, setChosen] = useState<string | undefined>(undefined);
   const items = useRef(new Map<string, HTMLElement>());
-  if (seen !== current) {
-    setSeen(current);
-    const above = foldersAbove(current).filter((folder) => !open.has(folder));
+  if (seen !== here) {
+    setSeen(here);
+    setChosen(undefined);
+    const above = foldersAbove(here).filter((folder) => !open.has(folder));
     if (above.length > 0) setOpen(new Set([...open, ...above]));
   }
   const rows = useMemo(() => rowsOf(root, open), [root, open]);
+  const mine = here === undefined ? undefined : fileKey(here);
   const active =
-    rows.find((row) => row.path === chosen)?.path ??
-    rows.find((row) => row.path === current)?.path ??
-    rows[0]?.path;
+    rows.find((row) => row.key === chosen)?.key ?? rows.find((row) => row.key === mine)?.key ?? rows[0]?.key;
 
-  if (files.length === 0) return <p data-slot="file-tree-empty">{said.empty}</p>;
+  if (rows.length === 0) return <p data-slot="file-tree-empty">{said.empty}</p>;
 
   const toggle = (path: string, to: boolean) => {
     const next = new Set(open);
@@ -51,27 +52,27 @@ export function FileTree({ files, current, onFile, words }: FileTreeProps) {
     else next.delete(path);
     setOpen(next);
   };
-  const go = (path: string | undefined) => {
-    if (path === undefined) return;
-    setChosen(path);
-    items.current.get(path)?.focus();
+  const go = (key: string | undefined) => {
+    if (key === undefined) return;
+    setChosen(key);
+    items.current.get(key)?.focus();
   };
   const choose = (row: TreeRow) => {
-    setChosen(row.path);
+    setChosen(row.key);
     if (row.folder) toggle(row.path, !open.has(row.path));
-    else onFile(row.path);
+    else if (row.file) onFile(row.file.path);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLElement>, row: TreeRow) => {
     const at = rows.indexOf(row);
     const expanded = row.folder && open.has(row.path);
     const moves: Record<string, () => void> = {
-      ArrowDown: () => go(rows[at + 1]?.path),
-      ArrowUp: () => go(rows[at - 1]?.path),
-      Home: () => go(rows[0]?.path),
-      End: () => go(rows.at(-1)?.path),
+      ArrowDown: () => go(rows[at + 1]?.key),
+      ArrowUp: () => go(rows[at - 1]?.key),
+      Home: () => go(rows[0]?.key),
+      End: () => go(rows.at(-1)?.key),
       ArrowRight: () => {
         if (row.folder && !expanded) toggle(row.path, true);
-        else if (expanded) go(rows[at + 1]?.path);
+        else if (expanded) go(rows[at + 1]?.key);
       },
       ArrowLeft: () => {
         if (expanded) toggle(row.path, false);
@@ -89,11 +90,11 @@ export function FileTree({ files, current, onFile, words }: FileTreeProps) {
     <ul data-slot="file-tree" role="tree" aria-label={said.label}>
       {rows.map((row) => (
         <li
-          key={row.path}
+          key={row.key}
           ref={(element) => {
             placed({ '--oriel-file-tree-depth': String(row.depth) })(element);
-            if (element) items.current.set(row.path, element);
-            else items.current.delete(row.path);
+            if (element) items.current.set(row.key, element);
+            else items.current.delete(row.key);
           }}
           role="treeitem"
           data-slot="file-tree-item"
@@ -104,10 +105,10 @@ export function FileTree({ files, current, onFile, words }: FileTreeProps) {
           aria-setsize={row.size}
           aria-posinset={row.position}
           aria-expanded={row.folder ? open.has(row.path) : undefined}
-          aria-selected={row.folder ? undefined : row.path === current}
-          tabIndex={row.path === active ? 0 : -1}
+          aria-selected={row.folder ? undefined : row.key === mine}
+          tabIndex={row.key === active ? 0 : -1}
           onKeyDown={(event) => onKeyDown(event, row)}
-          onFocus={() => setChosen(row.path)}
+          onFocus={() => setChosen(row.key)}
           onClick={() => choose(row)}
         >
           <span data-slot="file-tree-row">

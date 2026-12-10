@@ -1,4 +1,5 @@
-import { SourceView } from './SourceView.tsx';
+import { HostProvider } from '../../primitives/host.tsx';
+import { SourceView, type SourceViewProps } from './SourceView.tsx';
 
 const CODE =
   [
@@ -57,7 +58,9 @@ const NOTES = [
 
 const README = `# Basket
 
-Keeps what the shopper picked. Start with [the totals](total.ts#L10), and see [the lines](./lines.ts).
+Keeps what the shopper picked. Start with [the totals](total.ts#L10-L14), and see [the lines](./lines.ts). The rules are on [the shop's site](https://example.com/rules), and [the list below](#rules) sums them up.
+
+![The basket screen](https://example.com/basket.png)
 
 - Totals are in the shopper's currency.
 - The delivery is free over 60.
@@ -112,3 +115,35 @@ export const TooLarge = { args: { path: 'data/catalogue.json', state: 'large', t
 export const Withheld = { args: { path: '.env.production', state: 'withheld', text: undefined } };
 
 export const Empty = { args: { path: 'apps/web/basket/index.ts', text: '', summary: undefined, notes: [] } };
+
+export const MarkdownReadOnly = {
+  args: {
+    path: 'apps/web/basket/README.md',
+    text: README,
+    language: 'md',
+    markdown: true,
+    notes: [],
+    onOpenFile: undefined,
+  },
+};
+
+export const Range = { args: { highlighted: HIGHLIGHTED, line: 10, end: 14 } };
+
+export const NoSuchLine = { args: { line: 40 } };
+
+export const NotesOutside = {
+  args: {
+    notes: [...NOTES, { start: 30, end: 34, title: 'shownTotal', text: 'Rounds the total for the screen.' }],
+  },
+};
+
+export const NoText = { args: { text: undefined, summary: undefined, notes: [] } };
+
+export const TooLongToHighlight = {
+  args: { highlightUpTo: 200 },
+  render: (args: Record<string, unknown>) => (
+    <HostProvider host={{ highlighter: () => HIGHLIGHTED }}>
+      <SourceView {...(args as unknown as SourceViewProps)} />
+    </HostProvider>
+  ),
+};

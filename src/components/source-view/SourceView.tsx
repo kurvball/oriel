@@ -1,18 +1,13 @@
-import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { DrawLink, Highlighted } from '../../primitives/host.tsx';
+import { useMemo, useState } from 'react';
+import { codeLinkOf } from '../../primitives/codeLink.ts';
+import { HostProvider, useHost, type DrawLink, type Highlighted, type Host } from '../../primitives/host.tsx';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
-import { useHighlighted } from '../../primitives/useHighlighted.ts';
-import { useScrolledTo } from '../../primitives/useScrolledTo.ts';
 import { useWords } from '../../primitives/words.tsx';
 import { Markdown } from '../markdown/index.ts';
-import { folderOf, joinedIn, linesOf } from './paths.ts';
+import { Code } from './code.tsx';
+import { linesOf, markOf, type SourceNote } from './notes.ts';
 
-export interface SourceNote {
-  start: number;
-  end: number;
-  title: string;
-  text: string;
-}
+export type { SourceNote } from './notes.ts';
 
 export type SourceState = 'text' | 'loading' | 'failed' | 'missing' | 'binary' | 'large' | 'withheld';
 
@@ -31,6 +26,11 @@ export interface SourceViewWords {
   changed: string;
   source: string;
   formatted: string;
+  marked: (start: number, end: number) => string;
+  noLine: (line: number) => string;
+  unhighlighted: string;
+  moved: string;
+  between: string;
 }
 
 export const SOURCE_VIEW_WORDS: SourceViewWords = {
@@ -48,6 +48,12 @@ export const SOURCE_VIEW_WORDS: SourceViewWords = {
   changed: 'This file has changed since its notes were written.',
   source: 'Show the source',
   formatted: 'Show it formatted',
+  marked: (start, end) =>
+    start === end ? `Marked: line ${start}.` : `Marked: lines ${start} to ${end}, from here.`,
+  noLine: (line) => `This file has no line ${line}, so nothing is marked.`,
+  unhighlighted: 'This file is too long to highlight, so it is shown plain.',
+  moved: 'The lines this note names are outside the file, so it sits at the nearest line.',
+  between: ' · ',
 };
 
 export interface SourceViewProps {
@@ -59,104 +65,25 @@ export interface SourceViewProps {
   summary?: string;
   notes?: SourceNote[];
   line?: number;
+  end?: number;
+  request?: number;
   truncated?: boolean;
   changed?: boolean;
   markdown?: boolean;
   source?: boolean;
   onSourceChange?: (source: boolean) => void;
   highlighted?: Highlighted;
-  onOpenFile?: (path: string, line?: number) => void;
+  highlightUpTo?: number;
+  allowImage?: (src: string) => boolean;
+  onOpenFile?: (path: string, line?: number, end?: number) => void;
   words?: Partial<SourceViewWords>;
 }
 
 const HIGHLIGHT_MOST = 120_000;
 
-function Note({ note, said }: { note: SourceNote; said: SourceViewWords }) {
-  return (
-    <div data-slot="source-view-note" role="note" aria-label={said.note(note.title)}>
-      <span data-slot="source-view-note-head">
-        <span data-slot="source-view-note-title">{note.title}</span>
-        {' · '}
-        <span data-slot="source-view-note-lines">{said.lines(note.start, note.end)}</span>
-      </span>
-      <Markdown text={note.text} profile="safe" />
-    </div>
-  );
-}
+const NO_IMAGES = (): boolean => false;
 
-function Code({
-  path,
-  text,
-  language,
-  highlighted,
-  notes,
-  line,
-  plain,
-  said,
-}: {
-  path: string;
-  text: string;
-  language?: string;
-  highlighted?: Highlighted;
-  notes: SourceNote[];
-  line?: number;
-  plain: boolean;
-  said: SourceViewWords;
-}) {
-  const marked = useRef<HTMLDivElement | null>(null);
-  useScrolledTo(line === undefined ? undefined : `${path}:${line}`, () => marked.current, 'center');
-  const rows = useMemo(() => linesOf(text), [text]);
-  const shown = useHighlighted(
-    text,
-    plain || text.length > HIGHLIGHT_MOST ? undefined : language,
-    highlighted,
-  );
-  const pinned = useMemo(() => {
-    const at = new Map<number, SourceNote[]>();
-    for (const note of plain ? [] : notes) at.set(note.start, [...(at.get(note.start) ?? []), note]);
-    return at;
-  }, [notes, plain]);
-  const noted = (number: number) =>
-    !plain && notes.some((note) => note.start <= number && number <= note.end);
-  const tokens = (at: number): ReactNode => {
-    const parts = shown?.lines[at];
-    if (!parts) return rows[at];
-    return parts.map((part, place) =>
-      part.token ? (
-        <span key={place} className={`oriel-code-${part.token}`}>
-          {part.text}
-        </span>
-      ) : (
-        part.text
-      ),
-    );
-  };
-  return (
-    <div data-slot="source-view-code" role="region" aria-label={said.label(path)} tabIndex={0}>
-      {rows.map((_, at) => {
-        const number = at + 1;
-        return (
-          <Fragment key={number}>
-            <div
-              ref={number === line ? marked : undefined}
-              data-slot="source-view-line"
-              data-marked={number === line || undefined}
-              data-noted={noted(number) || undefined}
-            >
-              <span data-slot="source-view-number" aria-hidden="true">
-                {number}
-              </span>
-              <code data-slot="source-view-text">{tokens(at)}</code>
-            </div>
-            {pinned.get(number)?.map((note) => (
-              <Note key={`${note.start}:${note.end}:${note.title}`} note={note} said={said} />
-            ))}
-          </Fragment>
-        );
-      })}
-    </div>
-  );
-}
+const NO_NOTES: SourceNote[] = [];
 
 export function SourceView({
   path,
@@ -165,43 +92,63 @@ export function SourceView({
   state = 'text',
   why,
   summary,
-  notes = [],
+  notes = NO_NOTES,
   line,
+  end,
+  request,
   truncated = false,
   changed = false,
   markdown = false,
   source,
   onSourceChange,
   highlighted,
+  highlightUpTo = HIGHLIGHT_MOST,
+  allowImage = NO_IMAGES,
   onOpenFile,
   words,
 }: SourceViewProps) {
   const said = useWords('SourceView', SOURCE_VIEW_WORDS, words);
+  const { highlighter } = useHost();
   const [sourceHere, setSourceHere] = useState(false);
   const asSource = source ?? sourceHere;
-  const drawLink = useMemo((): DrawLink | undefined => {
-    if (!onOpenFile) return undefined;
-    return ({ href, children }) => {
-      const target = joinedIn(folderOf(path), href);
-      if (target === null) return undefined;
-      return (
-        <button
-          type="button"
-          data-slot="source-view-link"
-          onClick={() => onOpenFile(target.path, target.line)}
-        >
-          {children}
-        </button>
-      );
-    };
-  }, [onOpenFile, path]);
+  const drawLink = useMemo(
+    (): DrawLink =>
+      ({ href, children }) => {
+        const link = codeLinkOf(href, path);
+        if (link === null && href.trim().startsWith('#')) return undefined;
+        if (link === null || !onOpenFile) return <span data-slot="source-view-link-text">{children}</span>;
+        return (
+          <button
+            type="button"
+            data-slot="source-view-link"
+            onClick={() => onOpenFile(link.path, link.line, link.end)}
+          >
+            {children}
+          </button>
+        );
+      },
+    [onOpenFile, path],
+  );
+  const images = useMemo((): Partial<Host> => ({ allowImage }), [allowImage]);
   const shown = state === 'text' && text !== undefined;
   const reason =
     state === 'failed' ? said.failed(why ?? '') : state === 'text' ? said.empty : (why ?? said[state]);
   const formatted = markdown && !truncated && !asSource;
+  const coded = shown && !formatted && text !== '';
+  const rows = useMemo(() => (coded ? linesOf(text ?? '') : []), [coded, text]);
+  const mark = markOf(line, end, rows.length);
+  const missed = coded && line !== undefined && mark === null;
+  const long =
+    coded &&
+    !truncated &&
+    !highlighted &&
+    highlighter !== null &&
+    language !== undefined &&
+    (text ?? '').length > highlightUpTo;
+  const about = summary || changed || truncated || (markdown && !truncated) || missed || long;
   return (
     <div data-slot="source-view" data-state={state} aria-busy={state === 'loading' || undefined}>
-      {shown && (summary || changed || truncated || (markdown && !truncated)) && (
+      {shown && about && (
         <div data-slot="source-view-about">
           {summary && (
             <div data-slot="source-view-summary">
@@ -210,6 +157,8 @@ export function SourceView({
           )}
           {changed && <p data-slot="source-view-changed">{said.changed}</p>}
           {truncated && <p data-slot="source-view-truncated">{said.truncated}</p>}
+          {long && <p data-slot="source-view-unhighlighted">{said.unhighlighted}</p>}
+          {missed && <p data-slot="source-view-no-line">{said.noLine(line ?? 0)}</p>}
           {markdown && !truncated && (
             <OrielButton
               slot="source-view-switch"
@@ -230,17 +179,21 @@ export function SourceView({
         </p>
       ) : formatted ? (
         <div data-slot="source-view-formatted">
-          <Markdown text={text} profile="full" drawLink={drawLink} />
+          <HostProvider host={images}>
+            <Markdown text={text} profile="full" drawLink={drawLink} />
+          </HostProvider>
         </div>
       ) : (
         <Code
           path={path}
           text={text}
-          language={language}
+          rows={rows}
+          language={long ? undefined : language}
           highlighted={highlighted}
           notes={notes}
-          line={line}
+          mark={mark}
           plain={truncated}
+          request={request}
           said={said}
         />
       )}

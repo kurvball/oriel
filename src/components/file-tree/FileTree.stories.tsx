@@ -29,3 +29,17 @@ export const OpenAtAFile = { args: { current: 'apps/web/basket/total.ts' } };
 export const Marks = { args: { current: 'apps/web/checkout/submit.ts' } };
 
 export const Empty = { args: { files: [] } };
+
+export const MessyPaths = {
+  args: {
+    files: [
+      { path: './apps/web/basket/total.ts', changed: true },
+      { path: '/apps/web/basket/lines.ts' },
+      { path: 'apps\\web\\basket\\store.ts' },
+      { path: 'apps/web/basket/fixtures/' },
+      { path: 'apps/web/basket' },
+      { path: 'apps/web/basket/total.ts' },
+    ],
+    current: '/apps/web/basket/total.ts',
+  },
+};

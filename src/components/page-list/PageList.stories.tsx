@@ -47,6 +47,18 @@ export const WithSections = {
   },
 };
 
+export const WithTools = {
+  args: {
+    tools: (
+      <button type="button" data-oriel-button="plain">
+        Write the pages again
+      </button>
+    ),
+  },
+};
+
+export const InASection = { args: { level: 3 } };
+
 export const Found = { args: { query: 'check' } };
 
 export const NoneFound = { args: { query: 'invoice' } };

@@ -1062,64 +1062,67 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 
 <Since v="unreleased" />
 
-| Slot                    | Element   | What it holds                                                                                                       |
-| ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------- |
-| `node-map`              | `div`     | The map, a group. `data-state`: `ready`, `loading`, `empty` or `too-big`. `data-layout`: `map` or `list`.           |
-| `node-map-note`         | `p`       | What it says while loading, when empty, or when there are too many cards to draw                                    |
-| `node-map-view`         | `div`     | The drawn map: its canvas, its tools and its status                                                                 |
-| `node-map-canvas`       | `div`     | The canvas, dotted, that drags. `data-dragging` while dragged, `data-glide` while a zoom or a fit eases in.         |
-| `node-map-scene`        | `div`     | What moves and scales inside the canvas                                                                             |
-| `node-map-lines`        | `svg`     | The lines, hidden from screen readers                                                                               |
-| `node-map-line`         | `path`    | One line. `data-near` when it touches the card in focus.                                                            |
-| `node-map-column`       | `span`    | A column's title                                                                                                    |
-| `node-map-frame`        | `span`    | The frame around a framed column, hidden from screen readers                                                        |
-| `node-map-card`         | `button`  | One card. `data-kind`, `data-outside`, `data-on` while in focus, `data-apart` when it isn't near the card in focus. |
-| `node-map-stack`        | `button`  | The card a long column folds into, which opens the column in place. `data-on` and `data-apart` as on a card.        |
-| `node-map-card-title`   | `span`    | A card's title                                                                                                      |
-| `node-map-card-detail`  | `span`    | Its detail                                                                                                          |
-| `node-map-card-changed` | `span`    | The dot on a changed card, named for screen readers                                                                 |
-| `node-map-tools`        | `div`     | Zoom out, Zoom in and Fit                                                                                           |
-| `node-map-zoom-out`     | `button`  | Zoom out                                                                                                            |
-| `node-map-zoom-in`      | `button`  | Zoom in                                                                                                             |
-| `node-map-fit`          | `button`  | Fit                                                                                                                 |
-| `node-map-status`       | `div`     | A polite status: the card in focus and what it is about, or how to move                                             |
-| `node-map-status-title` | `span`    | The card's title                                                                                                    |
-| `node-map-status-about` | `span`    | What it is about                                                                                                    |
-| `node-map-list`         | `div`     | The nodes as a list, when asked or when there are too many to draw                                                  |
-| `node-map-list-group`   | `section` | One column                                                                                                          |
-| `node-map-list-title`   | `h3`      | Its title                                                                                                           |
-| `node-map-list-column`  | `ul`      | Its nodes                                                                                                           |
-| `node-map-item`         | `li`      | One node. `data-kind`, `data-outside` and `data-changed`.                                                           |
-| `node-map-item-head`    | `span`    | Its title, its detail and whether it changed                                                                        |
-| `node-map-item-open`    | `button`  | Its title, which opens it                                                                                           |
-| `node-map-item-title`   | `span`    | Its title, when nothing opens it                                                                                    |
-| `node-map-item-detail`  | `span`    | Its detail                                                                                                          |
-| `node-map-item-changed` | `span`    | Changed                                                                                                             |
-| `node-map-item-about`   | `span`    | What it is about                                                                                                    |
-| `node-map-item-links`   | `span`    | Where its lines go. `data-side`: `to` or `from`.                                                                    |
-| `node-map-item-link`    | `button`  | A node a line goes to, which opens it                                                                               |
+| Slot                    | Element   | What it holds                                                                                                                                                             |
+| ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node-map`              | `div`     | The map, a group described by its hint when drawn. `data-state`: `ready`, `loading`, `empty` or `too-big`. `data-layout`: `map` or `list`.                                |
+| `node-map-note`         | `p`       | What it says while loading, when empty, or when there are too many cards to draw                                                                                          |
+| `node-map-view`         | `div`     | The drawn map: its canvas and its tools. The status, the hint and the descriptions come after it.                                                                         |
+| `node-map-canvas`       | `div`     | The canvas, dotted, that drags. `data-dragging` while dragged, `data-glide` while a zoom or a fit eases in.                                                               |
+| `node-map-scene`        | `div`     | What moves and scales inside the canvas                                                                                                                                   |
+| `node-map-lines`        | `svg`     | The lines, hidden from screen readers                                                                                                                                     |
+| `node-map-line`         | `path`    | One line. `data-near` when it touches the card in focus.                                                                                                                  |
+| `node-map-column`       | `span`    | A column's title                                                                                                                                                          |
+| `node-map-frame`        | `span`    | The frame around a framed column, hidden from screen readers                                                                                                              |
+| `node-map-card`         | `button`  | One card, described by what it is about and where its lines go. `data-kind`, `data-outside`, `data-on` while in focus, `data-apart` when it isn't near the card in focus. |
+| `node-map-stack`        | `button`  | The card a long column folds into, which opens the column in place, then folds it again. `data-opened` once open; `data-on` and `data-apart` as on a card.                |
+| `node-map-card-title`   | `span`    | A card's title                                                                                                                                                            |
+| `node-map-card-detail`  | `span`    | Its detail                                                                                                                                                                |
+| `node-map-card-changed` | `span`    | The dot on a changed card, named for screen readers                                                                                                                       |
+| `node-map-tools`        | `div`     | Zoom out, Zoom in and Fit                                                                                                                                                 |
+| `node-map-zoom-out`     | `button`  | Zoom out                                                                                                                                                                  |
+| `node-map-zoom-in`      | `button`  | Zoom in                                                                                                                                                                   |
+| `node-map-fit`          | `button`  | Fit                                                                                                                                                                       |
+| `node-map-status`       | `div`     | The card in focus and what it is about, or how to move, for the eye only: screen readers hear the hint and each card's description                                        |
+| `node-map-status-title` | `span`    | The card's title                                                                                                                                                          |
+| `node-map-status-about` | `span`    | What it is about                                                                                                                                                          |
+| `node-map-hint`         | `p`       | How to move, hidden, which describes the map                                                                                                                              |
+| `node-map-descriptions` | `div`     | The cards' descriptions, hidden                                                                                                                                           |
+| `node-map-description`  | `div`     | One card's description: what it is about, what it leads to and what it comes from                                                                                         |
+| `node-map-list`         | `div`     | The nodes as a list, when asked or when there are too many to draw                                                                                                        |
+| `node-map-list-group`   | `section` | One column                                                                                                                                                                |
+| `node-map-list-title`   | `h3`      | Its title                                                                                                                                                                 |
+| `node-map-list-column`  | `ul`      | Its nodes                                                                                                                                                                 |
+| `node-map-item`         | `li`      | One node. `data-kind`, `data-outside` and `data-changed`.                                                                                                                 |
+| `node-map-item-head`    | `span`    | Its title, its detail and whether it changed                                                                                                                              |
+| `node-map-item-open`    | `button`  | Its title, which opens it                                                                                                                                                 |
+| `node-map-item-title`   | `span`    | Its title, when nothing opens it                                                                                                                                          |
+| `node-map-item-detail`  | `span`    | Its detail                                                                                                                                                                |
+| `node-map-item-changed` | `span`    | Changed                                                                                                                                                                   |
+| `node-map-item-about`   | `span`    | What it is about                                                                                                                                                          |
+| `node-map-item-links`   | `span`    | Where its lines go. `data-side`: `to` or `from`.                                                                                                                          |
+| `node-map-item-link`    | `button`  | A node a line goes to, which opens it                                                                                                                                     |
 
 ## `PageList`
 
 <Since v="unreleased" />
 
-| Slot                    | Element  | What it holds                                                           |
-| ----------------------- | -------- | ----------------------------------------------------------------------- |
-| `page-list`             | `nav`    | The list                                                                |
-| `page-list-tools`       | `div`    | The app's own controls, above the field                                 |
-| `page-list-find`        | `label`  | The field and its name, which only screen readers hear                  |
-| `page-list-field`       | `input`  | The field that finds a page by its name                                 |
-| `page-list-groups`      | `div`    | The groups                                                              |
-| `page-list-group`       | `div`    | One group. `data-mono` when its names are paths.                        |
-| `page-list-group-label` | `h2`     | Its label                                                               |
-| `page-list-pages`       | `ul`     | Its pages                                                               |
-| `page-list-page`        | `li`     | One page                                                                |
-| `page-list-open`        | `button` | What opens it, with `aria-current="page"` on the page open              |
-| `page-list-name`        | `span`   | Its name                                                                |
-| `page-list-count`       | `span`   | How many files it covers                                                |
-| `page-list-sections`    | `ul`     | The open page's sections, under it                                      |
-| `page-list-section`     | `button` | One section, which scrolls to it                                        |
-| `page-list-none`        | `p`      | A polite status when no page matches, or when there are no pages at all |
+| Slot                    | Element      | What it holds                                                           |
+| ----------------------- | ------------ | ----------------------------------------------------------------------- |
+| `page-list`             | `nav`        | The list                                                                |
+| `page-list-tools`       | `div`        | The app's own controls, above the field                                 |
+| `page-list-find`        | `label`      | The field and its name, which only screen readers hear                  |
+| `page-list-field`       | `input`      | The field that finds a page by its name                                 |
+| `page-list-groups`      | `div`        | The groups                                                              |
+| `page-list-group`       | `div`        | One group. `data-mono` when its names are paths.                        |
+| `page-list-group-label` | `h2` to `h6` | Its label, at the `level` given                                         |
+| `page-list-pages`       | `ul`         | Its pages                                                               |
+| `page-list-page`        | `li`         | One page                                                                |
+| `page-list-open`        | `button`     | What opens it, with `aria-current="page"` on the page open              |
+| `page-list-name`        | `span`       | Its name                                                                |
+| `page-list-count`       | `span`       | How many files it covers                                                |
+| `page-list-sections`    | `ul`         | The open page's sections, under it                                      |
+| `page-list-section`     | `button`     | One section, which scrolls to it                                        |
+| `page-list-none`        | `p`          | A polite status when no page matches, or when there are no pages at all |
 
 ## `PageView`
 
@@ -1135,6 +1138,7 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `page-view-trail-mark`    | `span`       | The mark between steps, hidden from screen readers                            |
 | `page-view-trail-label`   | `span`       | A step that opens nothing                                                     |
 | `page-view-link`          | `button`     | A link to a page or a file, in the trail, the text and the link groups        |
+| `page-view-link-text`     | `span`       | A link that opens nothing, or that leads outside the app, as text             |
 | `page-view-title`         | `h1` or `h2` | The title                                                                     |
 | `page-view-summary`       | `div`        | The summary                                                                   |
 | `page-view-facts`         | `p`          | The facts                                                                     |
@@ -1168,25 +1172,29 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 
 <Since v="unreleased" />
 
-| Slot                     | Element  | What it holds                                                                                    |
-| ------------------------ | -------- | ------------------------------------------------------------------------------------------------ |
-| `source-view`            | `div`    | The file. `data-state`: `text`, `loading`, `failed`, `missing`, `binary`, `large` or `withheld`. |
-| `source-view-about`      | `div`    | Its summary, what changed, and the switch                                                        |
-| `source-view-summary`    | `div`    | The summary                                                                                      |
-| `source-view-changed`    | `p`      | That the file changed since its notes were written                                               |
-| `source-view-truncated`  | `p`      | That only its start is shown                                                                     |
-| `source-view-switch`     | `button` | Show the source, or Show it formatted                                                            |
-| `source-view-state`      | `p`      | What it says instead of the text                                                                 |
-| `source-view-code`       | `div`    | The text, a region that takes focus and scrolls                                                  |
-| `source-view-line`       | `div`    | One line. `data-marked` on the line asked for, `data-noted` inside a note's lines.               |
-| `source-view-number`     | `span`   | Its number, hidden from screen readers                                                           |
-| `source-view-text`       | `code`   | Its text, with token classes                                                                     |
-| `source-view-note`       | `div`    | A note pinned after the first line it covers, named for what it describes                        |
-| `source-view-note-head`  | `span`   | Its title and lines                                                                              |
-| `source-view-note-title` | `span`   | Its title                                                                                        |
-| `source-view-note-lines` | `span`   | The lines it covers                                                                              |
-| `source-view-formatted`  | `div`    | A Markdown file, formatted                                                                       |
-| `source-view-link`       | `button` | A link in it to another file                                                                     |
+| Slot                        | Element  | What it holds                                                                                                                             |
+| --------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `source-view`               | `div`    | The file. `data-state`: `text`, `loading`, `failed`, `missing`, `binary`, `large` or `withheld`.                                          |
+| `source-view-about`         | `div`    | Its summary, what changed, what it can't show, and the switch                                                                             |
+| `source-view-summary`       | `div`    | The summary                                                                                                                               |
+| `source-view-changed`       | `p`      | That the file changed since its notes were written                                                                                        |
+| `source-view-truncated`     | `p`      | That only its start is shown                                                                                                              |
+| `source-view-unhighlighted` | `p`      | That the file is too long to highlight                                                                                                    |
+| `source-view-no-line`       | `p`      | That the line asked for isn't in the file                                                                                                 |
+| `source-view-switch`        | `button` | Show the source, or Show it formatted                                                                                                     |
+| `source-view-state`         | `p`      | What it says instead of the text                                                                                                          |
+| `source-view-code`          | `div`    | The text, a region that takes focus and scrolls                                                                                           |
+| `source-view-line`          | `div`    | One line. `data-marked` on the lines asked for, the first of which names them for screen readers, and `data-noted` inside a note's lines. |
+| `source-view-number`        | `span`   | Its number, hidden from screen readers                                                                                                    |
+| `source-view-text`          | `code`   | Its text, with token classes                                                                                                              |
+| `source-view-note`          | `div`    | A note pinned after the first line it covers, named for what it describes. `data-moved` when its lines were outside the file.             |
+| `source-view-note-head`     | `span`   | Its title and lines                                                                                                                       |
+| `source-view-note-title`    | `span`   | Its title                                                                                                                                 |
+| `source-view-note-lines`    | `span`   | The lines it covers                                                                                                                       |
+| `source-view-note-moved`    | `p`      | That its lines were outside the file, so it sits at the nearest line                                                                      |
+| `source-view-formatted`     | `div`    | A Markdown file, formatted                                                                                                                |
+| `source-view-link`          | `button` | A link in it to another file                                                                                                              |
+| `source-view-link-text`     | `span`   | A link that opens nothing, or that leads outside the app, as text                                                                         |
 
 ## `FilePath`
 
