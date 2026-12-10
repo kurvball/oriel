@@ -37,6 +37,22 @@ const SECTIONS = [
   },
 ];
 
+const LINKED = [
+  {
+    id: 'about',
+    heading: 'About',
+    blocks: [
+      {
+        kind: 'text',
+        text: 'Read [where to start](#where-to-start-reading), [what to watch](#watch), [the rules](#rules) and [the second rules](#rules-1). [The shop](https://example.com/rules) keeps the rest, and [the old page](#history) is gone.',
+      },
+    ],
+  },
+  ...SECTIONS,
+  { id: 'rules', heading: 'Rules', blocks: [{ kind: 'text', text: 'The delivery is free over 60.' }] },
+  { id: 'gifts', heading: 'Rules!', blocks: [{ kind: 'text', text: 'Gifts are wrapped for free.' }] },
+];
+
 export default {
   title: 'Oriel/PageView',
   component: PageView,
@@ -124,3 +140,7 @@ export const Loading = { args: { state: 'loading' } };
 export const Failed = {
   args: { state: 'failed', why: 'the page was written at a commit this clone lacks.' },
 };
+
+export const SectionLinks = { args: { sections: LINKED } };
+
+export const OpensLinks = { args: { sections: LINKED, onOpenLink: () => undefined } };

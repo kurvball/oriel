@@ -66,6 +66,30 @@ Keeps what the shopper picked. Start with [the totals](total.ts#L10-L14), and se
 - The delivery is free over 60.
 `;
 
+const HEADED = `# Basket
+
+Read [the rules](#rules), [the rules for gifts](#rules-1), [how it adds up](#totals--delivery), [the note](#a-note-on-currency), [the steps](#keep-the-basket) or [the old name](#rules-2). See [the shop's site](https://example.com/rules).
+
+## Rules
+
+The delivery is free over 60.
+
+> ## A note on currency
+>
+> Totals are in the shopper's currency.
+
+- ## Keep the basket
+  Lines stay until the shopper empties it.
+
+## Rules
+
+Gifts are wrapped for free.
+
+## Totals &amp; delivery
+
+The discount is taken before the delivery.
+`;
+
 export default {
   title: 'Oriel/SourceView',
   component: SourceView,
@@ -146,4 +170,32 @@ export const TooLongToHighlight = {
       <SourceView {...(args as unknown as SourceViewProps)} />
     </HostProvider>
   ),
+};
+
+export const PastTheCut = { args: { truncated: true, line: 40 } };
+
+export const InSource = {
+  args: {
+    path: 'apps/web/basket/README.md',
+    text: README,
+    language: 'md',
+    markdown: true,
+    notes: [],
+    line: 3,
+  },
+};
+
+export const HeadingLinks = {
+  args: { path: 'apps/web/basket/README.md', text: HEADED, language: 'md', markdown: true, notes: [] },
+};
+
+export const OpensLinks = {
+  args: {
+    path: 'apps/web/basket/README.md',
+    text: HEADED,
+    language: 'md',
+    markdown: true,
+    notes: [],
+    onOpenLink: () => undefined,
+  },
 };
