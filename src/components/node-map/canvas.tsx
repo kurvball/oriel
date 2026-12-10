@@ -197,8 +197,8 @@ export function Canvas({
   const [pending, setPending] = useState<string>();
   const drag = useRef<Drag | null>(null);
   const pressed = useRef<string | undefined>(undefined);
-  const last = useRef<Rect | undefined>(undefined);
-  const inside = useRef(false);
+  const [last, setLast] = useState<Rect>();
+  const [inside, setInside] = useState(false);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const mine = useRef(new WeakSet<EventTarget>());
   const opening =
@@ -224,9 +224,9 @@ export function Canvas({
   };
 
   if (here !== undefined && !cards.has(here)) {
-    const next = nearestCard(cards, last.current);
+    const next = nearestCard(cards, last);
     setHere(next);
-    if (inside.current && next !== undefined) setPending(next);
+    if (inside && next !== undefined) setPending(next);
   }
   if (pending !== undefined && !cards.has(pending)) setPending(undefined);
   const controlled = focused !== undefined;
@@ -253,7 +253,7 @@ export function Canvas({
   const choose = (id: string, how: 'key' | 'pointer') => {
     setHere(id);
     setLit(true);
-    last.current = cards.get(id);
+    setLast(cards.get(id));
     report(id);
     if (how === 'key') {
       setLead('key');
@@ -338,11 +338,11 @@ export function Canvas({
     onFocus: () => {
       const how = pressed.current === id ? 'pointer' : 'key';
       pressed.current = undefined;
-      inside.current = true;
+      setInside(true);
       choose(id, how);
     },
     onBlur: (event: FocusEvent<HTMLButtonElement>) => {
-      inside.current = event.relatedTarget !== null && mine.current.has(event.relatedTarget);
+      setInside(event.relatedTarget !== null && mine.current.has(event.relatedTarget));
     },
     onPointerEnter: () => setPointed(id),
     onPointerLeave: () => setPointed((was) => (was === id ? undefined : was)),

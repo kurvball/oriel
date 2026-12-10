@@ -39,12 +39,12 @@ export function placedNotes(notes: SourceNote[], count: number): PlacedNote[] {
 }
 
 export function notedLines(placed: PlacedNote[], count: number): boolean[] {
-  const steps = new Array<number>(count + 2).fill(0);
+  const steps = Array.from({ length: count + 2 }, () => 0);
   for (const each of placed) {
     steps[each.start] = steps[each.start]! + 1;
     steps[each.end + 1] = steps[each.end + 1]! - 1;
   }
-  const noted = new Array<boolean>(count + 1).fill(false);
+  const noted = Array.from({ length: count + 1 }, () => false);
   let depth = 0;
   for (let at = 1; at <= count; at += 1) {
     depth += steps[at]!;

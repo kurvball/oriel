@@ -26,9 +26,9 @@ const measured = (width: number) =>
     },
   );
 
-const GRID = Array.from({ length: 6 }, (_, column) =>
-  Array.from({ length: 4 }, (_, row) => node(`n${column}-${row}`, column)),
-).flat();
+const GRID = [0, 1, 2, 3, 4, 5].flatMap((column) =>
+  [0, 1, 2, 3].map((row) => node(`n${column}-${row}`, column)),
+);
 
 afterEach(() => {
   vi.unstubAllGlobals();
