@@ -19,12 +19,14 @@ writes or loads the pages, works out the map, and passes the data and the callba
 A map of nodes in columns, joined by lines: which files use which, how areas depend on each other, or what a function
 calls. Each node is a card, a button that opens it. The cards sit in HTML, and one SVG layer draws the lines under
 them. A column longer than `fold` folds into a stack card that opens it in place, and a column with `framed` draws a
-frame that lines can end on, as a whole area does. An open stack folds again from the card that ends it. The map opens
+frame that lines can end on, as a whole area does. An open stack folds again from the card that ends it, which stays
+in view. A column's key in `opened` is its `id`, or its index when it has none. The map opens
 where its cards can be read, or whole with `start="fit"`, and keeps its view when the nodes change. The canvas drags
 to pan, zooms with Zoom in and Zoom out, a pinch or Ctrl and the wheel, and Fit brings the whole map back. One card
 holds the tab stop, and arrow keys move it, bringing a card cut off by the edge into view; a click opens a card
 without moving the map. The card in focus brings its own lines forward and dims the rest, and the line under the map
-shows what it is. A screen reader hears the same from each card's description, which names what its lines lead to
+shows what it is, for the eye only: nothing in it takes focus. When the card in focus goes away, focus moves to the
+nearest card, or, when focus is elsewhere, `onFocusChange` hears `null`. A screen reader hears the same from each card's description, which names what its lines lead to
 and come from, and the map's hint says how to move. The keyboard leads until the pointer moves. Over `most` nodes, or
 with `layout="list"`, the nodes are a list instead, by column, with where each one's lines lead.
 
@@ -43,23 +45,23 @@ with `layout="list"`, the nodes are a list instead, by column, with where each o
 />
 ```
 
-| Prop             | Type                           | Default          | Added in                 | What it does                                                     |
-| ---------------- | ------------------------------ | ---------------- | ------------------------ | ---------------------------------------------------------------- |
-| `nodes`          | `MapNode[]`                    | none: required   | <Since v="unreleased" /> | The nodes, each in a column                                      |
-| `edges`          | `MapEdge[]`                    | `[]`             | <Since v="unreleased" /> | The lines, from a node to a node or to a framed column's `id`    |
-| `columns`        | `MapColumn[]`                  | `[]`             | <Since v="unreleased" /> | Each column's title, and whether it is framed                    |
-| `layout`         | `'map'` or `'list'`            | `'map'`          | <Since v="unreleased" /> | Draws the map, or lists the nodes                                |
-| `lines`          | `'all'` or `'near'`            | `'all'`          | <Since v="unreleased" /> | Draws every line, or only the lines of the card in focus         |
-| `start`          | `'readable'` or `'fit'`        | `'readable'`     | <Since v="unreleased" /> | Opens where the cards can be read, or with the whole map in view |
-| `focused`        | `string \| null`               | none             | <Since v="unreleased" /> | The card in focus, to hold it from outside; `null` holds none    |
-| `onFocusChange`  | `(id: string \| null) => void` | none             | <Since v="unreleased" /> | Hears the card in focus change, `null` when none is              |
-| `opened`         | `string[]`                     | none             | <Since v="unreleased" /> | The columns whose stack is open, to hold them from outside       |
-| `onOpenedChange` | `(opened: string[]) => void`   | none             | <Since v="unreleased" /> | Hears a stack open or fold again                                 |
-| `fold`           | number                         | `9`              | <Since v="unreleased" /> | How many cards a column shows before it folds into a stack       |
-| `most`           | number                         | `400`            | <Since v="unreleased" /> | How many nodes it draws; over that, it lists them                |
-| `loading`        | boolean                        | `false`          | <Since v="unreleased" /> | Says the map is loading, and marks it busy                       |
-| `onOpen`         | `(id: string) => void`         | none             | <Since v="unreleased" /> | Opens a node, from its card or the list                          |
-| `words`          | `Partial<NodeMapWords>`        | `NODE_MAP_WORDS` | <Since v="unreleased" /> | The words it shows                                               |
+| Prop             | Type                                     | Default          | Added in                 | What it does                                                                    |
+| ---------------- | ---------------------------------------- | ---------------- | ------------------------ | ------------------------------------------------------------------------------- |
+| `nodes`          | `MapNode[]`                              | none: required   | <Since v="unreleased" /> | The nodes, each in a column                                                     |
+| `edges`          | `MapEdge[]`                              | `[]`             | <Since v="unreleased" /> | The lines, from a node to a node or to a framed column's `id`                   |
+| `columns`        | `MapColumn[]`                            | `[]`             | <Since v="unreleased" /> | Each column's title, and whether it is framed                                   |
+| `layout`         | `'map'` or `'list'`                      | `'map'`          | <Since v="unreleased" /> | Draws the map, or lists the nodes                                               |
+| `lines`          | `'all'` or `'near'`                      | `'all'`          | <Since v="unreleased" /> | Draws every line, or only the lines of the card in focus                        |
+| `start`          | `'readable'` or `'fit'`                  | `'readable'`     | <Since v="unreleased" /> | Opens where the cards can be read, or with the whole map in view                |
+| `focused`        | `string \| null`                         | none             | <Since v="unreleased" /> | The card in focus, to hold it from outside; `null` holds none                   |
+| `onFocusChange`  | `(id: string \| null) => void`           | none             | <Since v="unreleased" /> | Hears the card in focus change, `null` when none is                             |
+| `opened`         | `(string \| number)[]`                   | none             | <Since v="unreleased" /> | The columns whose stack is open, by `id` or by index, to hold them from outside |
+| `onOpenedChange` | `(opened: (string \| number)[]) => void` | none             | <Since v="unreleased" /> | Hears a stack open or fold again                                                |
+| `fold`           | number                                   | `9`              | <Since v="unreleased" /> | How many cards a column shows before it folds into a stack                      |
+| `most`           | number                                   | `400`            | <Since v="unreleased" /> | How many nodes it draws; over that, it lists them                               |
+| `loading`        | boolean                                  | `false`          | <Since v="unreleased" /> | Says the map is loading, and marks it busy                                      |
+| `onOpen`         | `(id: string) => void`                   | none             | <Since v="unreleased" /> | Opens a node, from its card or the list                                         |
+| `words`          | `Partial<NodeMapWords>`                  | `NODE_MAP_WORDS` | <Since v="unreleased" /> | The words it shows                                                              |
 
 | Field     | Of          | What it holds                                                         |
 | --------- | ----------- | --------------------------------------------------------------------- |
@@ -76,7 +78,7 @@ with `layout="list"`, the nodes are a list instead, by column, with where each o
 | `from`    | `MapEdge`   | Where the line starts                                                 |
 | `to`      | `MapEdge`   | Where it ends: a node, or a framed column's `id`                      |
 | `weight`  | `MapEdge`   | How strong it is; lines between the same two ends add up              |
-| `id`      | `MapColumn` | The id lines end on, for a framed column                              |
+| `id`      | `MapColumn` | The id lines end on, for a framed column, and its key in `opened`     |
 | `title`   | `MapColumn` | Its title, above it                                                   |
 | `framed`  | `MapColumn` | Draws a frame around it                                               |
 
@@ -149,9 +151,11 @@ it scrolls there again.
 One page written about code: where it sits, its title and summary, facts, which files changed since it was written,
 links to other pages, its sections through [`DocSection`](/reference/components/documents/#docsection), and anything
 the app puts in it, such as a `NodeMap`. Links in its text open through `onOpen`: a link to a known page id opens that
-page, and a path from the codebase's root, with `#L12` or `#L12-L20`, opens that file at that line or range. A link to
-a part of the page, such as `#usage`, stays a link; any other link, and every link without `onOpen`, draws as text, so
-nothing a model wrote can take the app elsewhere. It loads no image unless `allowImage` allows it. It ends by saying
+page, and a path from the codebase's root, with `#L12` or `#L12-L20`, opens that file at that line or range. A link
+to one of its sections, by its id or its heading, such as `#usage`, scrolls there. A link that leaves the app opens
+through `onOpenLink`. Any other link, and every link that has nothing to open it, draws as text, keeping its title as
+a tip: no link carries a real address, so nothing a model wrote can take the app elsewhere. It loads no image unless
+`allowImage` allows it. It ends by saying
 that a model wrote it, so a reader takes it as notes, not instructions. Set `section` to scroll to one, and change
 `request` to scroll to it again.
 
@@ -173,31 +177,33 @@ that a model wrote it, so a reader takes it as notes, not instructions. Set `sec
 </PageView>
 ```
 
-| Prop         | Type                                 | Default           | Added in                 | What it does                                                         |
-| ------------ | ------------------------------------ | ----------------- | ------------------------ | -------------------------------------------------------------------- |
-| `title`      | string                               | none: required    | <Since v="unreleased" /> | Its title                                                            |
-| `trail`      | `PageTrailStep[]`                    | `[]`              | <Since v="unreleased" /> | Where it sits: steps that open a page, or that are only a label      |
-| `summary`    | string                               | none              | <Since v="unreleased" /> | Its summary, in safe Markdown                                        |
-| `facts`      | `string[]`                           | `[]`              | <Since v="unreleased" /> | Short facts under the summary                                        |
-| `changed`    | `string[]`                           | none              | <Since v="unreleased" /> | The files changed since it was written; `[]` says none did           |
-| `links`      | `PageLinks[]`                        | `[]`              | <Since v="unreleased" /> | Groups of links to other pages, each with a heading                  |
-| `sections`   | `Section[]`                          | `[]`              | <Since v="unreleased" /> | Its sections, from the run model                                     |
-| `section`    | string                               | none              | <Since v="unreleased" /> | The section to scroll to                                             |
-| `request`    | number                               | none              | <Since v="unreleased" /> | Change it to scroll to `section` again when `section` hasn't changed |
-| `pages`      | `string[]`                           | `[]`              | <Since v="unreleased" /> | The page ids a link can open                                         |
-| `state`      | `'ready'`, `'loading'` or `'failed'` | `'ready'`         | <Since v="unreleased" /> | Whether it is read, being read, or couldn't be                       |
-| `why`        | string                               | `''`              | <Since v="unreleased" /> | Why it couldn't be read                                              |
-| `level`      | `1` or `2`                           | `2`               | <Since v="unreleased" /> | Its title's heading level; sections go one level down                |
-| `children`   | `ReactNode`                          | none              | <Since v="unreleased" /> | What the app draws in it, after the header                           |
-| `allowImage` | `(src: string) => boolean`           | none: no image    | <Since v="unreleased" /> | Which images its text may load                                       |
-| `onOpen`     | `(target: PageTarget) => void`       | none              | <Since v="unreleased" /> | Opens a page or a file; without it, links draw as text               |
-| `words`      | `Partial<PageViewWords>`             | `PAGE_VIEW_WORDS` | <Since v="unreleased" /> | The words it shows                                                   |
+| Prop         | Type                                 | Default           | Added in                 | What it does                                                          |
+| ------------ | ------------------------------------ | ----------------- | ------------------------ | --------------------------------------------------------------------- |
+| `title`      | string                               | none: required    | <Since v="unreleased" /> | Its title                                                             |
+| `trail`      | `PageTrailStep[]`                    | `[]`              | <Since v="unreleased" /> | Where it sits: steps that open a page, or that are only a label       |
+| `summary`    | string                               | none              | <Since v="unreleased" /> | Its summary, in safe Markdown                                         |
+| `facts`      | `string[]`                           | `[]`              | <Since v="unreleased" /> | Short facts under the summary                                         |
+| `changed`    | `string[]`                           | none              | <Since v="unreleased" /> | The files changed since it was written; `[]` says none did            |
+| `links`      | `PageLinks[]`                        | `[]`              | <Since v="unreleased" /> | Groups of links to other pages, each with a heading                   |
+| `sections`   | `Section[]`                          | `[]`              | <Since v="unreleased" /> | Its sections, from the run model                                      |
+| `section`    | string                               | none              | <Since v="unreleased" /> | The section to scroll to                                              |
+| `request`    | number                               | none              | <Since v="unreleased" /> | Change it to scroll to `section` again when `section` hasn't changed  |
+| `pages`      | `string[]`                           | `[]`              | <Since v="unreleased" /> | The page ids a link can open                                          |
+| `state`      | `'ready'`, `'loading'` or `'failed'` | `'ready'`         | <Since v="unreleased" /> | Whether it is read, being read, or couldn't be                        |
+| `why`        | string                               | `''`              | <Since v="unreleased" /> | Why it couldn't be read                                               |
+| `level`      | `1` or `2`                           | `2`               | <Since v="unreleased" /> | Its title's heading level; sections go one level down                 |
+| `children`   | `ReactNode`                          | none              | <Since v="unreleased" /> | What the app draws in it, after the header                            |
+| `allowImage` | `(src: string) => boolean`           | none: no image    | <Since v="unreleased" /> | Which images its text may load                                        |
+| `onOpen`     | `(target: PageTarget) => void`       | none              | <Since v="unreleased" /> | Opens a page or a file; without it, links draw as text                |
+| `onOpenLink` | `(href: string) => void`             | none              | <Since v="unreleased" /> | Opens a link that leaves the app; without it, such links draw as text |
+| `words`      | `Partial<PageViewWords>`             | `PAGE_VIEW_WORDS` | <Since v="unreleased" /> | The words it shows                                                    |
 
 A `PageTarget` is `{ kind: 'page', id }` or `{ kind: 'file', path, line? }`.
 
 | Word        | Default                                                                                           |
 | ----------- | ------------------------------------------------------------------------------------------------- |
 | `trail`     | `Where this page sits`                                                                            |
+| `trailMark` | `›`, between the trail's steps                                                                    |
 | `loading`   | `Reading the page…`                                                                               |
 | `failed`    | `` (why) => `This page couldn’t be read: ${why}` ``                                               |
 | `changed`   | `` (count) => `${count} file has changed since.` `` or `` `${count} files have changed since.` `` |
@@ -243,10 +249,12 @@ text when the file is being read, couldn't be read, isn't there, is binary, is t
 is empty. A truncated file shows its start without highlighting or notes, and a file longer than `highlightUpTo`
 shows plain and says so. A note's lines round to whole lines and an end before its start swaps; a note whose lines
 are outside the file sits at the nearest line and says so. A Markdown file draws formatted, with a switch to its
-source. Its links to files, read from its own folder, and its `#L12` links open through `onOpenFile`; a link to a
-part of the file stays a link, and any other link draws as text. It loads no image unless `allowImage` allows it. Set
-`line`, and `end` for a range, to scroll to those lines and mark them; a line the file hasn't got says so. Change
-`request` to scroll there again.
+source. Its links to files, read from its own folder, and its `#L12` links open through `onOpenFile`; a link to one of
+its headings scrolls there; a link that leaves the app opens through `onOpenLink`. Any other link, and every link that
+has nothing to open it, draws as text, keeping its title as a tip: no link carries a real address. It loads no image
+unless `allowImage` allows it. Set `line`, and `end` for a range, to scroll to those lines and mark them; a line the
+file hasn't got, or one past what a truncated file loaded, says so, and a formatted file says to show the source to
+see it. Change `request` to scroll there again.
 
 ```tsx title="File.tsx"
 <SourceView
@@ -280,6 +288,7 @@ part of the file stays a link, and any other link draws as text. It loads no ima
 | `highlightUpTo`  | number                                                | `120000`            | <Since v="unreleased" /> | How many characters it highlights; a longer file shows plain            |
 | `allowImage`     | `(src: string) => boolean`                            | none: no image      | <Since v="unreleased" /> | Which images a formatted Markdown file may load                         |
 | `onOpenFile`     | `(path: string, line?: number, end?: number) => void` | none                | <Since v="unreleased" /> | Opens a file a Markdown link points to, at its line or range            |
+| `onOpenLink`     | `(href: string) => void`                              | none                | <Since v="unreleased" /> | Opens a link that leaves the app; without it, such links draw as text   |
 | `words`          | `Partial<SourceViewWords>`                            | `SOURCE_VIEW_WORDS` | <Since v="unreleased" /> | The words it shows                                                      |
 
 | Word            | Default                                                                                                                              |
@@ -300,6 +309,8 @@ part of the file stays a link, and any other link draws as text. It loads no ima
 | `formatted`     | `Show it formatted`                                                                                                                  |
 | `marked`        | `` (start, end) => `Marked: lines ${start} to ${end}, from here.` ``, or `Marked: line ${start}.` for one, which screen readers hear |
 | `noLine`        | `` (line) => `This file has no line ${line}, so nothing is marked.` ``                                                               |
+| `pastCut`       | `` (line) => `Line ${line} is past the part of this file that was loaded.` ``                                                        |
+| `inSource`      | `` (line) => `Show the source to see line ${line}.` ``                                                                               |
 | `unhighlighted` | `This file is too long to highlight, so it is shown plain.`                                                                          |
 | `moved`         | `The lines this note names are outside the file, so it sits at the nearest line.`                                                    |
 | `between`       | A middle dot between two spaces, between a note's title and its lines                                                                |

@@ -71,8 +71,8 @@ describe('SourceView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'the setup' }));
     expect(onOpenFile).toHaveBeenCalledWith('docs/setup.md', 4, 6);
     expect(screen.queryByRole('button', { name: 'the site' })).toBeNull();
-    expect([...container.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['#top']);
-    expect(container.querySelectorAll('[data-slot="source-view-link-text"]')).toHaveLength(2);
+    expect(container.querySelectorAll('a')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-slot="source-view-link-text"]')).toHaveLength(3);
     expect(container.querySelector('img')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Show the source' }));
     expect(onSourceChange).toHaveBeenCalledWith(true);
@@ -91,6 +91,67 @@ describe('SourceView', () => {
     expect(screen.queryByRole('button', { name: 'the setup' })).toBeNull();
     expect(container.querySelector('[data-slot="source-view-link-text"]')!.textContent).toBe('the setup');
     expect(container.querySelector('img')!.getAttribute('src')).toBe('https://example.com/logo.png');
+  });
+
+  it('gives no link a real address: headings scroll, lines open, the app opens the rest or they are text', () => {
+    const scrolled = vi.fn();
+    const before = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrolled;
+    const onOpenFile = vi.fn();
+    const onOpenLink = vi.fn();
+    const text = [
+      '# Basket',
+      '',
+      'See [usage](#usage), [line five](#L5), [admin](#/admin/delete), [the site](https://example.com) and [a term](# "What it means").',
+      '',
+      '## Usage',
+      '',
+      'Add a line.',
+    ].join('\n');
+    const { container, rerender } = render(
+      <SourceView path="docs/README.md" text={text} markdown onOpenFile={onOpenFile} />,
+    );
+    expect(container.querySelectorAll('a')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'admin' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'the site' })).toBeNull();
+    expect(container.querySelector('button[data-slot="source-view-link-text"]')!.textContent).toBe('a term');
+    fireEvent.click(screen.getByRole('button', { name: 'usage' }));
+    expect(scrolled.mock.contexts[0]).toBe(screen.getByRole('heading', { name: 'Usage' }));
+    fireEvent.click(screen.getByRole('button', { name: 'line five' }));
+    expect(onOpenFile).toHaveBeenLastCalledWith('docs/README.md', 5, undefined);
+    rerender(
+      <SourceView
+        path="docs/README.md"
+        text={text}
+        markdown
+        onOpenFile={onOpenFile}
+        onOpenLink={onOpenLink}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'the site' }));
+    expect(onOpenLink).toHaveBeenCalledWith('https://example.com/');
+    HTMLElement.prototype.scrollIntoView = before;
+  });
+
+  it('keeps its links, and the focus on one, when the app passes new callbacks', () => {
+    const text = 'Read [the setup](setup.md#L2).';
+    const { rerender } = render(
+      <SourceView path="docs/README.md" text={text} markdown onOpenFile={() => undefined} />,
+    );
+    const link = screen.getByRole('button', { name: 'the setup' });
+    link.focus();
+    const onOpenFile = vi.fn();
+    rerender(<SourceView path="docs/README.md" text={text} markdown onOpenFile={onOpenFile} />);
+    expect(document.activeElement).toBe(link);
+    fireEvent.click(link);
+    expect(onOpenFile).toHaveBeenCalledWith('docs/setup.md', 2, undefined);
+  });
+
+  it('says where a line is when it can’t be marked', () => {
+    const { rerender } = render(<SourceView path="docs/README.md" text={'# A\n\nB\n'} markdown line={3} />);
+    expect(screen.getByText('Show the source to see line 3.')).toBeTruthy();
+    rerender(<SourceView path="src/b.ts" text={TEXT} truncated line={9} />);
+    expect(screen.getByText('Line 9 is past the part of this file that was loaded.')).toBeTruthy();
   });
 
   it('marks a range, and says when the line asked for is not in the file', () => {

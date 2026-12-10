@@ -100,7 +100,7 @@ describe('PageView', () => {
       ],
     };
     const { container, rerender } = render(<PageView title="Basket" sections={[away]} />);
-    expect([...container.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['#top']);
+    expect(container.querySelectorAll('a')).toHaveLength(0);
     expect(container.querySelector('[data-slot="page-view-link-text"]')!.textContent).toBe('the site');
     expect(container.querySelector('img')).toBeNull();
     rerender(<PageView title="Basket" sections={[away]} allowImage={() => true} />);
@@ -115,5 +115,79 @@ describe('PageView', () => {
       />,
     );
     expect(screen.getByRole('region', { name: 'See also' })).toBeTruthy();
+  });
+
+  it('scrolls to a section a link names, and draws other fragments as text', () => {
+    const scrolled = vi.fn();
+    const before = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrolled;
+    const about = {
+      id: 'about',
+      heading: 'About',
+      blocks: [
+        {
+          kind: 'text' as const,
+          text: 'See [where to start](#where-to-start), [the start](#start), [line five](#L5) and [admin](#/admin/delete).',
+        },
+      ],
+    };
+    const { container } = render(
+      <PageView title="Basket" sections={[about, SECTION]} onOpen={() => undefined} />,
+    );
+    expect(container.querySelectorAll('a')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'line five' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'admin' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'where to start' }));
+    fireEvent.click(screen.getByRole('button', { name: 'the start' }));
+    const target = container.querySelectorAll('[data-slot="page-view-section"]')[1];
+    expect(scrolled.mock.contexts).toEqual([target, target]);
+    HTMLElement.prototype.scrollIntoView = before;
+  });
+
+  it('keeps its links and the focus on one when the app passes a new onOpen, and opens other links through onOpenLink', () => {
+    const away = {
+      id: 'away',
+      heading: 'Away',
+      blocks: [
+        {
+          kind: 'text' as const,
+          text: 'Read [`total.ts`](apps/web/total.ts) or [the site](https://example.com).',
+        },
+      ],
+    };
+    const { rerender } = render(
+      <PageView title="Basket" sections={[away]} onOpen={() => undefined} onOpenLink={() => undefined} />,
+    );
+    const link = screen.getByRole('button', { name: 'total.ts' });
+    link.focus();
+    const onOpen = vi.fn();
+    const onOpenLink = vi.fn();
+    rerender(<PageView title="Basket" sections={[{ ...away }]} onOpen={onOpen} onOpenLink={onOpenLink} />);
+    expect(document.activeElement).toBe(link);
+    fireEvent.click(link);
+    expect(onOpen).toHaveBeenCalledWith({ kind: 'file', path: 'apps/web/total.ts' });
+    fireEvent.click(screen.getByRole('button', { name: 'the site' }));
+    expect(onOpenLink).toHaveBeenCalledWith('https://example.com/');
+  });
+
+  it('scrolls to a section asked for before the sections arrive, and puts the trail mark in words', () => {
+    const scrolled = vi.fn();
+    const before = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrolled;
+    const trail = [{ label: 'Overview', page: 'overview' }, { label: 'Basket' }];
+    const { container, rerender } = render(<PageView title="Basket" trail={trail} section="start" />);
+    expect(scrolled).not.toHaveBeenCalled();
+    rerender(
+      <PageView
+        title="Basket"
+        trail={trail}
+        section="start"
+        sections={[SECTION]}
+        words={{ trailMark: '/' }}
+      />,
+    );
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('[data-slot="page-view-trail-mark"]')!.textContent).toBe('/');
+    HTMLElement.prototype.scrollIntoView = before;
   });
 });

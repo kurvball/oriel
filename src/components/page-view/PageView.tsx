@@ -1,6 +1,9 @@
 import { useId, useMemo, useRef, type ElementType, type ReactNode } from 'react';
 import type { Section } from '../../core/index.ts';
 import { HostProvider, type DrawLink, type Host } from '../../primitives/host.tsx';
+import { awayOf, described, fragmentOf, slugOf, Tipped, worded } from '../../primitives/links.tsx';
+import { OrielTip } from '../../primitives/popups.tsx';
+import { useLatest } from '../../primitives/useLatest.ts';
 import { useScrolledTo } from '../../primitives/useScrolledTo.ts';
 import { useWords } from '../../primitives/words.tsx';
 import { DocSection } from '../doc-section/index.ts';
@@ -28,6 +31,7 @@ export interface PageLinks {
 
 export interface PageViewWords {
   trail: string;
+  trailMark: string;
   loading: string;
   failed: (why: string) => string;
   changed: (count: number) => string;
@@ -37,6 +41,7 @@ export interface PageViewWords {
 
 export const PAGE_VIEW_WORDS: PageViewWords = {
   trail: 'Where this page sits',
+  trailMark: '›',
   loading: 'Reading the page…',
   failed: (why) => `This page couldn’t be read: ${why}`,
   changed: (count) => `${count} ${count === 1 ? 'file has' : 'files have'} changed since.`,
@@ -61,6 +66,7 @@ export interface PageViewProps {
   children?: ReactNode;
   allowImage?: (src: string) => boolean;
   onOpen?: (target: PageTarget) => void;
+  onOpenLink?: (href: string) => void;
   words?: Partial<PageViewWords>;
 }
 
@@ -69,10 +75,12 @@ const NO_IMAGES = (): boolean => false;
 function Trail({
   trail,
   label,
+  mark,
   onOpen,
 }: {
   trail: PageTrailStep[];
   label: string;
+  mark: string;
   onOpen?: (target: PageTarget) => void;
 }) {
   return (
@@ -82,7 +90,7 @@ function Trail({
           <li key={`${at}:${step.label}`} data-slot="page-view-trail-step" data-mono={step.mono || undefined}>
             {at > 0 && (
               <span data-slot="page-view-trail-mark" aria-hidden="true">
-                ›
+                {mark}
               </span>
             )}
             {step.page !== undefined && onOpen ? (
@@ -130,6 +138,7 @@ export function PageView({
   children,
   allowImage = NO_IMAGES,
   onOpen,
+  onOpenLink,
   words,
 }: PageViewProps) {
   const said = useWords('PageView', PAGE_VIEW_WORDS, words);
@@ -139,21 +148,61 @@ export function PageView({
     request,
     title,
   ]);
-  const known = useMemo(() => new Set(pages), [pages]);
+  const calls = useLatest({ onOpen, onOpenLink });
+  const opens = onOpen !== undefined;
+  const opensLinks = onOpenLink !== undefined;
+  const pagesKey = JSON.stringify(pages);
+  const known = useMemo(() => new Set<string>(JSON.parse(pagesKey) as string[]), [pagesKey]);
+  const sectionsKey = JSON.stringify(sections.map((each) => [each.id, each.heading]));
+  const anchors = useMemo(() => {
+    const found = new Map<string, string>();
+    for (const [id, heading] of JSON.parse(sectionsKey) as [string, string][]) {
+      if (!found.has(id)) found.set(id, id);
+      const slug = slugOf(heading);
+      if (!found.has(slug)) found.set(slug, id);
+    }
+    return found;
+  }, [sectionsKey]);
   const host = useMemo((): Partial<Host> => {
-    const drawLink: DrawLink = ({ href, children: label }) => {
+    const drawLink: DrawLink = ({ href, title: tip, children: label }) => {
+      const asButton = (open: () => void) => (
+        <Tipped title={tip}>
+          <button type="button" data-slot="page-view-link" onClick={open}>
+            {label}
+          </button>
+        </Tipped>
+      );
       const target = targetOf(href, known);
-      if (target === null && href.trim().startsWith('#')) return undefined;
-      if (target === null || !onOpen) return <span data-slot="page-view-link-text">{label}</span>;
-      return (
-        <button type="button" data-slot="page-view-link" onClick={() => onOpen(target)}>
-          {label}
-        </button>
+      const fragment = fragmentOf(href);
+      const anchor =
+        fragment === null ? undefined : (anchors.get(fragment) ?? anchors.get(fragment.toLowerCase()));
+      const away = awayOf(href);
+      if (target !== null && opens) return asButton(() => calls.current.onOpen?.(target));
+      if (target === null && anchor !== undefined)
+        return asButton(() => {
+          const element = held.current.get(anchor);
+          if (element && typeof element.scrollIntoView === 'function')
+            element.scrollIntoView({ block: 'start' });
+        });
+      if (target === null && away !== null && opensLinks)
+        return asButton(() => calls.current.onOpenLink?.(away));
+      return described(tip) && worded(label) ? (
+        <OrielTip content={tip} look="note">
+          <button type="button" data-slot="page-view-link-text">
+            {label}
+          </button>
+        </OrielTip>
+      ) : (
+        <span data-slot="page-view-link-text">{label}</span>
       );
     };
-    if (!onOpen) return { drawLink, allowImage };
-    return { drawLink, allowImage, openFile: (path, line) => onOpen({ kind: 'file', path, line }) };
-  }, [known, onOpen, allowImage]);
+    if (!opens) return { drawLink, allowImage };
+    return {
+      drawLink,
+      allowImage,
+      openFile: (path, line) => calls.current.onOpen?.({ kind: 'file', path, line }),
+    };
+  }, [known, anchors, opens, opensLinks, allowImage, calls]);
   const Title = `h${level}` as ElementType;
   const Heading = `h${level + 1}` as ElementType;
   return (
@@ -165,7 +214,9 @@ export function PageView({
         aria-busy={state === 'loading' || undefined}
       >
         <header data-slot="page-view-header">
-          {trail.length > 0 && <Trail trail={trail} label={said.trail} onOpen={onOpen} />}
+          {trail.length > 0 && (
+            <Trail trail={trail} label={said.trail} mark={said.trailMark} onOpen={onOpen} />
+          )}
           <Title data-slot="page-view-title" id={titleId}>
             {title}
           </Title>

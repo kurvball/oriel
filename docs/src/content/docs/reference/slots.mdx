@@ -1082,7 +1082,7 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `node-map-zoom-out`     | `button`  | Zoom out                                                                                                                                                                  |
 | `node-map-zoom-in`      | `button`  | Zoom in                                                                                                                                                                   |
 | `node-map-fit`          | `button`  | Fit                                                                                                                                                                       |
-| `node-map-status`       | `div`     | The card in focus and what it is about, or how to move, for the eye only: screen readers hear the hint and each card's description                                        |
+| `node-map-status`       | `div`     | The card in focus and what it is about, or how to move, for the eye only and inert: screen readers hear the hint and each card's description                              |
 | `node-map-status-title` | `span`    | The card's title                                                                                                                                                          |
 | `node-map-status-about` | `span`    | What it is about                                                                                                                                                          |
 | `node-map-hint`         | `p`       | How to move, hidden, which describes the map                                                                                                                              |
@@ -1128,31 +1128,31 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 
 <Since v="unreleased" />
 
-| Slot                      | Element      | What it holds                                                                 |
-| ------------------------- | ------------ | ----------------------------------------------------------------------------- |
-| `page-view`               | `article`    | The page, named by its title. `data-state`: `ready`, `loading` or `failed`.   |
-| `page-view-header`        | `header`     | Its trail, title, summary, facts and what changed since                       |
-| `page-view-trail`         | `nav`        | Where the page sits                                                           |
-| `page-view-trail-steps`   | `ol`         | The steps                                                                     |
-| `page-view-trail-step`    | `li`         | One step. `data-mono` when it is a path.                                      |
-| `page-view-trail-mark`    | `span`       | The mark between steps, hidden from screen readers                            |
-| `page-view-trail-label`   | `span`       | A step that opens nothing                                                     |
-| `page-view-link`          | `button`     | A link to a page or a file, in the trail, the text and the link groups        |
-| `page-view-link-text`     | `span`       | A link that opens nothing, or that leads outside the app, as text             |
-| `page-view-title`         | `h1` or `h2` | The title                                                                     |
-| `page-view-summary`       | `div`        | The summary                                                                   |
-| `page-view-facts`         | `p`          | The facts                                                                     |
-| `page-view-fact`          | `span`       | One fact                                                                      |
-| `page-view-changed`       | `details`    | The files that changed since, or a `p` when none did                          |
-| `page-view-changed-count` | `summary`    | How many                                                                      |
-| `page-view-state`         | `p`          | What it says while reading, a polite status, or why the page couldn't be read |
-| `page-view-links`         | `section`    | One group of links to other pages                                             |
-| `page-view-links-heading` | `h2` or `h3` | Its heading                                                                   |
-| `page-view-links-list`    | `ul`         | Its pages                                                                     |
-| `page-view-links-item`    | `li`         | One page                                                                      |
-| `page-view-links-name`    | `span`       | Its name, when nothing opens it                                               |
-| `page-view-section`       | `div`        | One section, a `DocSection`, which the page scrolls to                        |
-| `page-view-note`          | `p`          | What a model wrote, and how to read it                                        |
+| Slot                      | Element                            | What it holds                                                                                                                             |
+| ------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `page-view`               | `article`                          | The page, named by its title. `data-state`: `ready`, `loading` or `failed`.                                                               |
+| `page-view-header`        | `header`                           | Its trail, title, summary, facts and what changed since                                                                                   |
+| `page-view-trail`         | `nav`                              | Where the page sits                                                                                                                       |
+| `page-view-trail-steps`   | `ol`                               | The steps                                                                                                                                 |
+| `page-view-trail-step`    | `li`                               | One step. `data-mono` when it is a path.                                                                                                  |
+| `page-view-trail-mark`    | `span`                             | The mark between steps, hidden from screen readers                                                                                        |
+| `page-view-trail-label`   | `span`                             | A step that opens nothing                                                                                                                 |
+| `page-view-link`          | `button`                           | A link to a page, a file, one of its sections, or, with `onOpenLink`, a place outside the app, in the trail, the text and the link groups |
+| `page-view-link-text`     | `span`, or a `button` with its tip | A link with nothing to open it, as text; a titled one keeps its tip                                                                       |
+| `page-view-title`         | `h1` or `h2`                       | The title                                                                                                                                 |
+| `page-view-summary`       | `div`                              | The summary                                                                                                                               |
+| `page-view-facts`         | `p`                                | The facts                                                                                                                                 |
+| `page-view-fact`          | `span`                             | One fact                                                                                                                                  |
+| `page-view-changed`       | `details`                          | The files that changed since, or a `p` when none did                                                                                      |
+| `page-view-changed-count` | `summary`                          | How many                                                                                                                                  |
+| `page-view-state`         | `p`                                | What it says while reading, a polite status, or why the page couldn't be read                                                             |
+| `page-view-links`         | `section`                          | One group of links to other pages                                                                                                         |
+| `page-view-links-heading` | `h2` or `h3`                       | Its heading                                                                                                                               |
+| `page-view-links-list`    | `ul`                               | Its pages                                                                                                                                 |
+| `page-view-links-item`    | `li`                               | One page                                                                                                                                  |
+| `page-view-links-name`    | `span`                             | Its name, when nothing opens it                                                                                                           |
+| `page-view-section`       | `div`                              | One section, a `DocSection`, which the page scrolls to                                                                                    |
+| `page-view-note`          | `p`                                | What a model wrote, and how to read it                                                                                                    |
 
 ## `FileTree`
 
@@ -1172,29 +1172,29 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 
 <Since v="unreleased" />
 
-| Slot                        | Element  | What it holds                                                                                                                             |
-| --------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `source-view`               | `div`    | The file. `data-state`: `text`, `loading`, `failed`, `missing`, `binary`, `large` or `withheld`.                                          |
-| `source-view-about`         | `div`    | Its summary, what changed, what it can't show, and the switch                                                                             |
-| `source-view-summary`       | `div`    | The summary                                                                                                                               |
-| `source-view-changed`       | `p`      | That the file changed since its notes were written                                                                                        |
-| `source-view-truncated`     | `p`      | That only its start is shown                                                                                                              |
-| `source-view-unhighlighted` | `p`      | That the file is too long to highlight                                                                                                    |
-| `source-view-no-line`       | `p`      | That the line asked for isn't in the file                                                                                                 |
-| `source-view-switch`        | `button` | Show the source, or Show it formatted                                                                                                     |
-| `source-view-state`         | `p`      | What it says instead of the text                                                                                                          |
-| `source-view-code`          | `div`    | The text, a region that takes focus and scrolls                                                                                           |
-| `source-view-line`          | `div`    | One line. `data-marked` on the lines asked for, the first of which names them for screen readers, and `data-noted` inside a note's lines. |
-| `source-view-number`        | `span`   | Its number, hidden from screen readers                                                                                                    |
-| `source-view-text`          | `code`   | Its text, with token classes                                                                                                              |
-| `source-view-note`          | `div`    | A note pinned after the first line it covers, named for what it describes. `data-moved` when its lines were outside the file.             |
-| `source-view-note-head`     | `span`   | Its title and lines                                                                                                                       |
-| `source-view-note-title`    | `span`   | Its title                                                                                                                                 |
-| `source-view-note-lines`    | `span`   | The lines it covers                                                                                                                       |
-| `source-view-note-moved`    | `p`      | That its lines were outside the file, so it sits at the nearest line                                                                      |
-| `source-view-formatted`     | `div`    | A Markdown file, formatted                                                                                                                |
-| `source-view-link`          | `button` | A link in it to another file                                                                                                              |
-| `source-view-link-text`     | `span`   | A link that opens nothing, or that leads outside the app, as text                                                                         |
+| Slot                        | Element                            | What it holds                                                                                                                             |
+| --------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `source-view`               | `div`                              | The file. `data-state`: `text`, `loading`, `failed`, `missing`, `binary`, `large` or `withheld`.                                          |
+| `source-view-about`         | `div`                              | Its summary, what changed, what it can't show, and the switch                                                                             |
+| `source-view-summary`       | `div`                              | The summary                                                                                                                               |
+| `source-view-changed`       | `p`                                | That the file changed since its notes were written                                                                                        |
+| `source-view-truncated`     | `p`                                | That only its start is shown                                                                                                              |
+| `source-view-unhighlighted` | `p`                                | That the file is too long to highlight                                                                                                    |
+| `source-view-no-line`       | `p`                                | That the line asked for isn't in the file, is past what was loaded, or shows only in the source                                           |
+| `source-view-switch`        | `button`                           | Show the source, or Show it formatted                                                                                                     |
+| `source-view-state`         | `p`                                | What it says instead of the text                                                                                                          |
+| `source-view-code`          | `div`                              | The text, a region that takes focus and scrolls                                                                                           |
+| `source-view-line`          | `div`                              | One line. `data-marked` on the lines asked for, the first of which names them for screen readers, and `data-noted` inside a note's lines. |
+| `source-view-number`        | `span`                             | Its number, hidden from screen readers                                                                                                    |
+| `source-view-text`          | `code`                             | Its text, with token classes                                                                                                              |
+| `source-view-note`          | `div`                              | A note pinned after the first line it covers, named for what it describes. `data-moved` when its lines were outside the file.             |
+| `source-view-note-head`     | `span`                             | Its title and lines                                                                                                                       |
+| `source-view-note-title`    | `span`                             | Its title                                                                                                                                 |
+| `source-view-note-lines`    | `span`                             | The lines it covers                                                                                                                       |
+| `source-view-note-moved`    | `p`                                | That its lines were outside the file, so it sits at the nearest line                                                                      |
+| `source-view-formatted`     | `div`                              | A Markdown file, formatted                                                                                                                |
+| `source-view-link`          | `button`                           | A link in it to a file, a line, one of its headings, or, with `onOpenLink`, a place outside the app                                       |
+| `source-view-link-text`     | `span`, or a `button` with its tip | A link with nothing to open it, as text; a titled one keeps its tip                                                                       |
 
 ## `FilePath`
 

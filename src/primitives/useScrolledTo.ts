@@ -21,9 +21,9 @@ export function useScrolledTo(
   });
   useLayoutEffect(() => {
     if (key === last.current.key && same(again, last.current.again)) return;
+    const element = key === undefined ? undefined : latest.current(key);
+    if (key !== undefined && !element) return;
     last.current = { key, again };
-    if (key === undefined) return;
-    const element = latest.current(key);
     if (element && typeof element.scrollIntoView === 'function') element.scrollIntoView({ block });
   });
 }
