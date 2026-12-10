@@ -97,6 +97,23 @@ export function openedToRead(layout: Size, width: number, bounds: Bounds): { siz
   return { size: { width, height }, view: { scale: READABLE, x: padding, y: padding } };
 }
 
+export function openedToFit(layout: Size, width: number, bounds: Bounds): { size: Size; view: View } {
+  const size = { width, height: canvasHeight(layout, width, bounds) };
+  return { size, view: fitView(layout, size) };
+}
+
+export function nearestCard(rects: ReadonlyMap<string, Rect>, near: Rect | undefined): string | undefined {
+  if (near === undefined) return undefined;
+  const origin = centre(near);
+  let best: { id: string; distance: number } | undefined;
+  for (const [id, rect] of rects) {
+    const point = centre(rect);
+    const distance = Math.hypot(point.x - origin.x, point.y - origin.y);
+    if (best === undefined || distance < best.distance) best = { id, distance };
+  }
+  return best?.id;
+}
+
 export function zoomView(view: View, factor: number, anchor: Point, fitted = view.scale): View {
   const floor = Math.min(MIN_SCALE, fitted, view.scale);
   const scale = Math.max(floor, Math.min(MAX_SCALE, view.scale * factor));

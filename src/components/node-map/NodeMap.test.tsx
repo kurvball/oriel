@@ -1,28 +1,55 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkStories, type StoryModule } from '../../../test/stories.tsx';
-import { layoutOf, pathBetween, stackOf } from './layout.ts';
+import { cleanNodes, columnCount, layoutOf, linksOf, pathBetween, stackOf } from './layout.ts';
 import { NodeMap } from './NodeMap.tsx';
 import * as stories from './NodeMap.stories.tsx';
-import { fitWidth, nextCard, openedToRead, revealIn, zoomView } from './view.ts';
+import { fitWidth, nearestCard, nextCard, openedToRead, revealIn, zoomView } from './view.ts';
 
 const node = (id: string, column: number, more: object = {}) => ({ id, title: id, column, ...more });
+
+const sceneOf = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>('[data-slot="node-map-scene"]')!;
+
+const measured = (width: number) =>
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      told: (entries: { contentRect: { width: number } }[]) => void;
+      constructor(told: (entries: { contentRect: { width: number } }[]) => void) {
+        this.told = told;
+      }
+      observe() {
+        this.told([{ contentRect: { width } }]);
+      }
+      disconnect() {}
+    },
+  );
+
+const GRID = Array.from({ length: 6 }, (_, column) =>
+  Array.from({ length: 4 }, (_, row) => node(`n${column}-${row}`, column)),
+).flat();
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('NodeMap', () => {
   it('passes axe and the gate rule in every story', async () => {
     await checkStories(stories as unknown as StoryModule);
   });
 
-  it('lays cards out in columns, and folds a long column into a stack', () => {
+  it('lays cards out in columns, and folds a long column into a stack that folds back', () => {
     const many = Array.from({ length: 12 }, (_, at) => node(`file-${at}`, 1));
     const layout = layoutOf([node('a', 0), ...many], [{ from: 'a', to: 'file-11' }], [], new Set(), 9);
     expect(layout.cards.filter((card) => card.node?.column === 1)).toHaveLength(7);
     const stack = layout.cards.find((card) => card.id === stackOf('1'));
     expect(stack?.stack?.hidden).toHaveLength(5);
-    expect(layout.lines.map((line) => line.id)).toEqual([`a->${stackOf('1')}`]);
+    expect(layout.lines.map((line) => [line.from, line.to])).toEqual([['a', stackOf('1')]]);
     expect([layout.cards[0]!.x, layout.cards[1]!.x]).toEqual([16, 308]);
     const opened = layoutOf([node('a', 0), ...many], [], [], new Set(['1']), 9);
     expect(opened.cards.filter((card) => card.node?.column === 1)).toHaveLength(12);
+    expect(opened.cards.find((card) => card.id === stackOf('1'))?.stack).toMatchObject({ opened: true });
   });
 
   it('places nodes by their row, and joins lines to a framed column', () => {
@@ -37,7 +64,7 @@ describe('NodeMap', () => {
       9,
     );
     expect(layout.cards.find((card) => card.id === 'deep')?.y).toBe(34 + 3 * 68);
-    expect(layout.frames[0]).toMatchObject({ id: 'area', x: 300, y: 26 });
+    expect(layout.frames[0]).toMatchObject({ x: 300, y: 26 });
     expect(layout.lines).toHaveLength(1);
     expect(layout.lines[0]!.weight).toBe(5);
     expect(pathBetween({ x: 0, y: 0, width: 10, height: 10 }, { x: 40, y: 0, width: 10, height: 10 })).toBe(
@@ -45,7 +72,45 @@ describe('NodeMap', () => {
     );
   });
 
-  it('fits, zooms about a point, and reveals a card out of view', () => {
+  it('keeps a node whose id is a number apart from an unnamed framed column', () => {
+    const layout = layoutOf(
+      [node('0', 0), node('1', 1), node('2', 1)],
+      [{ from: '0', to: '1' }],
+      [{}, { framed: true }],
+      new Set(),
+      9,
+    );
+    expect(layout.lines.map((line) => [line.from, line.to])).toEqual([['0', '1']]);
+  });
+
+  it('takes bad columns, rows, weights and repeated ids without throwing', () => {
+    const clean = cleanNodes([
+      node('a', 1.7),
+      node('b', Number.NaN, { row: -2 }),
+      node('a', 4),
+      node('c', -3, { row: 2.5 }),
+    ]);
+    expect(clean.map((each) => [each.id, each.column, each.row])).toEqual([
+      ['a', 1, undefined],
+      ['b', 0, 0],
+      ['c', 0, 2],
+    ]);
+    const layout = layoutOf(clean, [{ from: 'a', to: 'b', weight: Number.NaN }], [], new Set(), 9);
+    expect(layout.lines[0]!.weight).toBe(1);
+    const huge = Array.from({ length: 200_000 }, (_, at) => node(`n${at}`, at % 7));
+    expect(columnCount(cleanNodes(huge), [])).toBe(7);
+    const { links } = linksOf(
+      clean,
+      [
+        { from: 'a', to: 'ghost' },
+        { from: 'a', to: 'b' },
+      ],
+      [],
+    );
+    expect(links.get('a')).toEqual({ to: ['b'], from: [] });
+  });
+
+  it('fits, zooms about a point, reveals a card out of view, and finds the nearest card', () => {
     expect(fitWidth({ width: 600, height: 200 }, { width: 400, height: 300 }).scale).toBeCloseTo(0.6133, 3);
     const opened = openedToRead({ width: 1200, height: 300 }, 400, { min: 220, max: 520 });
     expect(opened.view.scale).toBe(0.85);
@@ -64,9 +129,10 @@ describe('NodeMap', () => {
     expect(nextCard(rects, 'a', 'right')).toBe('b');
     expect(nextCard(rects, 'a', 'down')).toBe('c');
     expect(nextCard(rects, 'a', 'left')).toBeNull();
+    expect(nearestCard(rects, { x: 90, y: 5, width: 10, height: 10 })).toBe('b');
   });
 
-  it('places each card through the object model, and opens one on Enter or a click', () => {
+  it('places each card through the object model, opens one on a click, and keeps one tab stop', () => {
     const onOpen = vi.fn();
     render(<NodeMap nodes={[node('a', 0), node('b', 1)]} edges={[{ from: 'a', to: 'b' }]} onOpen={onOpen} />);
     const a = screen.getByRole('button', { name: 'a' });
@@ -76,65 +142,125 @@ describe('NodeMap', () => {
       '220px',
       '56px',
     ]);
+    expect([a.tabIndex, screen.getByRole('button', { name: 'b' }).tabIndex]).toEqual([0, -1]);
     fireEvent.click(screen.getByRole('button', { name: 'b' }));
     expect(onOpen).toHaveBeenCalledWith('b');
   });
 
-  it('moves between cards with the arrow keys, and says what the card in focus is', () => {
-    render(
+  it('opens a card cut off at the edge on a click, and moves the map only for the keyboard', () => {
+    measured(704);
+    const onOpen = vi.fn();
+    const { container } = render(<NodeMap nodes={GRID} onOpen={onOpen} />);
+    const before = sceneOf(container).style.transform;
+    const cut = screen.getByRole('button', { name: 'n2-0' });
+    fireEvent.pointerDown(cut);
+    act(() => cut.focus());
+    fireEvent.click(cut);
+    expect(onOpen).toHaveBeenCalledWith('n2-0');
+    expect(sceneOf(container).style.transform).toBe(before);
+    act(() => screen.getByRole('button', { name: 'n5-0' }).focus());
+    expect(sceneOf(container).style.transform).not.toBe(before);
+  });
+
+  it('describes each card by what it is about and what it connects to, and the map by its keys', () => {
+    const { container } = render(
       <NodeMap
         nodes={[node('a', 0, { about: 'The **first** one' }), node('b', 1), node('c', 1)]}
         edges={[{ from: 'a', to: 'b' }]}
       />,
     );
     const a = screen.getByRole('button', { name: 'a' });
+    const description = document.getElementById(a.getAttribute('aria-describedby')!)!;
+    expect(description.textContent).toBe('The first one Leads to b');
+    const group = screen.getByRole('group', { name: 'Map' });
+    expect(document.getElementById(group.getAttribute('aria-describedby')!)!.textContent).toContain(
+      'Arrow keys move',
+    );
     act(() => a.focus());
-    expect(screen.getByRole('status').textContent).toBe('a · The first one');
+    const status = container.querySelector('[data-slot="node-map-status"]')!;
+    expect([status.getAttribute('aria-hidden'), status.textContent]).toEqual(['true', 'a · The first one']);
     expect(screen.getByRole('button', { name: 'c' }).hasAttribute('data-apart')).toBe(true);
-    expect(screen.getByRole('button', { name: 'b' }).hasAttribute('data-apart')).toBe(false);
     fireEvent.keyDown(a, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'b' }));
   });
 
-  it('draws only the lines of the card in focus when asked to', () => {
-    const { container, rerender } = render(
-      <NodeMap
-        nodes={[node('a', 0), node('b', 1), node('c', 1)]}
-        edges={[
-          { from: 'a', to: 'b' },
-          { from: 'a', to: 'c' },
-        ]}
-        lines="near"
-      />,
+  it('lets the keyboard win over a resting pointer until the pointer moves', () => {
+    const { container } = render(
+      <NodeMap nodes={[node('a', 0), node('b', 1), node('c', 1)]} edges={[{ from: 'a', to: 'b' }]} />,
     );
-    expect(container.querySelectorAll('[data-slot="node-map-line"]')).toHaveLength(0);
-    rerender(
-      <NodeMap
-        nodes={[node('a', 0), node('b', 1), node('c', 1)]}
-        edges={[
-          { from: 'a', to: 'b' },
-          { from: 'a', to: 'c' },
-        ]}
-        lines="near"
-        focused="b"
-      />,
-    );
-    expect(container.querySelectorAll('[data-slot="node-map-line"][data-near]')).toHaveLength(1);
+    const canvas = container.querySelector('[data-slot="node-map-canvas"]')!;
+    const c = screen.getByRole('button', { name: 'c' });
+    fireEvent.pointerMove(canvas);
+    fireEvent.pointerEnter(c);
+    expect(c.hasAttribute('data-on')).toBe(true);
+    const a = screen.getByRole('button', { name: 'a' });
+    act(() => a.focus());
+    fireEvent.keyDown(a, { key: 'ArrowRight' });
+    expect(screen.getByRole('button', { name: 'b' }).hasAttribute('data-on')).toBe(true);
+    expect(c.hasAttribute('data-on')).toBe(false);
   });
 
-  it('opens a stack in place, and puts focus on the first card it held', () => {
+  it('draws only the lines of the card in focus when asked to, and takes null for nothing in focus', () => {
+    const edges = [
+      { from: 'a', to: 'b' },
+      { from: 'a', to: 'c' },
+    ];
+    const nodes = [node('a', 0), node('b', 1), node('c', 1)];
+    const { container, rerender } = render(<NodeMap nodes={nodes} edges={edges} lines="near" />);
+    expect(container.querySelectorAll('[data-slot="node-map-line"]')).toHaveLength(0);
+    rerender(<NodeMap nodes={nodes} edges={edges} lines="near" focused="b" />);
+    expect(container.querySelectorAll('[data-slot="node-map-line"][data-near]')).toHaveLength(1);
+    act(() => screen.getByRole('button', { name: 'c' }).focus());
+    rerender(<NodeMap nodes={nodes} edges={edges} lines="near" focused={null} />);
+    expect(container.querySelectorAll('[data-slot="node-map-line"]')).toHaveLength(0);
+  });
+
+  it('brings a card held in focus from outside into view when it mounts', () => {
+    measured(704);
+    const plain = render(<NodeMap nodes={GRID} />);
+    const before = sceneOf(plain.container).style.transform;
+    plain.unmount();
+    const { container } = render(<NodeMap nodes={GRID} focused="n5-3" />);
+    expect(sceneOf(container).style.transform).not.toBe(before);
+  });
+
+  it('opens a stack in place, keeps the view, puts focus on the first card it held, and folds it back', () => {
     const onOpenedChange = vi.fn();
     const many = Array.from({ length: 10 }, (_, at) => node(`file-${at}`, 0));
-    render(<NodeMap nodes={many} onOpenedChange={onOpenedChange} />);
+    const { container } = render(<NodeMap nodes={many} onOpenedChange={onOpenedChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    const zoomed = sceneOf(container).style.transform;
     fireEvent.click(screen.getByRole('button', { name: '3 more Show them all' }));
-    expect(onOpenedChange).toHaveBeenCalledWith(['0']);
+    expect(onOpenedChange).toHaveBeenLastCalledWith(['0']);
     expect(screen.getAllByRole('button', { name: /^file-/ })).toHaveLength(10);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'file-7' }));
+    expect(sceneOf(container).style.transform).toBe(zoomed);
+    fireEvent.click(screen.getByRole('button', { name: 'Show fewer' }));
+    expect(onOpenedChange).toHaveBeenLastCalledWith([]);
+    expect(screen.getAllByRole('button', { name: /^file-/ })).toHaveLength(7);
+  });
+
+  it('forgets a stack it was asked to open when the app holds it shut', () => {
+    const many = Array.from({ length: 10 }, (_, at) => node(`file-${at}`, 0));
+    const { rerender } = render(<NodeMap nodes={many} opened={[]} onOpenedChange={() => undefined} />);
+    const stack = screen.getByRole('button', { name: '3 more Show them all' });
+    act(() => stack.focus());
+    fireEvent.click(stack);
+    expect(screen.getAllByRole('button', { name: /^file-/ })).toHaveLength(7);
+    rerender(<NodeMap nodes={many} opened={['0']} onOpenedChange={() => undefined} />);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Show fewer' }));
+  });
+
+  it('moves focus to the nearest card when the card in focus goes away', () => {
+    const { rerender } = render(<NodeMap nodes={[node('a', 0), node('b', 1)]} />);
+    act(() => screen.getByRole('button', { name: 'b' }).focus());
+    rerender(<NodeMap nodes={[node('a', 0)]} />);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'a' }));
   });
 
   it('zooms with its buttons and the keys, and keeps the view on the object model', () => {
     const { container } = render(<NodeMap nodes={[node('a', 0)]} />);
-    const scene = container.querySelector<HTMLElement>('[data-slot="node-map-scene"]')!;
+    const scene = sceneOf(container);
     expect(scene.style.transform).toMatch(/^translate\(0px(, 0px)?\) scale\(1\)$/);
     fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
     expect(scene.style.transform).toContain('scale(1.25)');
@@ -142,18 +268,21 @@ describe('NodeMap', () => {
     expect(scene.style.transform).toMatch(/^translate\(0px(, 0px)?\) scale\(1\)$/);
   });
 
-  it('lists the nodes when asked, or when there are too many to draw', () => {
+  it('lists the nodes when asked, or when there are too many to draw, and leaves out lines to nothing', () => {
     const { rerender } = render(
       <NodeMap
         nodes={[node('a', 0), node('b', 1)]}
-        edges={[{ from: 'a', to: 'b' }]}
+        edges={[
+          { from: 'a', to: 'b' },
+          { from: 'a', to: 'ghost' },
+        ]}
         columns={[{ title: 'Start' }]}
         layout="list"
         onOpen={() => undefined}
       />,
     );
     expect(screen.getByRole('heading', { name: 'Start' })).toBeTruthy();
-    expect(screen.getByText('Leads to')).toBeTruthy();
+    expect(screen.getByText('Leads to').textContent).toBe('Leads to b');
     rerender(<NodeMap nodes={[node('a', 0), node('b', 1)]} most={1} />);
     expect(screen.getByText('2 cards are too many to draw, so they are listed.')).toBeTruthy();
     rerender(<NodeMap nodes={[]} />);

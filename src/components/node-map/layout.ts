@@ -33,7 +33,7 @@ export interface Rect {
 export interface MapCard extends Rect {
   id: string;
   node?: MapNode;
-  stack?: { key: string; hidden: string[] };
+  stack?: { key: string; hidden: string[]; opened?: boolean };
 }
 
 export interface MapLine {
@@ -71,7 +71,69 @@ const PAD = 16;
 const BOW = 36;
 const FRAME = 8;
 
-export const stackOf = (key: string): string => `stack:${key}`;
+export interface MapName {
+  title: string;
+  node: boolean;
+}
+
+export interface MapLinks {
+  to: string[];
+  from: string[];
+}
+
+export const stackOf = (key: string): string => `\u0000stack:${key}`;
+
+const frameOf = (key: string): string => `\u0000frame:${key}`;
+
+const whole = (value: number | undefined): number | undefined =>
+  value !== undefined && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : undefined;
+
+const weightOf = (edge: MapEdge): number =>
+  edge.weight !== undefined && Number.isFinite(edge.weight) && edge.weight > 0 ? edge.weight : 1;
+
+export function cleanNodes(nodes: MapNode[]): MapNode[] {
+  const seen = new Set<string>();
+  const clean: MapNode[] = [];
+  for (const node of nodes) {
+    if (seen.has(node.id)) continue;
+    seen.add(node.id);
+    clean.push({ ...node, column: whole(node.column) ?? 0, row: whole(node.row) });
+  }
+  return clean;
+}
+
+export function columnCount(nodes: MapNode[], columns: MapColumn[]): number {
+  let count = Math.max(columns.length, 1);
+  for (const node of nodes) count = Math.max(count, node.column + 1);
+  return count;
+}
+
+export function linksOf(
+  nodes: MapNode[],
+  edges: MapEdge[],
+  columns: MapColumn[],
+): { names: Map<string, MapName>; links: Map<string, MapLinks> } {
+  const names = new Map<string, MapName>();
+  for (const column of columns)
+    if (column.id && column.title) names.set(column.id, { title: column.title, node: false });
+  for (const node of nodes) names.set(node.id, { title: node.title, node: true });
+  const sets = new Map<string, { to: Set<string>; from: Set<string> }>();
+  const entry = (id: string) => {
+    const known = sets.get(id);
+    if (known) return known;
+    const made = { to: new Set<string>(), from: new Set<string>() };
+    sets.set(id, made);
+    return made;
+  };
+  for (const edge of [...edges].sort((a, b) => weightOf(b) - weightOf(a))) {
+    if (edge.from === edge.to || !names.has(edge.from) || !names.has(edge.to)) continue;
+    entry(edge.from).to.add(edge.to);
+    entry(edge.to).from.add(edge.from);
+  }
+  const links = new Map<string, MapLinks>();
+  for (const [id, set] of sets) links.set(id, { to: [...set.to], from: [...set.from] });
+  return { names, links };
+}
 
 const columnX = (index: number): number => PAD + index * (CARD.width + BETWEEN);
 
@@ -98,11 +160,15 @@ interface Slot {
 function slotsOf(column: MapNode[], key: string, opened: ReadonlySet<string>, fold: number): Slot[] {
   const rowed = column.some((node) => node.row !== undefined);
   if (rowed) return column.map((node, at) => ({ card: { id: node.id, node }, row: node.row ?? at }));
-  const shown = column.length > fold && !opened.has(key) ? Math.max(1, fold - 2) : column.length;
+  const folds = column.length > fold;
+  const shown = folds && !opened.has(key) ? Math.max(1, fold - 2) : column.length;
   const slots: Slot[] = column.slice(0, shown).map((node, row) => ({ card: { id: node.id, node }, row }));
-  if (shown < column.length)
+  if (folds)
     slots.push({
-      card: { id: stackOf(key), stack: { key, hidden: column.slice(shown).map((node) => node.id) } },
+      card: {
+        id: stackOf(key),
+        stack: { key, hidden: column.slice(shown).map((node) => node.id), opened: shown === column.length },
+      },
       row: shown,
     });
   return slots;
@@ -110,12 +176,13 @@ function slotsOf(column: MapNode[], key: string, opened: ReadonlySet<string>, fo
 
 function linesOf(edges: MapEdge[], owner: ReadonlyMap<string, string>, rects: ReadonlyMap<string, Rect>) {
   const merged = new Map<string, { from: string; to: string; weight: number }>();
+  const resolve = (id: string) => (rects.has(id) ? id : owner.get(id));
   for (const edge of edges) {
-    const from = owner.get(edge.from) ?? edge.from;
-    const to = owner.get(edge.to) ?? edge.to;
-    if (from === to || !rects.has(from) || !rects.has(to)) continue;
-    const id = `${from}->${to}`;
-    merged.set(id, { from, to, weight: (merged.get(id)?.weight ?? 0) + (edge.weight ?? 1) });
+    const from = resolve(edge.from);
+    const to = resolve(edge.to);
+    if (from === undefined || to === undefined || from === to) continue;
+    const id = JSON.stringify([from, to]);
+    merged.set(id, { from, to, weight: (merged.get(id)?.weight ?? 0) + weightOf(edge) });
   }
   return [...merged].map(([id, line]) => ({
     id,
@@ -131,11 +198,12 @@ export function layoutOf(
   opened: ReadonlySet<string>,
   fold: number,
 ): MapLayout {
-  const count = Math.max(columns.length, ...nodes.map((node) => node.column + 1), 1);
+  const clean = cleanNodes(nodes);
+  const count = columnCount(clean, columns);
   const keyOf = (index: number) => columns[index]?.id ?? String(index);
   const top = columns.some((column) => column.title) ? TITLED : PAD;
   const grouped: MapNode[][] = Array.from({ length: count }, () => []);
-  for (const node of nodes) grouped[Math.max(0, node.column)]!.push(node);
+  for (const node of clean) grouped[node.column]!.push(node);
   const cards: MapCard[] = [];
   const owner = new Map<string, string>();
   const frames: MapFrame[] = [];
@@ -146,9 +214,13 @@ export function layoutOf(
       for (const hidden of card.stack?.hidden ?? []) owner.set(hidden, card.id);
     }
     if (columns[index]?.framed) {
-      const rows = Math.max(1, ...slots.map((slot) => slot.row + 1));
+      let rows = 1;
+      for (const slot of slots) rows = Math.max(rows, slot.row + 1);
+      const id = frameOf(keyOf(index));
+      const named = columns[index]?.id;
+      if (named !== undefined) owner.set(named, id);
       frames.push({
-        id: keyOf(index),
+        id,
         x: columnX(index) - FRAME,
         y: top - FRAME,
         width: CARD.width + FRAME * 2,
@@ -156,8 +228,9 @@ export function layoutOf(
       });
     }
   });
-  const rects = new Map<string, Rect>([...cards, ...frames].map((rect) => [rect.id, rect]));
-  const bottom = Math.max(top + CARD.height, ...[...cards, ...frames].map((rect) => rect.y + rect.height));
+  const rects = new Map<string, Rect>([...frames, ...cards].map((rect) => [rect.id, rect]));
+  let bottom = top + CARD.height;
+  for (const rect of rects.values()) bottom = Math.max(bottom, rect.y + rect.height);
   return {
     width: columnX(count) - BETWEEN + PAD,
     height: bottom + PAD,

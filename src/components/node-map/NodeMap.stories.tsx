@@ -197,6 +197,10 @@ export const Columns = {};
 
 export const Focused = { args: { focused: 'basket' } };
 
+export const AllLines = { args: { lines: 'all' } };
+
+export const AtFit = { args: { start: 'fit', lines: 'all' } };
+
 export const Framed = {
   args: { nodes: [...AROUND, ...BASKET], edges: AROUND_EDGES, columns: FRAMED, lines: 'all' },
 };

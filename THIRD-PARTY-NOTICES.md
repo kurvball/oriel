@@ -6,9 +6,11 @@ licenses, which this file keeps.
 ## t3code
 
 `NodeMap`'s view maths, in `src/components/node-map/view.ts` (fitting the map to its width, zooming about a point,
-bringing a card into view, and the nearest card in an arrow key's direction), and the way `NodeMap` pans, zooms and
-fits its canvas, come from the settings map of [t3code](https://github.com/pingdotgg/t3code)
-(`apps/web/src/components/settings/environmentsMap.logic.ts` and `EnvironmentsMap.tsx`).
+bringing a card into view, and the nearest card in an arrow key's direction), its wheel and pinch zoom, in
+`src/primitives/useWheelZoom.ts`, and the way `NodeMap` pans, zooms, fits its canvas and keeps its view when the nodes
+change, in `src/components/node-map/canvas.tsx`, come from the settings map of
+[t3code](https://github.com/pingdotgg/t3code) (`apps/web/src/components/settings/environmentsMap.logic.ts` and
+`EnvironmentsMap.tsx`).
 
 ```text title="LICENSE"
 MIT License
