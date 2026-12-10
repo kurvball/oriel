@@ -2,11 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 export const COPIED_MS = 2000;
 
+export type CopyState = 'idle' | 'copied' | 'failed';
+
 export function useCopied(copy: (text: string) => Promise<void>): {
+  state: CopyState;
   copied: boolean;
+  failed: boolean;
   copyText: (text: string) => void;
 } {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<CopyState>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -16,16 +20,17 @@ export function useCopied(copy: (text: string) => Promise<void>): {
   );
   const copyText = useCallback(
     (text: string) => {
+      const settle = (next: 'copied' | 'failed') => {
+        setState(next);
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(() => setState('idle'), COPIED_MS);
+      };
       copy(text).then(
-        () => {
-          setCopied(true);
-          if (timer.current) clearTimeout(timer.current);
-          timer.current = setTimeout(() => setCopied(false), COPIED_MS);
-        },
-        () => setCopied(false),
+        () => settle('copied'),
+        () => settle('failed'),
       );
     },
     [copy],
   );
-  return { copied, copyText };
+  return { state, copied: state === 'copied', failed: state === 'failed', copyText };
 }

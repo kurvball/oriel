@@ -482,6 +482,10 @@
         "default": "Changes by line"
       },
       {
+        "name": "lines",
+        "default": "Lines, the name of the lines, which scroll from the keyboard"
+      },
+      {
         "name": "same",
         "default": "No changes."
       },
@@ -659,6 +663,14 @@
       {
         "name": "empty",
         "default": "No files changed."
+      },
+      {
+        "name": "gap",
+        "default": "a comma and a space, said between a file's path and why it changed"
+      },
+      {
+        "name": "lines",
+        "default": "(path) => `The lines of ${path}`, the name of a diff's lines"
       }
     ],
     "slots": [
@@ -688,6 +700,10 @@
       {
         "name": "OpenOnItsLines",
         "page": "#/c/changed-files/open-on-its-lines"
+      },
+      {
+        "name": "SeveralOpen",
+        "page": "#/c/changed-files/several-open"
       },
       {
         "name": "SideBySide",
@@ -886,6 +902,22 @@
         "does": "Freezes the time"
       },
       {
+        "name": "locale",
+        "type": "string",
+        "default": "the reader's",
+        "required": false,
+        "since": "unreleased",
+        "does": "The locale of its days and times"
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "default": "the reader's",
+        "required": false,
+        "since": "unreleased",
+        "does": "The time zone its days and times are said in"
+      },
+      {
         "name": "onStop",
         "type": "() => void",
         "default": null,
@@ -945,7 +977,7 @@
       },
       {
         "name": "day",
-        "default": "(at, now) => string: the day's weekday, month and date, with its year when that isn't now's"
+        "default": "(at, now, zone) => string: the day's weekday, month and date, with its year when that isn't now's"
       }
     ],
     "slots": [
@@ -1057,6 +1089,30 @@
         "does": "Freezes the time"
       },
       {
+        "name": "locale",
+        "type": "string",
+        "default": "the reader's",
+        "required": false,
+        "since": "unreleased",
+        "does": "The locale of its time"
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "default": "the reader's",
+        "required": false,
+        "since": "unreleased",
+        "does": "The time zone its time is said in"
+      },
+      {
+        "name": "copyState",
+        "type": "'idle', 'copied' or 'failed'",
+        "default": "after a copy, for 2s",
+        "required": false,
+        "since": "unreleased",
+        "does": "Shows the copy button's state, as stories do"
+      },
+      {
         "name": "onStop",
         "type": "() => void",
         "default": null,
@@ -1096,7 +1152,7 @@
       },
       {
         "name": "time",
-        "default": "(at) => string: the hour and minute, in the reader's locale"
+        "default": "(at, zone) => string: the hour and minute, in locale and timeZone"
       },
       {
         "name": "copy",
@@ -1105,6 +1161,10 @@
       {
         "name": "copied",
         "default": "Copied"
+      },
+      {
+        "name": "copyFailed",
+        "default": "Couldn’t copy"
       }
     ],
     "slots": [
@@ -1166,8 +1226,20 @@
         "page": "#/c/turn/with-attachments"
       },
       {
+        "name": "Quoted",
+        "page": "#/c/turn/quoted"
+      },
+      {
         "name": "Daybook",
         "page": "#/c/turn/daybook"
+      },
+      {
+        "name": "DaybookCopied",
+        "page": "#/c/turn/daybook-copied"
+      },
+      {
+        "name": "DaybookCopyFailed",
+        "page": "#/c/turn/daybook-copy-failed"
       },
       {
         "name": "DaybookPerson",
@@ -1180,6 +1252,14 @@
       {
         "name": "DaybookStreaming",
         "page": "#/c/turn/daybook-streaming"
+      },
+      {
+        "name": "DaybookStopped",
+        "page": "#/c/turn/daybook-stopped"
+      },
+      {
+        "name": "DaybookFailed",
+        "page": "#/c/turn/daybook-failed"
       }
     ],
     "page": "#/c/turn",
@@ -1235,6 +1315,22 @@
         "does": "The agent was stopped, so it kept nothing from before"
       },
       {
+        "name": "locale",
+        "type": "string",
+        "default": "the reader's",
+        "required": false,
+        "since": "unreleased",
+        "does": "The locale of its time"
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "default": "the reader's",
+        "required": false,
+        "since": "unreleased",
+        "does": "The time zone its time is said in"
+      },
+      {
         "name": "onNotes",
         "type": "() => void",
         "default": null,
@@ -1269,12 +1365,16 @@
         "default": "See them"
       },
       {
+        "name": "notesLabel",
+        "default": "(phase) => `See them, the notes phase ${phase} started from`, the button's name"
+      },
+      {
         "name": "stopped",
-        "default": "(phase) => `It was stopped, so it kept nothing from phase ${phase - 1}.`"
+        "default": "(phase) => `It was stopped, so it kept nothing from phase ${phase - 1}.`, or It was stopped, so it kept nothing. for phase 1"
       },
       {
         "name": "time",
-        "default": "(at) => string: the hour and minute, in the reader's locale"
+        "default": "(at, zone) => string: the hour and minute, in locale and timeZone"
       }
     ],
     "slots": [
@@ -1295,6 +1395,10 @@
       {
         "name": "Fresh",
         "page": "#/c/phase-joint/fresh"
+      },
+      {
+        "name": "WithTime",
+        "page": "#/c/phase-joint/with-time"
       },
       {
         "name": "WithoutNotes",
@@ -1354,6 +1458,22 @@
         "does": "Whether the earlier turns show"
       },
       {
+        "name": "locale",
+        "type": "string",
+        "default": "the reader's",
+        "required": false,
+        "since": "unreleased",
+        "does": "The locale of its time"
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "default": "the reader's",
+        "required": false,
+        "since": "unreleased",
+        "does": "The time zone its time is said in"
+      },
+      {
         "name": "onRevealedChange",
         "type": "(revealed: boolean) => void",
         "default": null,
@@ -1397,7 +1517,7 @@
       },
       {
         "name": "time",
-        "default": "(at) => string: the hour and minute, in the reader's locale"
+        "default": "(at, zone) => string: the hour and minute, in locale and timeZone"
       }
     ],
     "slots": [
@@ -1632,6 +1752,14 @@
       {
         "name": "Long",
         "page": "#/c/markdown/long"
+      },
+      {
+        "name": "PastTheLimit",
+        "page": "#/c/markdown/past-the-limit"
+      },
+      {
+        "name": "TableOverTheCellLimit",
+        "page": "#/c/markdown/table-over-the-cell-limit"
       },
       {
         "name": "DeeplyNested",
@@ -5746,6 +5874,10 @@
       {
         "name": "now",
         "default": "Now"
+      },
+      {
+        "name": "took",
+        "default": "(ms) => string: how long a done step took, as 4s or 1m 23s"
       }
     ],
     "slots": [
@@ -5765,6 +5897,10 @@
       {
         "name": "Numbered",
         "page": "#/c/checklist/numbered"
+      },
+      {
+        "name": "Plain",
+        "page": "#/c/checklist/plain"
       },
       {
         "name": "AllDone",

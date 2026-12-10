@@ -8,8 +8,18 @@ import { Thread } from './Thread.tsx';
 export default {
   title: 'Oriel/Thread',
   component: Thread,
-  args: { turns: [ASKED, ANSWERED], now: NOW, paced: false, markdown: 'full', following: true },
+  args: {
+    turns: [ASKED, ANSWERED],
+    now: NOW,
+    locale: 'en-US',
+    timeZone: 'UTC',
+    paced: false,
+    markdown: 'full',
+    following: true,
+  },
 };
+
+const ZONE = { locale: 'en-US', timeZone: 'UTC' };
 
 export const Empty = { args: { turns: [] } };
 
@@ -80,10 +90,13 @@ function drawn(each: TurnData) {
         at={each.started}
         fresh
         onNotes={() => undefined}
+        {...ZONE}
       />
     );
   if (each.id === 'cleared')
-    return <ThreadCleared at={each.started} who="Claude" revealed onRevealedChange={() => undefined} />;
+    return (
+      <ThreadCleared at={each.started} who="Claude" revealed onRevealedChange={() => undefined} {...ZONE} />
+    );
   return (
     <Turn
       turn={each}
@@ -91,6 +104,7 @@ function drawn(each: TurnData) {
       markdown="full"
       paced={false}
       now={NOW}
+      {...ZONE}
       quote={each.id === 'd3' ? 'Saved searches in the side list' : undefined}
     />
   );

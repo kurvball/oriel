@@ -99,8 +99,8 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `turn-note`        | `p`       | Why it stopped or failed. `data-tone`: `stopped` or `failed`.                                                 |
 | `turn-said`        | `footer`  | Under a settled turn in the daybook: its actions and its time                                                 |
 | `turn-actions`     | `span`    | Read aloud and copy, shown on hover and focus                                                                 |
-| `turn-copy`        | `button`  | Copies its Markdown. `data-state`: `idle` or `copied`.                                                        |
-| `turn-status`      | `span`    | Says it was copied, visually hidden                                                                           |
+| `turn-copy`        | `button`  | Copies its Markdown. `data-state`: `idle`, `copied` or `failed`.                                              |
+| `turn-status`      | `span`    | Says it was copied, or couldn't be, visually hidden                                                           |
 | `turn-by`          | `span`    | A teammate's name, beside the time                                                                            |
 | `turn-time`        | `time`    | When it began, hidden from screen readers, which hear it in its name                                          |
 
@@ -874,7 +874,7 @@ Oriel's own tips, cards and menus, drawn when the host gives none, carry attribu
 | `text-diff`              | `div`     | The diff, a group named Changes by line. `data-layout="split"` when split; `data-changed` when a line changed; `data-missing`: `base`, `head` or `both`.                                      |
 | `text-diff-missing`      | `p`       | The words for a side missing                                                                                                                                                                  |
 | `text-diff-same`         | `p`       | The words when nothing changed                                                                                                                                                                |
-| `text-diff-lines`        | `div`     | The lines                                                                                                                                                                                     |
+| `text-diff-lines`        | `div`     | The lines, a region that takes focus so they scroll from the keyboard                                                                                                                         |
 | `text-diff-line`         | `div`     | One line. `data-kind`: `same`, `deleted` or `inserted`.                                                                                                                                       |
 | `text-diff-number`       | `span`    | Its number on the base, then on the head, or when split the side's own, hidden from screen readers                                                                                            |
 | `text-diff-rows`         | `div`     | The rows, when split                                                                                                                                                                          |

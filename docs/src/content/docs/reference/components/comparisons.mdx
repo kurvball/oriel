@@ -153,17 +153,18 @@ head the two columns, so an app that says Before and After passes those:
 | `layout`  | `'lines'` or `'split'`   | `'lines'`         | <Since v="1.7.0" /> | One column of lines, or the base beside the head |
 | `words`   | `Partial<TextDiffWords>` | `TEXT_DIFF_WORDS` | <Since v="1.4.0" /> | The words it shows                               |
 
-| Word        | Default                                     |
-| ----------- | ------------------------------------------- |
-| `label`     | `Changes by line`                           |
-| `same`      | `No changes.`                               |
-| `unchanged` | `` (count) => `${count} unchanged lines` `` |
-| `removed`   | `Removed: `                                 |
-| `added`     | `Added: `                                   |
-| `noBase`    | `Not on the base.`                          |
-| `noHead`    | `Not on the head.`                          |
-| `base`      | `Base`, over the base's column when split   |
-| `head`      | `Head`, over the head's column when split   |
+| Word        | Default                                                        |
+| ----------- | -------------------------------------------------------------- |
+| `label`     | `Changes by line`                                              |
+| `lines`     | `Lines`, the name of the lines, which scroll from the keyboard |
+| `same`      | `No changes.`                                                  |
+| `unchanged` | `` (count) => `${count} unchanged lines` ``                    |
+| `removed`   | `Removed: `                                                    |
+| `added`     | `Added: `                                                      |
+| `noBase`    | `Not on the base.`                                             |
+| `noHead`    | `Not on the head.`                                             |
+| `base`      | `Base`, over the base's column when split                      |
+| `head`      | `Head`, over the head's column when split                      |
 
 ## `ChangedFiles`
 
@@ -180,8 +181,8 @@ Which files are open is the app's to keep with `open` and `onOpenChange`, or the
 
 A `ChangedFile` is `{ id?, path, change, from?, where?, why?, base?, head?, binary?, large? }`: `change` one of
 `added`, `changed`, `removed` or `renamed`, `why` the reasons it changed, and `base` and `head` its text on each side,
-`null` where there is none. Its `id`, or its `path` when it has none, is what `open` holds; give each file an `id` when
-two share a path, as in two repositories.
+`null` where there is none. Its `id`, or its `path` when it has none, is what `open` holds; a second file with the same
+path and no `id` is held as its path and `#2`, so give each file an `id` when two share a path, as in two repositories.
 
 | Prop           | Type                         | Default               | Added in                 | What it does                                                     |
 | -------------- | ---------------------------- | --------------------- | ------------------------ | ---------------------------------------------------------------- |
@@ -191,12 +192,14 @@ two share a path, as in two repositories.
 | `layout`       | `'lines'` or `'split'`       | `'lines'`             | <Since v="unreleased" /> | The layout of each file's `TextDiff`                             |
 | `words`        | `Partial<ChangedFilesWords>` | `CHANGED_FILES_WORDS` | <Since v="unreleased" /> | The words it shows                                               |
 
-| Word      | Default                                                |
-| --------- | ------------------------------------------------------ |
-| `label`   | `Changed files`                                        |
-| `changes` | `Added`, `Changed`, `Removed` and `Renamed`, by change |
-| `from`    | `` (path) => `from ${path}` ``                         |
-| `why`     | the reasons, joined by `·`                             |
-| `binary`  | `It isn’t text, so there’s no diff to show.`           |
-| `large`   | `It’s too long to show here.`                          |
-| `empty`   | `No files changed.`                                    |
+| Word      | Default                                                            |
+| --------- | ------------------------------------------------------------------ |
+| `label`   | `Changed files`                                                    |
+| `changes` | `Added`, `Changed`, `Removed` and `Renamed`, by change             |
+| `from`    | `` (path) => `from ${path}` ``                                     |
+| `why`     | the reasons, joined by `·`                                         |
+| `binary`  | `It isn’t text, so there’s no diff to show.`                       |
+| `large`   | `It’s too long to show here.`                                      |
+| `empty`   | `No files changed.`                                                |
+| `gap`     | a comma and a space, said between a file's path and why it changed |
+| `lines`   | `` (path) => `The lines of ${path}` ``, the name of a diff's lines |

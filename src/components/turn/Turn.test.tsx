@@ -45,7 +45,37 @@ describe('Turn', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
     });
     expect(copy).toHaveBeenCalledWith(ANSWERED.text);
-    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy' }).getAttribute('data-state')).toBe('copied');
+    expect(screen.getByRole('status').textContent).toBe('Copied');
+  });
+
+  it('says its time in the locale and time zone it is given, wherever it renders', () => {
+    render(
+      <Turn
+        turn={turn('t', { text: 'Done.', started: '2026-01-15T12:00:00Z' })}
+        look="daybook"
+        paced={false}
+        locale="en-US"
+        timeZone="Asia/Tokyo"
+      />,
+    );
+    expect(screen.getByRole('article', { name: /^Claude, at 9:00\sPM$/ })).toBeTruthy();
+  });
+
+  it('in the daybook, says once when a copy fails', async () => {
+    const copy = vi.fn(() => Promise.reject(new Error('denied')));
+    render(
+      <HostProvider host={{ copy }}>
+        <Turn turn={ANSWERED} look="daybook" paced={false} words={{ copyFailed: 'No copy.' }} />
+      </HostProvider>,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    });
+    expect(screen.getByRole('button', { name: 'Copy' }).getAttribute('data-state')).toBe('failed');
+    expect(screen.getByRole('status').textContent).toBe('No copy.');
+    const heard = screen.getAllByText('No copy.').filter((each) => !each.closest('[aria-hidden="true"]'));
+    expect(heard).toHaveLength(1);
   });
 
   it('in the daybook, quotes what the person answers, names a teammate beside the time, and has no actions while streaming', () => {

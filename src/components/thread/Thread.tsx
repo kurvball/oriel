@@ -1,8 +1,9 @@
 import { Fragment, memo, useRef, useState, type ReactNode } from 'react';
 import type { Turn as TurnData } from '../../core/index.ts';
-import { dateLineOf, dayBeforeKeyOf, dayKeyOf } from '../../primitives/clock.ts';
+import { dateLineOf, dayBeforeKeyOf, dayKeyOf, type ClockZone } from '../../primitives/clock.ts';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { useFollow } from '../../primitives/useFollow.ts';
+import { useNow } from '../../primitives/useNow.ts';
 import type { MarkdownProfile } from '../markdown/index.ts';
 import { Turn, type TurnLook } from '../turn/index.ts';
 import { useWords } from '../../primitives/words.tsx';
@@ -16,7 +17,7 @@ export interface ThreadWords {
   said: (speaker: string, text: string) => string;
   today: string;
   yesterday: string;
-  day: (at: string, now: number | undefined) => string;
+  day: (at: string, now: number, zone: ClockZone) => string;
 }
 
 export const THREAD_WORDS: ThreadWords = {
@@ -29,18 +30,23 @@ export const THREAD_WORDS: ThreadWords = {
   day: dateLineOf,
 };
 
-function daysOf(turns: TurnData[], now: number | undefined, words: ThreadWords): Map<string, string> {
-  const keys = turns.map((turn) => dayKeyOf(turn.started));
+const MINUTE = 60_000;
+
+function daysOf(turns: TurnData[], now: number, zone: ClockZone, words: ThreadWords): Map<string, string> {
+  const keys = turns.map((turn) => dayKeyOf(turn.started, zone));
+  const days = new Set(keys.filter((key) => key !== undefined));
+  const today = dayKeyOf(now, zone);
   const lines = new Map<string, string>();
-  if (new Set(keys.filter((key) => key !== undefined)).size < 2) return lines;
-  const today = now === undefined ? undefined : dayKeyOf(now);
-  const yesterday = now === undefined ? undefined : dayBeforeKeyOf(now);
+  if (days.size === 0 || (days.size === 1 && today !== undefined && days.has(today))) return lines;
+  const yesterday = dayBeforeKeyOf(now, zone);
+  let last: string | undefined;
   turns.forEach((turn, at) => {
     const key = keys[at];
-    if (key === undefined || key === keys[at - 1]) return;
+    if (key === undefined || key === last) return;
+    last = key;
     lines.set(
       turn.id,
-      key === today ? words.today : key === yesterday ? words.yesterday : words.day(turn.started, now),
+      key === today ? words.today : key === yesterday ? words.yesterday : words.day(turn.started, now, zone),
     );
   });
   return lines;
@@ -54,6 +60,8 @@ export interface ThreadProps {
   markdown?: MarkdownProfile | false;
   paced?: boolean;
   now?: number;
+  locale?: string;
+  timeZone?: string;
   onStop?: () => void;
   renderTurn?: (turn: TurnData) => ReactNode;
   children?: ReactNode;
@@ -61,8 +69,23 @@ export interface ThreadProps {
 }
 
 export function Thread(props: ThreadProps) {
-  const { turns, look = 'stack', depth, markdown, paced, now, onStop, renderTurn, children, words } = props;
+  const {
+    turns,
+    look = 'stack',
+    depth,
+    markdown,
+    paced,
+    now,
+    locale,
+    timeZone,
+    onStop,
+    renderTurn,
+    children,
+    words,
+  } = props;
   const said = useWords('Thread', THREAD_WORDS, words);
+  const daybook = look === 'daybook';
+  const clock = useNow(MINUTE, daybook ? now : (now ?? 0));
   const ref = useRef<HTMLDivElement>(null);
   const { following, jump } = useFollow(ref, props.following);
   const [before] = useState(
@@ -75,13 +98,9 @@ export function Thread(props: ThreadProps) {
       turn.text !== '' &&
       turn.speaker.kind !== 'person',
   );
-  const days = look === 'daybook' ? daysOf(turns, now, said) : undefined;
+  const days = daybook ? daysOf(turns, clock, { locale, timeZone }, said) : undefined;
   return (
-    <section
-      data-slot="thread"
-      data-look={look === 'daybook' ? 'daybook' : undefined}
-      data-following={following}
-    >
+    <section data-slot="thread" data-look={daybook ? 'daybook' : undefined} data-following={following}>
       <div data-slot="thread-log" role="log" aria-live="off" aria-label={said.label} ref={ref} tabIndex={0}>
         {turns.length === 0 && <p data-slot="thread-empty">{said.empty}</p>}
         {turns.map((turn) => {
@@ -103,6 +122,8 @@ export function Thread(props: ThreadProps) {
                   markdown={markdown}
                   paced={paced}
                   now={now}
+                  locale={locale}
+                  timeZone={timeZone}
                   onStop={turn.state === 'streaming' ? onStop : undefined}
                 />
               )}

@@ -23,6 +23,8 @@ export default {
 
 export const Numbered = {};
 
+export const Plain = { args: { numbered: false, counted: false } };
+
 export const AllDone = {
   args: { items: steps.map((step) => ({ ...step, state: 'done' })) },
 };

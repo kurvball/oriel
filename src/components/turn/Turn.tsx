@@ -1,10 +1,10 @@
 import { useId, useMemo } from 'react';
 import type { Turn as TurnData } from '../../core/index.ts';
-import { clockOf } from '../../primitives/clock.ts';
+import { clockOf, type ClockZone } from '../../primitives/clock.ts';
 import { useHost } from '../../primitives/host.tsx';
 import { CheckMark, CopyMark, ReplyMark } from '../../primitives/icons.tsx';
 import { OrielTip } from '../../primitives/popups.tsx';
-import { useCopied } from '../../primitives/useCopied.ts';
+import { useCopied, type CopyState } from '../../primitives/useCopied.ts';
 import { AttachmentChip } from '../attachment-chip/index.ts';
 import { plainText, type MarkdownProfile } from '../markdown/index.ts';
 import { ReadAloudButton } from '../read-aloud-button/index.ts';
@@ -20,9 +20,10 @@ export interface TurnWords {
   attachments: string;
   quoted: string;
   at: (speaker: string, time: string) => string;
-  time: (at: string) => string;
+  time: (at: string, zone: ClockZone) => string;
   copy: string;
   copied: string;
+  copyFailed: string;
 }
 
 export const TURN_WORDS: TurnWords = {
@@ -34,6 +35,7 @@ export const TURN_WORDS: TurnWords = {
   time: clockOf,
   copy: 'Copy',
   copied: 'Copied',
+  copyFailed: 'Couldn’t copy',
 };
 
 export interface TurnProps {
@@ -44,34 +46,45 @@ export interface TurnProps {
   markdown?: MarkdownProfile | false;
   paced?: boolean;
   now?: number;
+  locale?: string;
+  timeZone?: string;
+  copyState?: CopyState;
   onStop?: () => void;
   words?: Partial<TurnWords>;
 }
 
-function Said({ turn, time, words }: { turn: TurnData; time: string; words: TurnWords }) {
+interface SaidProps {
+  turn: TurnData;
+  time: string;
+  copyState: CopyState | undefined;
+  words: TurnWords;
+}
+
+function Said({ turn, time, copyState, words }: SaidProps) {
   const host = useHost();
   const copying = useCopied(host.copy);
+  const state = copyState ?? copying.state;
   const settled = turn.state !== 'streaming' && turn.text !== '';
   const spoken = useMemo(() => (settled ? plainText(turn.text) : ''), [settled, turn.text]);
-  const copy = copying.copied ? words.copied : words.copy;
+  const status = state === 'copied' ? words.copied : state === 'failed' ? words.copyFailed : '';
   return (
     <footer data-slot="turn-said">
       {settled && (
         <span data-slot="turn-actions">
           <ReadAloudButton text={spoken} />
-          <OrielTip content={copy}>
+          <OrielTip content={status || words.copy}>
             <button
               type="button"
               data-slot="turn-copy"
-              data-state={copying.copied ? 'copied' : 'idle'}
-              aria-label={copy}
+              data-state={state}
+              aria-label={words.copy}
               onClick={() => copying.copyText(turn.text)}
             >
-              {copying.copied ? <CheckMark /> : <CopyMark />}
+              {state === 'copied' ? <CheckMark /> : <CopyMark />}
             </button>
           </OrielTip>
           <span data-slot="turn-status" data-oriel-hidden="" role="status">
-            {copying.copied ? words.copied : ''}
+            {status}
           </span>
         </span>
       )}
@@ -96,13 +109,16 @@ export function Turn({
   markdown = 'safe',
   paced = true,
   now,
+  locale,
+  timeZone,
+  copyState,
   onStop,
   words,
 }: TurnProps) {
   const said = useWords('Turn', TURN_WORDS, words);
   const nameId = useId();
   const daybook = look === 'daybook';
-  const time = said.time(turn.started);
+  const time = said.time(turn.started, { locale, timeZone });
   const streaming = turn.state === 'streaming';
   const working = streaming && (turn.steps.some((step) => step.state === 'running') || turn.text === '');
   return (
@@ -160,7 +176,7 @@ export function Turn({
           {said.failed}
         </p>
       )}
-      {daybook && <Said turn={turn} time={time} words={said} />}
+      {daybook && <Said turn={turn} time={time} copyState={copyState} words={said} />}
     </article>
   );
 }

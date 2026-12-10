@@ -5,7 +5,7 @@ import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { isAway, safeHref, useHost, type DrawLink } from '../../primitives/host.tsx';
 import { OrielTip } from '../../primitives/popups.tsx';
 import { CodeBlock } from '../code-block/index.ts';
-import { blocksOf, codeOf, treeOf, type AlertTone, type Profile } from './parse.ts';
+import { blocksOf, codeOf, treeOf, type AlertTone, type Piece, type Profile, type Target } from './parse.ts';
 import { useWords } from '../../primitives/words.tsx';
 
 export interface MarkdownWords {
@@ -46,6 +46,11 @@ function useParts(
   const host = useHost();
   const drawLink = given ?? host.drawLink;
   return useMemo(() => {
+    const screened = new Map<string, string | null>();
+    const safeOf = (href: string) => {
+      if (!screened.has(href)) screened.set(href, safeHref(href));
+      return screened.get(href)!;
+    };
     const blocked = ({ alt }: Image) => (
       <span data-slot="markdown-image-blocked">{said.imageBlocked(alt ?? '')}</span>
     );
@@ -73,7 +78,7 @@ function useParts(
         const custom = hooked(anchor);
         if (custom !== undefined) return custom;
         const { href, title, children } = anchor;
-        const safe = safeHref(href ?? '');
+        const safe = safeOf(href ?? '');
         if (!safe || (described(title) && safe === '#')) return text(anchor);
         const away = isAway(safe);
         const open = host.openLink;
@@ -134,15 +139,25 @@ function useParts(
 }
 
 interface BlockProps {
-  source: string;
+  pieces: readonly Piece[];
+  definitions: ReadonlyMap<string, Target>;
   profile: Profile;
   alerts: Record<AlertTone, string>;
   parts: Partial<Components>;
 }
 
+const samePieces = (before: readonly Piece[], after: readonly Piece[]): boolean =>
+  before.length === after.length &&
+  before.every(
+    (piece, at) =>
+      piece.source === after[at]!.source &&
+      piece.path === after[at]!.path &&
+      piece.spread === after[at]!.spread,
+  );
+
 const Block = memo(
-  function Block({ source, profile, alerts, parts }: BlockProps) {
-    return toJsxRuntime(treeOf(source, profile, alerts), {
+  function Block({ pieces, definitions, profile, alerts, parts }: BlockProps) {
+    return toJsxRuntime(treeOf(pieces, profile, alerts, definitions), {
       Fragment,
       jsx,
       jsxs,
@@ -152,7 +167,7 @@ const Block = memo(
     });
   },
   (before, after) =>
-    before.source === after.source &&
+    samePieces(before.pieces, after.pieces) &&
     before.profile === after.profile &&
     before.parts === after.parts &&
     before.alerts === after.alerts,
@@ -161,16 +176,17 @@ const Block = memo(
 export function Markdown({ text, profile = 'safe', streaming = false, drawLink, words }: MarkdownProps) {
   const said = useWords('Markdown', MARKDOWN_WORDS, words);
   const parts = useParts(profile, said, drawLink);
-  const { sources } = useMemo(() => blocksOf(text), [text]);
+  const { groups, definitions } = useMemo(() => blocksOf(text), [text]);
   return (
     <div data-slot="markdown" data-profile={profile} data-streaming={streaming || undefined}>
-      {sources.map((source, at) => (
+      {groups.map((pieces, at) => (
         <Block
           key={at}
-          source={source}
+          pieces={pieces}
+          definitions={definitions}
           profile={profile}
           alerts={said.alerts}
-          parts={streaming && at === sources.length - 1 ? parts.open : parts.settled}
+          parts={streaming && at === groups.length - 1 ? parts.open : parts.settled}
         />
       ))}
     </div>

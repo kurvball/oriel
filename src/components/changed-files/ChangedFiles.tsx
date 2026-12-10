@@ -26,6 +26,8 @@ export interface ChangedFilesWords {
   binary: string;
   large: string;
   empty: string;
+  gap: string;
+  lines: (path: string) => string;
 }
 
 export const CHANGED_FILES_WORDS: ChangedFilesWords = {
@@ -36,6 +38,8 @@ export const CHANGED_FILES_WORDS: ChangedFilesWords = {
   binary: 'It isn’t text, so there’s no diff to show.',
   large: 'It’s too long to show here.',
   empty: 'No files changed.',
+  gap: ', ',
+  lines: (path) => `The lines of ${path}`,
 };
 
 export interface ChangedFilesProps {
@@ -46,7 +50,15 @@ export interface ChangedFilesProps {
   words?: Partial<ChangedFilesWords>;
 }
 
-const keyOf = (file: ChangedFile) => file.id ?? file.path;
+function keysOf(files: ChangedFile[]): string[] {
+  const seen = new Map<string, number>();
+  return files.map((file) => {
+    if (file.id !== undefined) return file.id;
+    const count = (seen.get(file.path) ?? 0) + 1;
+    seen.set(file.path, count);
+    return count === 1 ? file.path : `${file.path}#${count}`;
+  });
+}
 
 function Diff({
   file,
@@ -59,7 +71,14 @@ function Diff({
 }) {
   if (file.binary) return <p data-slot="changed-files-note">{words.binary}</p>;
   if (file.large) return <p data-slot="changed-files-note">{words.large}</p>;
-  return <TextDiff base={file.base ?? null} head={file.head ?? null} layout={layout} />;
+  return (
+    <TextDiff
+      base={file.base ?? null}
+      head={file.head ?? null}
+      layout={layout}
+      words={{ lines: words.lines(file.path) }}
+    />
+  );
 }
 
 export function ChangedFiles({ files, open, onOpenChange, layout = 'lines', words }: ChangedFilesProps) {
@@ -72,10 +91,11 @@ export function ChangedFiles({ files, open, onOpenChange, layout = 'lines', word
     onOpenChange?.(next);
   };
   if (files.length === 0) return <p data-slot="changed-files-empty">{said.empty}</p>;
+  const keys = keysOf(files);
   return (
     <ul data-slot="changed-files" aria-label={said.label}>
       {files.map((file, at) => {
-        const key = keyOf(file);
+        const key = keys[at]!;
         const isOpen = opened.includes(key);
         const diffId = `${id}-${at}`;
         return (
@@ -103,7 +123,10 @@ export function ChangedFiles({ files, open, onOpenChange, layout = 'lines', word
                   </>
                 )}
                 {file.why && file.why.length > 0 && (
-                  <span data-slot="changed-files-why">{said.why(file.why)}</span>
+                  <>
+                    <span data-oriel-hidden="">{said.gap}</span>
+                    <span data-slot="changed-files-why">{said.why(file.why)}</span>
+                  </>
                 )}
               </span>{' '}
               <span data-slot="changed-files-change">{said.changes[file.change]}</span>

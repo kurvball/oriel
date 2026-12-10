@@ -4,6 +4,7 @@ import { useWords } from '../../primitives/words.tsx';
 
 export interface TextDiffWords {
   label: string;
+  lines: string;
   same: string;
   unchanged: (count: number) => string;
   removed: string;
@@ -16,6 +17,7 @@ export interface TextDiffWords {
 
 export const TEXT_DIFF_WORDS: TextDiffWords = {
   label: 'Changes by line',
+  lines: 'Lines',
   same: 'No changes.',
   unchanged: (count) => `${count} unchanged ${count === 1 ? 'line' : 'lines'}`,
   removed: 'Removed: ',
@@ -204,7 +206,7 @@ export function TextDiff({ base, head, context = 3, layout = 'lines', words }: T
       {head === null && <p data-slot="text-diff-missing">{said.noHead}</p>}
       {!changed && missing !== 'both' && <p data-slot="text-diff-same">{said.same}</p>}
       {lines.length > 0 && layout === 'lines' && (
-        <div data-slot="text-diff-lines">
+        <div data-slot="text-diff-lines" tabIndex={0} role="region" aria-label={said.lines}>
           {pieces.map((piece, at) =>
             'fold' in piece ? (
               <details key={at} data-slot="text-diff-fold">

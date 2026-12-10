@@ -75,6 +75,8 @@ export const Closed = {};
 
 export const OpenOnItsLines = { args: { open: [total.path] } };
 
+export const SeveralOpen = { args: { open: [total.path, test.path, moved.path] } };
+
 export const SideBySide = { args: { open: [total.path], layout: 'split' } };
 
 export const Renamed = { args: { open: [moved.path] } };

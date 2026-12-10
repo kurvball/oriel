@@ -27,7 +27,7 @@ describe('ChangedFiles', () => {
     render(<ChangedFiles files={files} />);
     const list = screen.getByRole('list', { name: 'Changed files' });
     const [total, coupon] = within(list).getAllByRole('button');
-    expect(total?.textContent).toBe('src/total.tsTakes the coupon off · Rounds down Changed shop');
+    expect(total?.textContent).toBe('src/total.ts, Takes the coupon off · Rounds down Changed shop');
     expect(coupon?.querySelector('[data-slot="changed-files-from"]')?.textContent).toBe('from lib/coupon.ts');
     expect(coupon?.querySelector('[data-slot="changed-files-change"]')?.textContent).toBe('Renamed');
   });
@@ -42,6 +42,7 @@ describe('ChangedFiles', () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(['src/total.ts']);
     expect(total.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('group', { name: 'Changes by line' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'The lines of src/total.ts' }).tabIndex).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: /logo\.png/ }));
     expect(screen.getByText('It isn’t text, so there’s no diff to show.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /pnpm-lock\.yaml/ }));
@@ -61,6 +62,20 @@ describe('ChangedFiles', () => {
     expect(screen.getByRole('button', { name: /pnpm-lock\.yaml/ }).getAttribute('aria-expanded')).toBe(
       'true',
     );
+  });
+
+  it('keeps files with the same path apart when they have no id', () => {
+    const onOpenChange = vi.fn();
+    const twice: ChangedFile[] = [
+      { path: 'a.ts', change: 'changed', base: 'a', head: 'b' },
+      { path: 'a.ts', change: 'changed', base: 'c', head: 'd' },
+    ];
+    render(<ChangedFiles files={twice} onOpenChange={onOpenChange} />);
+    const [first, second] = screen.getAllByRole('button', { name: /a\.ts/ });
+    fireEvent.click(second!);
+    expect(onOpenChange).toHaveBeenLastCalledWith(['a.ts#2']);
+    expect(first?.getAttribute('aria-expanded')).toBe('false');
+    expect(second?.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('says when no file changed', () => {

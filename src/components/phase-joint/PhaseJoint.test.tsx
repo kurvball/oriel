@@ -23,10 +23,14 @@ describe('PhaseJoint', () => {
     const { rerender } = render(<PhaseJoint phase={3} fresh onNotes={onNotes} />);
     expect(screen.getByRole('note', { name: 'Phase 3' }).getAttribute('data-fresh')).toBe('true');
     expect(screen.getByText('Started phase 3 fresh from its notes')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'See them' }));
+    const notes = screen.getByRole('button', { name: 'See them, the notes phase 3 started from' });
+    expect(notes.textContent).toBe('See them');
+    fireEvent.click(notes);
     expect(onNotes).toHaveBeenCalledTimes(1);
     rerender(<PhaseJoint phase={3} fresh stopped />);
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByText('It was stopped, so it kept nothing from phase 2.')).toBeTruthy();
+    rerender(<PhaseJoint phase={1} stopped />);
+    expect(screen.getByText('It was stopped, so it kept nothing.')).toBeTruthy();
   });
 });

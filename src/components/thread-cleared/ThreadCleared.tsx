@@ -1,4 +1,4 @@
-import { clockOf } from '../../primitives/clock.ts';
+import { clockOf, type ClockZone } from '../../primitives/clock.ts';
 import { ClearedMark } from '../../primitives/icons.tsx';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { useWords } from '../../primitives/words.tsx';
@@ -10,7 +10,7 @@ export interface ThreadClearedWords {
   show: string;
   hide: string;
   line: (time: string) => string;
-  time: (at: string) => string;
+  time: (at: string, zone: ClockZone) => string;
 }
 
 export const THREAD_CLEARED_WORDS: ThreadClearedWords = {
@@ -28,6 +28,8 @@ export interface ThreadClearedProps {
   who?: string;
   latest?: boolean;
   revealed?: boolean;
+  locale?: string;
+  timeZone?: string;
   onRevealedChange?: (revealed: boolean) => void;
   words?: Partial<ThreadClearedWords>;
 }
@@ -37,11 +39,13 @@ export function ThreadCleared({
   who,
   latest = true,
   revealed = false,
+  locale,
+  timeZone,
   onRevealedChange,
   words,
 }: ThreadClearedProps) {
   const said = useWords('ThreadCleared', THREAD_CLEARED_WORDS, words);
-  const time = said.time(at);
+  const time = said.time(at, { locale, timeZone });
   if (!latest)
     return (
       <div data-slot="thread-cleared-line" role="separator" aria-label={said.line(time)}>
@@ -63,7 +67,12 @@ export function ThreadCleared({
         )}
       </p>
       {onRevealedChange && (
-        <OrielButton slot="thread-cleared-toggle" look="quiet" onClick={() => onRevealedChange(!revealed)}>
+        <OrielButton
+          slot="thread-cleared-toggle"
+          look="quiet"
+          aria-expanded={revealed}
+          onClick={() => onRevealedChange(!revealed)}
+        >
           {revealed ? said.hide : said.show}
         </OrielButton>
       )}

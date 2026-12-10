@@ -4,7 +4,7 @@ import { Turn } from './Turn.tsx';
 export default {
   title: 'Oriel/Turn',
   component: Turn,
-  args: { turn: ANSWERED, now: NOW, paced: false, markdown: 'full' },
+  args: { turn: ANSWERED, now: NOW, locale: 'en-US', timeZone: 'UTC', paced: false, markdown: 'full' },
 };
 
 export const Person = { args: { turn: ASKED } };
@@ -76,7 +76,15 @@ export const WithAttachments = {
   },
 };
 
+export const Quoted = {
+  args: { turn: ASKED, quote: 'The total subtracts a coupon’s amount' },
+};
+
 export const Daybook = { args: { look: 'daybook' } };
+
+export const DaybookCopied = { args: { look: 'daybook', copyState: 'copied' } };
+
+export const DaybookCopyFailed = { args: { look: 'daybook', copyState: 'failed' } };
 
 export const DaybookPerson = {
   args: { look: 'daybook', turn: ASKED, quote: 'The total subtracts a coupon’s amount' },
@@ -102,5 +110,23 @@ export const DaybookStreaming = {
       text: "The total subtracts a coupon's amount even when",
       ended: undefined,
     }),
+  },
+};
+
+export const DaybookStopped = {
+  args: {
+    look: 'daybook',
+    turn: turn('t11', {
+      state: 'stopped',
+      text: 'The push failed: the remote has work this branch',
+      steps: STEPS.slice(0, 2),
+    }),
+  },
+};
+
+export const DaybookFailed = {
+  args: {
+    look: 'daybook',
+    turn: turn('t12', { state: 'failed', text: '', steps: [{ ...STEPS[3]!, state: 'failed' }] }),
   },
 };

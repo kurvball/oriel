@@ -94,6 +94,22 @@ const LOG = [
 
 export const Long = { args: { profile: 'full', text: LOG } };
 
+const MARKED = [
+  'Every word below is marked. Past the marks a block can take, the rest show as they are written:',
+  '',
+  '*mark* '.repeat(2200).trim(),
+].join('\n');
+
+export const PastTheLimit = { args: { profile: 'full', text: MARKED } };
+
+const WIDE = [
+  '|' + Array.from({ length: 200 }, (_, at) => ` C${at + 1} |`).join(''),
+  '|' + ' --: |'.repeat(200),
+  ...Array.from({ length: 100 }, (_, row) => '|' + ` ${row % 10} |`.repeat(201)),
+].join('\n');
+
+export const TableOverTheCellLimit = { args: { profile: 'full', text: WIDE } };
+
 const NESTED = [
   'Quoted from the thread, quote by quote:',
   '',

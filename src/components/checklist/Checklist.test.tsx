@@ -42,6 +42,8 @@ describe('Checklist', () => {
       (each) => each.textContent,
     );
     expect(times).toEqual(['4s', 'Now', '']);
+    render(<Checklist items={items} timed words={{ took: (ms) => `${ms / 1000} seconds` }} />);
+    expect(screen.getByText('4 seconds')).toBeTruthy();
   });
 
   it('says All done once every item is', () => {

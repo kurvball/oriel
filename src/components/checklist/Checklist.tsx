@@ -16,6 +16,7 @@ export interface ChecklistWords {
   states: Record<ChecklistState, string>;
   count: (done: number, of: number) => string;
   now: string;
+  took: (ms: number) => string;
 }
 
 export const CHECKLIST_WORDS: ChecklistWords = {
@@ -23,6 +24,7 @@ export const CHECKLIST_WORDS: ChecklistWords = {
   states: { done: ', done', now: ', under way', next: ', next' },
   count: (done, of) => (done === of ? 'All done' : `${done} of ${of} done`),
   now: 'Now',
+  took: formatElapsed,
 };
 
 export interface ChecklistProps {
@@ -74,7 +76,7 @@ export function Checklist({
                 {item.state === 'now'
                   ? said.now
                   : item.state === 'done' && item.took !== undefined
-                    ? formatElapsed(item.took)
+                    ? said.took(item.took)
                     : ''}
               </span>
             )}

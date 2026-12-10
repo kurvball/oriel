@@ -91,7 +91,61 @@ describe('Thread', () => {
         (turn) => turn.getAttribute('data-look') === 'daybook',
       ),
     ).toBe(true);
-    rerender(<Thread turns={turns.slice(0, 2)} look="daybook" paced={false} />);
+    rerender(
+      <Thread
+        turns={turns.slice(0, 2)}
+        look="daybook"
+        now={new Date(2026, 0, 12, 12).getTime()}
+        paced={false}
+      />,
+    );
     expect(screen.queryByRole('separator')).toBeNull();
+  });
+
+  it('in the daybook, names a single past day, skips a turn it can’t date, and keeps time without now', () => {
+    const said = (id: string, started: string) => ({
+      id,
+      run: 'r',
+      speaker: { kind: 'agent' as const, name: 'Claude' },
+      text: `Said ${id}.`,
+      state: 'done' as const,
+      steps: [],
+      attachments: [],
+      started,
+    });
+    const lines = () => screen.queryAllByRole('separator').map((line) => line.getAttribute('aria-label'));
+    const zone = { locale: 'en-US', timeZone: 'UTC' };
+    const now = Date.parse('2026-03-10T12:00:00Z');
+    const { rerender, unmount } = render(
+      <Thread
+        turns={[said('a', '2026-03-02T09:00:00Z'), said('b', '2026-03-02T10:00:00Z')]}
+        look="daybook"
+        now={now}
+        paced={false}
+        {...zone}
+      />,
+    );
+    expect(lines()).toEqual(['Monday, March 2']);
+    rerender(
+      <Thread
+        turns={[said('a', '2025-03-02T09:00:00Z'), said('b', 'soon'), said('c', '2025-03-02T10:00:00Z')]}
+        look="daybook"
+        now={now}
+        paced={false}
+        {...zone}
+      />,
+    );
+    expect(lines()).toEqual(['Sunday, March 2, 2025']);
+    const today = new Date();
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 12);
+    unmount();
+    render(
+      <Thread
+        turns={[said('a', yesterday.toISOString()), said('b', today.toISOString())]}
+        look="daybook"
+        paced={false}
+      />,
+    );
+    expect(lines()).toEqual(['Yesterday', 'Today']);
   });
 });

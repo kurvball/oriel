@@ -23,7 +23,9 @@ describe('ThreadCleared', () => {
     );
     expect(screen.getByText('You cleared the conversation at 11:40.', { exact: false })).toBeTruthy();
     expect(screen.getByText('The agent still has all of it.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Show it again' }));
+    const toggle = screen.getByRole('button', { name: 'Show it again' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
     expect(onRevealedChange).toHaveBeenLastCalledWith(true);
     rerender(
       <ThreadCleared
@@ -34,6 +36,7 @@ describe('ThreadCleared', () => {
       />,
     );
     expect(screen.getByText('You cleared the conversation here, at 11:40.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Hide it again' }).getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Hide it again' }));
     expect(onRevealedChange).toHaveBeenLastCalledWith(false);
   });
