@@ -145,10 +145,11 @@ export function PageList({
                     onKeyDown={(event) => move(event, page.id)}
                   >
                     <span data-slot="page-list-name">{page.name}</span>
+                    {page.count !== undefined && ' '}
                     {page.count !== undefined && (
                       <span data-slot="page-list-count">
                         <span aria-hidden="true">{page.count}</span>
-                        <span data-oriel-hidden="">{` ${said.count(page.count)}`}</span>
+                        <span data-oriel-hidden="">{said.count(page.count)}</span>
                       </span>
                     )}
                   </button>

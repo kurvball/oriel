@@ -1,20 +1,22 @@
 import { SourceView } from './SourceView.tsx';
 
-const CODE = `import { priceOf } from '../catalogue/price.ts';
-import type { Basket, Line } from './lines.ts';
-
-export const DELIVERY = 4.5;
-
-export function lineTotal(line: Line): number {
-  return priceOf(line.product) * line.count;
-}
-
-export function totalOf(basket: Basket, discount = 0): number {
-  const lines = basket.lines.reduce((sum, line) => sum + lineTotal(line), 0);
-  const delivery = lines > 60 ? 0 : DELIVERY;
-  return Math.max(0, lines - discount) + delivery;
-}
-`;
+const CODE =
+  [
+    "import { priceOf } from '../catalogue/price.ts';",
+    "import type { Basket, Line } from './lines.ts';",
+    '',
+    'export const DELIVERY = 4.5;',
+    '',
+    'export function lineTotal(line: Line): number {',
+    '  return priceOf(line.product) * line.count;',
+    '}',
+    '',
+    'export function totalOf(basket: Basket, discount = 0): number {',
+    '  const lines = basket.lines.reduce((sum, line) => sum + lineTotal(line), 0);',
+    '  const delivery = lines > 60 ? 0 : DELIVERY;',
+    '  return Math.max(0, lines - discount) + delivery;',
+    '}',
+  ].join('\n') + '\n';
 
 const KEYWORDS = new Set(['import', 'from', 'type', 'export', 'const', 'function', 'return']);
 

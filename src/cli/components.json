@@ -6,7 +6,7 @@
     "description": "A map of nodes in columns, joined by lines: which files use which, how areas depend on each other, or what a function calls. Each node is a card, a button that opens it. The cards sit in HTML, and one SVG layer draws the lines under them. A column longer than `fold` folds into a stack card that opens it in place, and a column with `framed` draws a frame that lines can end on, as a whole area does. The canvas drags to pan, zooms with Zoom in and Zoom out, a pinch or Ctrl and the wheel, and Fit brings the whole map back. Arrow keys move between cards; the card in focus brings its own lines forward, dims the rest, and says what it is in a polite status. Over `most` nodes, or with `layout=\"list\"`, the nodes are a list instead, by column, with where each one's lines lead.",
     "import": "@kurvball/oriel",
     "since": "unreleased",
-    "example": "<NodeMap\n  nodes={files.map((file) => ({ id: file.path, title: file.name, detail: file.path, about: file.summary, column: 1 }))}\n  edges={uses}\n  columns={[{ title: 'Used by' }, { id: 'area', title: area.name, framed: true }, { title: 'Uses' }]}\n  onOpen={openFile}\n/>",
+    "example": "<NodeMap\n  nodes={files.map((file) => ({\n    id: file.path,\n    title: file.name,\n    detail: file.path,\n    about: file.summary,\n    column: 1,\n  }))}\n  edges={uses}\n  columns={[{ title: 'Used by' }, { id: 'area', title: area.name, framed: true }, { title: 'Uses' }]}\n  onOpen={openFile}\n/>",
     "props": [
       {
         "name": "nodes",
@@ -429,7 +429,7 @@
     "description": "One page written about code: where it sits, its title and summary, facts, which files changed since it was written, links to other pages, its sections through [`DocSection`](/reference/components/documents/#docsection), and anything the app puts in it, such as a `NodeMap`. Links in its text open through `onOpen`: a link to a known page id opens that page, and a relative path, with `#L12` or `#L12-L20`, opens that file at that line. Other links draw as text. It ends by saying that a model wrote it, so a reader takes it as notes, not instructions. Set `section` to scroll to one.",
     "import": "@kurvball/oriel",
     "since": "unreleased",
-    "example": "<PageView\n  title={page.title}\n  trail={[{ label: 'Overview', page: 'overview' }, { label: page.folder, mono: true }]}\n  summary={page.summary}\n  sections={page.sections}\n  pages={pageIds}\n  onOpen={(target) => (target.kind === 'page' ? openPage(target.id) : openFile(target.path, target.line))}\n>\n  <NodeMap nodes={page.nodes} edges={page.edges} onOpen={openFile} />\n</PageView>",
+    "example": "<PageView\n  title={page.title}\n  trail={[\n    { label: 'Overview', page: 'overview' },\n    { label: page.folder, mono: true },\n  ]}\n  summary={page.summary}\n  sections={page.sections}\n  pages={pageIds}\n  onOpen={(target) => (target.kind === 'page' ? openPage(target.id) : openFile(target.path, target.line))}\n>\n  <NodeMap nodes={page.nodes} edges={page.edges} onOpen={openFile} />\n</PageView>",
     "props": [
       {
         "name": "title",
@@ -737,7 +737,7 @@
     "description": "One file, read only: its summary, then its lines with their numbers, highlighted through the host's `highlighter`, and a short note pinned after the first line of each range it describes, one for each function. It says instead of the text when the file is being read, couldn't be read, isn't there, is binary, is too large, is withheld as a secret, or is empty. A truncated file shows its start without highlighting or notes. A Markdown file draws formatted, with a switch to its source, and its relative links open files through `onOpenFile`. Set `line` to scroll to a line and mark it.",
     "import": "@kurvball/oriel",
     "since": "unreleased",
-    "example": "<SourceView path={file.path} text={file.text} language=\"ts\" summary={file.summary} notes={file.notes} line={12} />",
+    "example": "<SourceView\n  path={file.path}\n  text={file.text}\n  language=\"ts\"\n  summary={file.summary}\n  notes={file.notes}\n  line={12}\n/>",
     "props": [
       {
         "name": "path",

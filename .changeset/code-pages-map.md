@@ -12,3 +12,8 @@ Six components draw pages written about code, a map of how its parts connect, an
 - `FilePath` draws where a file sits, with its folders as buttons.
 
 `NodeMap` and `FileTree` place what they draw through the object model, never a `style` attribute, so a `style-src 'self'` policy still holds. The playground gains the Code pages screen.
+
+```announce
+rehearse: src/components/*/reach.ts — The playground's list of components gains FilePath, FileTree, NodeMap, PageList, PageView and SourceView, and its list of screens gains Code pages.
+rehearse: playground/screens/*/reach.ts — The playground's list of components gains FilePath, FileTree, NodeMap, PageList, PageView and SourceView, and its list of screens gains Code pages.
+```

@@ -113,12 +113,14 @@ export function FileTree({ files, current, onFile, words }: FileTreeProps) {
           <span data-slot="file-tree-row">
             {row.folder && <ChevronMark />}
             <span data-slot="file-tree-name">{row.name}</span>
+            {row.file?.changed && ' '}
             {row.file?.changed && (
               <span data-slot="file-tree-changed">
-                <span data-oriel-hidden="">{` ${said.changed}`}</span>
+                <span data-oriel-hidden="">{said.changed}</span>
               </span>
             )}
-            {row.file?.withheld && <span data-slot="file-tree-withheld">{` ${said.withheld}`}</span>}
+            {row.file?.withheld && ' '}
+            {row.file?.withheld && <span data-slot="file-tree-withheld">{said.withheld}</span>}
           </span>
         </li>
       ))}
