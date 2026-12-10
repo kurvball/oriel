@@ -46,14 +46,44 @@ const unique = (slug: string, counts: Map<string, number>): string => {
   return seen === 0 ? slug : `${slug}-${seen}`;
 };
 
-const plain = (text: string): string =>
-  text
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]*>/g, '')
-    .replace(/(^|[^\p{L}\p{N}])_+(?=\S)/gu, '$1')
-    .replace(/(\S)_+(?=$|[^\p{L}\p{N}])/gu, '$1');
+const WORD = /[\p{L}\p{N}]/u;
 
-const ATX = /^ {0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+const word = (char: string | undefined): boolean => char !== undefined && WORD.test(char);
+
+function plain(text: string): string {
+  let out = '';
+  let closes = { ')': true, '>': true };
+  let at = 0;
+  while (at < text.length) {
+    const char = text[at]!;
+    const skip = char === ']' && text[at + 1] === '(' ? ')' : char === '<' ? '>' : null;
+    if (skip !== null && closes[skip]) {
+      const close = text.indexOf(skip, at + 1);
+      if (close !== -1) {
+        at = close + 1;
+        continue;
+      }
+      closes = { ...closes, [skip]: false };
+    }
+    if (char !== '_' || (word(text[at - 1]) && word(text[at + 1]))) out += char;
+    at += 1;
+  }
+  return out;
+}
+
+const OPENING = /^ {0,3}#{1,6}(?=[ \t]|$)/;
+
+function atxOf(line: string): string | null {
+  const opening = OPENING.exec(line);
+  if (opening === null) return null;
+  const rest = line.slice(opening[0].length).trim();
+  let cut = rest.length;
+  while (cut > 0 && rest[cut - 1] === '#') cut -= 1;
+  if (cut === rest.length) return rest;
+  if (cut === 0) return '';
+  return rest[cut - 1] === ' ' || rest[cut - 1] === '\t' ? rest.slice(0, cut).trim() : rest;
+}
+
 const SETEXT = /^ {0,3}(?:=+|-+)[ \t]*$/;
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 const BLOCK = /^ {0,3}(?:[>*+-]|\d+[.)]|#)/;
@@ -75,8 +105,8 @@ export function headingsOf(markdown: string): Set<string> {
       before = '';
       continue;
     }
-    const atx = ATX.exec(line);
-    if (atx !== null) found.add(unique(slugOf(plain(atx[1] ?? '')), counts));
+    const atx = atxOf(line);
+    if (atx !== null) found.add(unique(slugOf(plain(atx)), counts));
     else if (SETEXT.test(line) && before.trim() !== '' && !BLOCK.test(before))
       found.add(unique(slugOf(plain(before)), counts));
     before = atx === null ? line : '';
