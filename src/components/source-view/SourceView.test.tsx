@@ -133,6 +133,53 @@ describe('SourceView', () => {
     HTMLElement.prototype.scrollIntoView = before;
   });
 
+  it('names each heading as a code host does, and makes a link a button only when its heading is there', () => {
+    const scrolled = vi.fn();
+    const before = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrolled;
+    const text = [
+      '## a &amp; b',
+      '',
+      '## 1 < 2 > 1',
+      '',
+      '> ## Dup',
+      '',
+      '- ## Dup',
+      '',
+      '## Dup',
+      '',
+      'Many',
+      'lines',
+      '---',
+      '',
+      '## ![img](logo.png) Title',
+      '',
+      '## foo',
+      '## foo-1',
+      '## foo',
+      '',
+      '[amp](#a--b) [old amp](#a-amp-b) [less](#1--2--1) [dead](#1--1) [quoted](#dup) [listed](#dup-1) [third](#dup-2) [lines](#manylines) [image](#-title) [img title](#img-title) [last foo](#foo-2)',
+    ].join('\n');
+    const { container } = render(<SourceView path="docs/README.md" text={text} markdown />);
+    const headings = [...container.querySelectorAll('h2')];
+    expect(headings).toHaveLength(10);
+    for (const name of ['old amp', 'dead', 'img title'])
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    const jumps: [string, number][] = [
+      ['amp', 0],
+      ['less', 1],
+      ['quoted', 2],
+      ['listed', 3],
+      ['third', 4],
+      ['lines', 5],
+      ['image', 6],
+      ['last foo', 9],
+    ];
+    for (const [name] of jumps) fireEvent.click(screen.getByRole('button', { name }));
+    expect(scrolled.mock.contexts).toEqual(jumps.map(([, at]) => headings[at]));
+    HTMLElement.prototype.scrollIntoView = before;
+  });
+
   it('keeps its links, and the focus on one, when the app passes new callbacks', () => {
     const text = 'Read [the setup](setup.md#L2).';
     const { rerender } = render(

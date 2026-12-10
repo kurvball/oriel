@@ -5,7 +5,7 @@ import {
   awayOf,
   described,
   fragmentOf,
-  headingsOf,
+  headingNamesOf,
   Tipped,
   useJump,
   worded,
@@ -101,7 +101,7 @@ const NO_IMAGES = (): boolean => false;
 
 const NO_NOTES: SourceNote[] = [];
 
-const NO_HEADINGS: ReadonlySet<string> = new Set();
+const NO_HEADINGS: string[] = [];
 
 export function SourceView({
   path,
@@ -134,11 +134,11 @@ export function SourceView({
   const opensFiles = onOpenFile !== undefined;
   const opensLinks = onOpenLink !== undefined;
   const formatted = markdown && !truncated && !asSource;
-  const headings = useMemo(
-    () => (formatted && text !== undefined ? headingsOf(text) : NO_HEADINGS),
+  const names = useMemo(
+    () => (formatted && text !== undefined ? headingNamesOf(text) : NO_HEADINGS),
     [formatted, text],
   );
-  const { holder, jump } = useJump();
+  const { holder, jump } = useJump(names);
   const drawLink = useMemo(
     (): DrawLink =>
       ({ href, title, children }) => {
@@ -154,7 +154,7 @@ export function SourceView({
         const away = awayOf(href);
         if (link !== null && opensFiles)
           return asButton(() => calls.current.onOpenFile?.(link.path, link.line, link.end));
-        if (link === null && fragment !== undefined && headings.has(fragment))
+        if (link === null && fragment !== undefined && names.includes(fragment))
           return asButton(() => jump(fragment));
         if (link === null && away !== null && opensLinks)
           return asButton(() => calls.current.onOpenLink?.(away));
@@ -168,7 +168,7 @@ export function SourceView({
           <span data-slot="source-view-link-text">{children}</span>
         );
       },
-    [path, opensFiles, opensLinks, headings, jump, calls],
+    [path, opensFiles, opensLinks, names, jump, calls],
   );
   const images = useMemo((): Partial<Host> => ({ allowImage }), [allowImage]);
   const shown = state === 'text' && text !== undefined;

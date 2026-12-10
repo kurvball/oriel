@@ -144,6 +144,29 @@ describe('PageView', () => {
     HTMLElement.prototype.scrollIntoView = before;
   });
 
+  it('names sections by their headings as a code host does, repeats included', () => {
+    const scrolled = vi.fn();
+    const before = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrolled;
+    const text = (said: string) => [{ kind: 'text' as const, text: said }];
+    const sections = [
+      {
+        id: 'about',
+        heading: 'About',
+        blocks: text('[a](#a--b) [b](#rules) [c](#rules-1) [d](#rules-2) [e](#gifts) [f](#a-amp-b)'),
+      },
+      { id: 'amp', heading: 'a & b', blocks: text('x') },
+      { id: 'rules', heading: 'Rules', blocks: text('x') },
+      { id: 'gifts', heading: 'Rules', blocks: text('x') },
+    ];
+    const { container } = render(<PageView title="Basket" sections={sections} />);
+    const held = [...container.querySelectorAll('[data-slot="page-view-section"]')];
+    for (const name of ['d', 'f']) expect(screen.queryByRole('button', { name })).toBeNull();
+    for (const name of ['a', 'b', 'c', 'e']) fireEvent.click(screen.getByRole('button', { name }));
+    expect(scrolled.mock.contexts).toEqual([held[1], held[2], held[3], held[3]]);
+    HTMLElement.prototype.scrollIntoView = before;
+  });
+
   it('keeps its links and the focus on one when the app passes a new onOpen, and opens other links through onOpenLink', () => {
     const away = {
       id: 'away',

@@ -1,3 +1,8 @@
+import GithubSlugger from 'github-slugger';
+import type { Heading, Nodes } from 'mdast';
+import { fromMarkdown } from 'mdast-util-from-markdown';
+import { gfmFromMarkdown } from 'mdast-util-gfm';
+import { gfm } from 'micromark-extension-gfm';
 import { Children, useCallback, useRef, type ReactNode, type RefObject } from 'react';
 import { safeHref } from './host.tsx';
 import { OrielTip, type OrielTipProps } from './popups.tsx';
@@ -33,96 +38,53 @@ export function awayOf(href: string): string | null {
   return safeHref(link);
 }
 
-export const slugOf = (text: string): string =>
-  text
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
-    .replace(/ /g, '-');
-
-const unique = (slug: string, counts: Map<string, number>): string => {
-  const seen = counts.get(slug) ?? 0;
-  counts.set(slug, seen + 1);
-  return seen === 0 ? slug : `${slug}-${seen}`;
-};
-
-const WORD = /[\p{L}\p{N}]/u;
-
-const word = (char: string | undefined): boolean => char !== undefined && WORD.test(char);
-
-function plain(text: string): string {
-  let out = '';
-  let closes = { ')': true, '>': true };
-  let at = 0;
-  while (at < text.length) {
-    const char = text[at]!;
-    const skip = char === ']' && text[at + 1] === '(' ? ')' : char === '<' ? '>' : null;
-    if (skip !== null && closes[skip]) {
-      const close = text.indexOf(skip, at + 1);
-      if (close !== -1) {
-        at = close + 1;
-        continue;
-      }
-      closes = { ...closes, [skip]: false };
-    }
-    if (char !== '_' || (word(text[at - 1]) && word(text[at + 1]))) out += char;
-    at += 1;
+function walk(root: Nodes, visit: (node: Nodes) => boolean): void {
+  const stack: Nodes[] = [root];
+  while (stack.length > 0) {
+    const node = stack.pop()!;
+    if (!visit(node) || !('children' in node)) continue;
+    for (let at = node.children.length - 1; at >= 0; at -= 1) stack.push(node.children[at]!);
   }
-  return out;
 }
 
-const OPENING = /^ {0,3}#{1,6}(?=[ \t]|$)/;
-
-function atxOf(line: string): string | null {
-  const opening = OPENING.exec(line);
-  if (opening === null) return null;
-  const rest = line.slice(opening[0].length).trim();
-  let cut = rest.length;
-  while (cut > 0 && rest[cut - 1] === '#') cut -= 1;
-  if (cut === rest.length) return rest;
-  if (cut === 0) return '';
-  return rest[cut - 1] === ' ' || rest[cut - 1] === '\t' ? rest.slice(0, cut).trim() : rest;
+function textOf(heading: Heading): string {
+  let text = '';
+  walk(heading, (node) => {
+    if (node.type === 'text' || node.type === 'inlineCode') text += node.value;
+    return true;
+  });
+  return text;
 }
 
-const SETEXT = /^ {0,3}(?:=+|-+)[ \t]*$/;
-const FENCE = /^ {0,3}(`{3,}|~{3,})/;
-const BLOCK = /^ {0,3}(?:[>*+-]|\d+[.)]|#)/;
-
-export function headingsOf(markdown: string): Set<string> {
-  const counts = new Map<string, number>();
-  const found = new Set<string>();
-  let fence: string | null = null;
-  let before = '';
-  for (const line of markdown.split(/\r\n|\n|\r/)) {
-    const fenced = FENCE.exec(line);
-    if (fence !== null) {
-      if (fenced !== null && fenced[1]!.startsWith(fence)) fence = null;
-      before = '';
-      continue;
-    }
-    if (fenced !== null) {
-      fence = fenced[1]!;
-      before = '';
-      continue;
-    }
-    const atx = atxOf(line);
-    if (atx !== null) found.add(unique(slugOf(plain(atx)), counts));
-    else if (SETEXT.test(line) && before.trim() !== '' && !BLOCK.test(before))
-      found.add(unique(slugOf(plain(before)), counts));
-    before = atx === null ? line : '';
-  }
-  return found;
+export function namesOf(headings: readonly string[]): string[] {
+  const slugger = new GithubSlugger();
+  return headings.map((heading) => slugger.slug(heading));
 }
 
-export function useJump(): { holder: RefObject<HTMLDivElement | null>; jump: (slug: string) => void } {
+export function headingNamesOf(markdown: string): string[] {
+  const headings: string[] = [];
+  const root = fromMarkdown(markdown, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
+  walk(root, (node) => {
+    if (node.type !== 'heading') return true;
+    headings.push(textOf(node));
+    return false;
+  });
+  return namesOf(headings);
+}
+
+export function useJump(names: readonly string[]): {
+  holder: RefObject<HTMLDivElement | null>;
+  jump: (name: string) => void;
+} {
   const holder = useRef<HTMLDivElement | null>(null);
-  const jump = useCallback((slug: string) => {
-    const counts = new Map<string, number>();
-    for (const heading of holder.current?.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6') ?? []) {
-      if (unique(slugOf(heading.textContent ?? ''), counts) !== slug) continue;
-      if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' });
-      return;
-    }
-  }, []);
+  const jump = useCallback(
+    (name: string) => {
+      const at = names.indexOf(name);
+      if (at === -1) return;
+      const heading = holder.current?.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6')[at];
+      if (typeof heading?.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' });
+    },
+    [names],
+  );
   return { holder, jump };
 }

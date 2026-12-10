@@ -1,7 +1,7 @@
 import { useId, useMemo, useRef, type ElementType, type ReactNode } from 'react';
 import type { Section } from '../../core/index.ts';
 import { HostProvider, type DrawLink, type Host } from '../../primitives/host.tsx';
-import { awayOf, described, fragmentOf, slugOf, Tipped, worded } from '../../primitives/links.tsx';
+import { awayOf, described, fragmentOf, namesOf, Tipped, worded } from '../../primitives/links.tsx';
 import { OrielTip } from '../../primitives/popups.tsx';
 import { useLatest } from '../../primitives/useLatest.ts';
 import { useScrolledTo } from '../../primitives/useScrolledTo.ts';
@@ -155,12 +155,12 @@ export function PageView({
   const known = useMemo(() => new Set<string>(JSON.parse(pagesKey) as string[]), [pagesKey]);
   const sectionsKey = JSON.stringify(sections.map((each) => [each.id, each.heading]));
   const anchors = useMemo(() => {
-    const found = new Map<string, string>();
-    for (const [id, heading] of JSON.parse(sectionsKey) as [string, string][]) {
-      if (!found.has(id)) found.set(id, id);
-      const slug = slugOf(heading);
-      if (!found.has(slug)) found.set(slug, id);
-    }
+    const listed = JSON.parse(sectionsKey) as [string, string][];
+    const found = new Map<string, string>(listed.map(([id]) => [id, id]));
+    const names = namesOf(listed.map(([, heading]) => heading));
+    listed.forEach(([id], at) => {
+      if (!found.has(names[at]!)) found.set(names[at]!, id);
+    });
     return found;
   }, [sectionsKey]);
   const host = useMemo((): Partial<Host> => {
