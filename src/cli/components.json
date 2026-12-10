@@ -952,10 +952,6 @@
     ],
     "states": [
       {
-        "name": "DELIVERY",
-        "page": "#/c/source-view/delivery"
-      },
-      {
         "name": "Notes",
         "page": "#/c/source-view/notes"
       },
