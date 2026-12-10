@@ -43,13 +43,13 @@ describe('NodeMap', () => {
     const many = Array.from({ length: 12 }, (_, at) => node(`file-${at}`, 1));
     const layout = layoutOf([node('a', 0), ...many], [{ from: 'a', to: 'file-11' }], [], new Set(), 9);
     expect(layout.cards.filter((card) => card.node?.column === 1)).toHaveLength(7);
-    const stack = layout.cards.find((card) => card.id === stackOf('1'));
+    const stack = layout.cards.find((card) => card.id === stackOf(1));
     expect(stack?.stack?.hidden).toHaveLength(5);
-    expect(layout.lines.map((line) => [line.from, line.to])).toEqual([['a', stackOf('1')]]);
+    expect(layout.lines.map((line) => [line.from, line.to])).toEqual([['a', stackOf(1)]]);
     expect([layout.cards[0]!.x, layout.cards[1]!.x]).toEqual([16, 308]);
-    const opened = layoutOf([node('a', 0), ...many], [], [], new Set(['1']), 9);
+    const opened = layoutOf([node('a', 0), ...many], [], [], new Set([1]), 9);
     expect(opened.cards.filter((card) => card.node?.column === 1)).toHaveLength(12);
-    expect(opened.cards.find((card) => card.id === stackOf('1'))?.stack).toMatchObject({ opened: true });
+    expect(opened.cards.find((card) => card.id === stackOf(1))?.stack).toMatchObject({ opened: true });
   });
 
   it('places nodes by their row, and joins lines to a framed column', () => {
@@ -231,7 +231,7 @@ describe('NodeMap', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
     const zoomed = sceneOf(container).style.transform;
     fireEvent.click(screen.getByRole('button', { name: '3 more Show them all' }));
-    expect(onOpenedChange).toHaveBeenLastCalledWith(['0']);
+    expect(onOpenedChange).toHaveBeenLastCalledWith([0]);
     expect(screen.getAllByRole('button', { name: /^file-/ })).toHaveLength(10);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'file-7' }));
     expect(sceneOf(container).style.transform).toBe(zoomed);
@@ -247,7 +247,7 @@ describe('NodeMap', () => {
     act(() => stack.focus());
     fireEvent.click(stack);
     expect(screen.getAllByRole('button', { name: /^file-/ })).toHaveLength(7);
-    rerender(<NodeMap nodes={many} opened={['0']} onOpenedChange={() => undefined} />);
+    rerender(<NodeMap nodes={many} opened={[0]} onOpenedChange={() => undefined} />);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Show fewer' }));
   });
 
@@ -289,5 +289,68 @@ describe('NodeMap', () => {
     expect(screen.getByText('Nothing to map yet.')).toBeTruthy();
     rerender(<NodeMap nodes={[]} loading />);
     expect(screen.getByRole('group', { name: 'Map' }).getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('keeps a column named by an id apart from an unnamed column at that index', () => {
+    const many = (column: number) => Array.from({ length: 12 }, (_, at) => node(`c${column}-${at}`, column));
+    const columns = [{ id: '1', framed: true }, { framed: true }];
+    const layout = layoutOf([...many(0), ...many(1)], [], columns, new Set(['1']), 9);
+    const stacks = layout.cards.filter((card) => card.stack);
+    expect(stacks.map((card) => card.stack!.key)).toEqual(['1', 1]);
+    expect(new Set(stacks.map((card) => card.id)).size).toBe(2);
+    expect(new Set(layout.frames.map((frame) => frame.id)).size).toBe(2);
+    expect(stacks.map((card) => card.stack!.opened)).toEqual([true, false]);
+    expect(layout.cards.filter((card) => card.node)).toHaveLength(12 + 7);
+  });
+
+  it('brings the stack back into view when it folds again', () => {
+    measured(704);
+    const many = Array.from({ length: 30 }, (_, at) => node(`file-${at}`, 0));
+    const { container } = render(<NodeMap nodes={many} />);
+    const shift = () =>
+      Number(/translate\([^,]+, (-?[\d.]+)px\)/.exec(sceneOf(container).style.transform)?.[1] ?? 0);
+    fireEvent.click(screen.getByRole('button', { name: '23 more Show them all' }));
+    const fewer = screen.getByRole('button', { name: 'Show fewer' });
+    act(() => fewer.focus());
+    const deep = shift();
+    expect(deep).toBeLessThan(-1000);
+    fireEvent.click(fewer);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '23 more Show them all' }));
+    expect(shift()).toBeGreaterThan(deep);
+    expect(shift()).toBeGreaterThan(-600);
+  });
+
+  it('tells the app when the card in focus goes away while focus is elsewhere', () => {
+    const onFocusChange = vi.fn();
+    const nodes = [node('a', 0), node('b', 1)];
+    const { container, rerender } = render(<NodeMap nodes={nodes} onFocusChange={onFocusChange} />);
+    act(() => screen.getByRole('button', { name: 'b' }).focus());
+    act(() => screen.getByRole('button', { name: 'b' }).blur());
+    expect(onFocusChange).toHaveBeenLastCalledWith('b');
+    rerender(<NodeMap nodes={[node('a', 0)]} onFocusChange={onFocusChange} />);
+    expect(onFocusChange).toHaveBeenLastCalledWith(null);
+    expect(container.querySelector('[data-on]')).toBeNull();
+    const held = vi.fn();
+    const controlled = render(<NodeMap nodes={nodes} focused="b" onFocusChange={held} />);
+    controlled.rerender(<NodeMap nodes={[node('a', 0)]} focused="b" onFocusChange={held} />);
+    controlled.rerender(<NodeMap nodes={[node('a', 0)]} focused="b" onFocusChange={held} />);
+    expect(held.mock.calls).toEqual([[null]]);
+  });
+
+  it('keeps the line under the map out of reach, and treats a click on the card in focus as a click', () => {
+    measured(704);
+    const terms = GRID.map((each) => ({ ...each, about: 'A [term](# "tip")' }));
+    const { container } = render(<NodeMap nodes={terms} focused="n0-0" />);
+    expect(container.querySelector('[data-slot="node-map-status"]')!.hasAttribute('inert')).toBe(true);
+    const far = screen.getByRole('button', { name: /^n5-3/ });
+    const before = sceneOf(container).style.transform;
+    fireEvent.pointerDown(far);
+    act(() => far.focus());
+    expect(sceneOf(container).style.transform).toBe(before);
+    fireEvent.pointerDown(far);
+    fireEvent.click(far);
+    act(() => far.blur());
+    act(() => far.focus());
+    expect(sceneOf(container).style.transform).not.toBe(before);
   });
 });

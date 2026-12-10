@@ -33,7 +33,7 @@ export interface Rect {
 export interface MapCard extends Rect {
   id: string;
   node?: MapNode;
-  stack?: { key: string; hidden: string[]; opened?: boolean };
+  stack?: { key: ColumnKey; hidden: string[]; opened?: boolean };
 }
 
 export interface MapLine {
@@ -81,9 +81,21 @@ export interface MapLinks {
   from: string[];
 }
 
-export const stackOf = (key: string): string => `\u0000stack:${key}`;
+export type ColumnKey = string | number;
 
-const frameOf = (key: string): string => `\u0000frame:${key}`;
+export const stackOf = (key: ColumnKey): string => `\u0000stack:${JSON.stringify(key)}`;
+
+const frameOf = (key: ColumnKey): string => `\u0000frame:${JSON.stringify(key)}`;
+
+export function columnKeys(columns: MapColumn[], count: number): ColumnKey[] {
+  const seen = new Set<string>();
+  return Array.from({ length: count }, (_, index) => {
+    const id = columns[index]?.id;
+    if (!id || seen.has(id)) return index;
+    seen.add(id);
+    return id;
+  });
+}
 
 const whole = (value: number | undefined): number | undefined =>
   value !== undefined && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : undefined;
@@ -95,7 +107,7 @@ export function cleanNodes(nodes: MapNode[]): MapNode[] {
   const seen = new Set<string>();
   const clean: MapNode[] = [];
   for (const node of nodes) {
-    if (seen.has(node.id)) continue;
+    if (seen.has(node.id) || node.id.startsWith('\u0000')) continue;
     seen.add(node.id);
     clean.push({ ...node, column: whole(node.column) ?? 0, row: whole(node.row) });
   }
@@ -157,7 +169,7 @@ interface Slot {
   row: number;
 }
 
-function slotsOf(column: MapNode[], key: string, opened: ReadonlySet<string>, fold: number): Slot[] {
+function slotsOf(column: MapNode[], key: ColumnKey, opened: ReadonlySet<ColumnKey>, fold: number): Slot[] {
   const rowed = column.some((node) => node.row !== undefined);
   if (rowed) return column.map((node, at) => ({ card: { id: node.id, node }, row: node.row ?? at }));
   const folds = column.length > fold;
@@ -195,12 +207,12 @@ export function layoutOf(
   nodes: MapNode[],
   edges: MapEdge[],
   columns: MapColumn[],
-  opened: ReadonlySet<string>,
+  opened: ReadonlySet<ColumnKey>,
   fold: number,
 ): MapLayout {
   const clean = cleanNodes(nodes);
   const count = columnCount(clean, columns);
-  const keyOf = (index: number) => columns[index]?.id ?? String(index);
+  const keys = columnKeys(columns, count);
   const top = columns.some((column) => column.title) ? TITLED : PAD;
   const grouped: MapNode[][] = Array.from({ length: count }, () => []);
   for (const node of clean) grouped[node.column]!.push(node);
@@ -208,7 +220,7 @@ export function layoutOf(
   const owner = new Map<string, string>();
   const frames: MapFrame[] = [];
   grouped.forEach((column, index) => {
-    const slots = slotsOf(column, keyOf(index), opened, fold);
+    const slots = slotsOf(column, keys[index]!, opened, fold);
     for (const { card, row } of slots) {
       cards.push({ ...card, x: columnX(index), y: top + row * (CARD.height + GAP), ...CARD });
       for (const hidden of card.stack?.hidden ?? []) owner.set(hidden, card.id);
@@ -216,9 +228,9 @@ export function layoutOf(
     if (columns[index]?.framed) {
       let rows = 1;
       for (const slot of slots) rows = Math.max(rows, slot.row + 1);
-      const id = frameOf(keyOf(index));
-      const named = columns[index]?.id;
-      if (named !== undefined) owner.set(named, id);
+      const key = keys[index]!;
+      const id = frameOf(key);
+      if (typeof key === 'string') owner.set(key, id);
       frames.push({
         id,
         x: columnX(index) - FRAME,

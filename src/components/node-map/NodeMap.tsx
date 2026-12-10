@@ -51,8 +51,8 @@ export interface NodeMapProps {
   start?: 'readable' | 'fit';
   focused?: string | null;
   onFocusChange?: (id: string | null) => void;
-  opened?: string[];
-  onOpenedChange?: (opened: string[]) => void;
+  opened?: (string | number)[];
+  onOpenedChange?: (opened: (string | number)[]) => void;
   fold?: number;
   most?: number;
   loading?: boolean;
@@ -83,7 +83,7 @@ export function NodeMap({
 }: NodeMapProps) {
   const said = useWords('NodeMap', NODE_MAP_WORDS, words);
   const hint = useId();
-  const [openedHere, setOpenedHere] = useState<string[]>(NONE);
+  const [openedHere, setOpenedHere] = useState<(string | number)[]>(NONE);
   const open = opened ?? openedHere;
   const clean = useMemo(() => cleanNodes(nodes), [nodes]);
   const named = useMemo(() => linksOf(clean, edges, columns), [clean, edges, columns]);

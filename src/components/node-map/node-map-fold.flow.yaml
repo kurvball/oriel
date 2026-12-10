@@ -1,0 +1,17 @@
+name: A person folds an open stack again with the keyboard
+piece: src/components/node-map/NodeMap.stories.tsx#Stacked
+steps:
+  - click: 7 more Show them all
+    role: button
+  - key: ArrowDown
+  - key: ArrowDown
+  - key: ArrowDown
+  - key: ArrowDown
+  - key: ArrowDown
+  - key: ArrowDown
+  - key: ArrowDown
+  - snapshot: Show fewer
+    role: button
+  - key: Enter
+  - snapshot: 7 more Show them all
+    role: button

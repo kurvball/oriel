@@ -197,6 +197,8 @@ export const Columns = {};
 
 export const Focused = { args: { focused: 'basket' } };
 
+export const FocusGone = { args: { focused: 'billing' } };
+
 export const AllLines = { args: { lines: 'all' } };
 
 export const AtFit = { args: { start: 'fit', lines: 'all' } };

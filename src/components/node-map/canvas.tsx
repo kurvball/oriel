@@ -11,12 +11,14 @@ import {
 import { MinusMark, PlusMark } from '../../primitives/icons.tsx';
 import { OrielButton } from '../../primitives/OrielButton.tsx';
 import { placed } from '../../primitives/placed.ts';
+import { useTold } from '../../primitives/useTold.ts';
 import { useWheelZoom, type ZoomAnchor } from '../../primitives/useWheelZoom.ts';
 import { useWidth } from '../../primitives/useWidth.ts';
 import { Markdown } from '../markdown/index.ts';
 import {
   nearOf,
   strokeOf,
+  type ColumnKey,
   type MapCard,
   type MapLayout,
   type MapLinks,
@@ -61,7 +63,7 @@ export interface CanvasProps {
   focused?: string | null;
   onFocusChange?: (id: string | null) => void;
   onOpen?: (id: string) => void;
-  onStack: (key: string, open: boolean) => void;
+  onStack: (key: ColumnKey, open: boolean) => void;
   said: CanvasWords;
 }
 
@@ -101,7 +103,7 @@ interface Drag {
 function Status({ card, said }: { card: MapCard | undefined; said: CanvasWords }) {
   const node = card?.node;
   return (
-    <div data-slot="node-map-status" aria-hidden="true">
+    <div data-slot="node-map-status" aria-hidden="true" inert>
       {node ? (
         <>
           <span data-slot="node-map-status-title">{node.title}</span>
@@ -199,6 +201,10 @@ export function Canvas({
   const pressed = useRef<string | undefined>(undefined);
   const [last, setLast] = useState<Rect>();
   const [inside, setInside] = useState(false);
+  const [seen, setSeen] = useState(drawn);
+  const [folding, setFolding] = useState<string>();
+  const [lost, setLost] = useState<string>();
+  const [told, setTold] = useState<{ id: null }>();
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const mine = useRef(new WeakSet<EventTarget>());
   const opening =
@@ -223,13 +229,30 @@ export function Canvas({
     if (revealed !== view) set(revealed, true);
   };
 
-  if (here !== undefined && !cards.has(here)) {
-    const next = nearestCard(cards, last);
-    setHere(next);
-    if (inside && next !== undefined) setPending(next);
-  }
-  if (pending !== undefined && !cards.has(pending)) setPending(undefined);
   const controlled = focused !== undefined;
+  let nearest: string | undefined;
+  if (here !== undefined && !cards.has(here)) {
+    nearest = nearestCard(cards, last);
+    setHere(nearest);
+    if (inside && nearest !== undefined) setPending(nearest);
+  }
+  const holding = controlled ? focused : shown;
+  if (typeof holding === 'string' && !cards.has(holding) && lost !== holding) {
+    setLost(holding);
+    if (!(inside && holding === here && nearest !== undefined)) {
+      setLit(false);
+      setShown(null);
+      setTold({ id: null });
+    }
+  }
+  useTold(told, () => onFocusChange?.(null));
+  if (pending !== undefined && !cards.has(pending)) setPending(undefined);
+  if (seen !== drawn) {
+    setSeen(drawn);
+    setFolding(undefined);
+    const kept = folding ?? (inside ? here : undefined);
+    if (kept !== undefined && cards.has(kept)) reveal(kept);
+  }
   if (controlled && width !== null && focused !== shown) {
     setShown(focused);
     reveal(focused ?? undefined);
@@ -342,6 +365,7 @@ export function Canvas({
       choose(id, how);
     },
     onBlur: (event: FocusEvent<HTMLButtonElement>) => {
+      pressed.current = undefined;
       setInside(event.relatedTarget !== null && mine.current.has(event.relatedTarget));
     },
     onPointerEnter: () => setPointed(id),
@@ -351,7 +375,10 @@ export function Canvas({
       pressed.current = id;
       setLead('pointer');
     },
-    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => move(event, id),
+    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+      pressed.current = undefined;
+      move(event, id);
+    },
   });
   const glide = held?.glide ?? false;
 
@@ -431,7 +458,10 @@ export function Canvas({
                   data-on={card.id === on || undefined}
                   aria-current={card.node.current || undefined}
                   aria-describedby={described.get(card.id)}
-                  onClick={() => onOpen?.(card.id)}
+                  onClick={() => {
+                    pressed.current = undefined;
+                    onOpen?.(card.id);
+                  }}
                   {...handlers(card.id)}
                 >
                   <span data-slot="node-map-card-title">{card.node.title}</span>
@@ -452,8 +482,10 @@ export function Canvas({
                   data-apart={(near !== null && !near.has(card.id)) || undefined}
                   data-on={card.id === on || undefined}
                   onClick={() => {
+                    pressed.current = undefined;
                     const stack = card.stack!;
-                    if (!stack.opened && stack.hidden[0] !== undefined) setPending(stack.hidden[0]);
+                    if (stack.opened) setFolding(card.id);
+                    else if (stack.hidden[0] !== undefined) setPending(stack.hidden[0]);
                     onStack(stack.key, !stack.opened);
                   }}
                   {...handlers(card.id)}
