@@ -8,7 +8,7 @@ type Leaf =
   | { kind: 'table' }
   | { kind: 'code' }
   | { kind: 'fence'; marker: string }
-  | { kind: 'html'; end: RegExp | null }
+  | { kind: 'html'; end: readonly string[] | null }
   | null;
 
 export interface Flow {
@@ -171,13 +171,21 @@ function isTag(text: string, from: number): boolean {
   }
 }
 
+const RAW_ENDS = ['</script>', '</pre>', '</style>', '</textarea>'];
+
+function endsHtml(ends: readonly string[] | null, text: string): boolean {
+  if (ends === null) return false;
+  const lower = text.toLowerCase();
+  return ends.some((end) => lower.includes(end));
+}
+
 function htmlOf(text: string, at: number, paragraph: boolean): Leaf | undefined {
   if (text[at] !== '<') return undefined;
-  if (matches(HTML_RAW, text, at)) return { kind: 'html', end: /<\/(?:script|pre|style|textarea)>/i };
-  if (text.startsWith('<!--', at)) return { kind: 'html', end: /-->/ };
-  if (text.startsWith('<?', at)) return { kind: 'html', end: /\?>/ };
-  if (text.startsWith('<![CDATA[', at)) return { kind: 'html', end: /\]\]>/ };
-  if (/[A-Za-z]/.test(text[at + 2] ?? '') && text[at + 1] === '!') return { kind: 'html', end: />/ };
+  if (matches(HTML_RAW, text, at)) return { kind: 'html', end: RAW_ENDS };
+  if (text.startsWith('<!--', at)) return { kind: 'html', end: ['-->'] };
+  if (text.startsWith('<?', at)) return { kind: 'html', end: ['?>'] };
+  if (text.startsWith('<![CDATA[', at)) return { kind: 'html', end: [']]>'] };
+  if (/[A-Za-z]/.test(text[at + 2] ?? '') && text[at + 1] === '!') return { kind: 'html', end: ['>'] };
   const name = matches(HTML_NAME, text, at)?.[1];
   if (name !== undefined && HTML_NAMES.has(name.toLowerCase())) return { kind: 'html', end: null };
   if (!paragraph && isTag(text, at)) return { kind: 'html', end: null };
@@ -305,7 +313,7 @@ function leafOf(flow: Flow, cursor: Cursor): LineKind {
   }
   const html = htmlOf(text, first, paragraph !== null);
   if (html) {
-    flow.leaf = html.kind === 'html' && html.end?.test(text.slice(first + 1)) ? null : html;
+    flow.leaf = html.kind === 'html' && endsHtml(html.end, text.slice(first + 1)) ? null : html;
     return 'html';
   }
   const rest = text.slice(first);
@@ -352,7 +360,7 @@ export function read(flow: Flow, text: string): Reading {
     return { kind: 'fence', line: null, cut };
   }
   if (whole && leaf?.kind === 'html' && !(blank && leaf.end === null)) {
-    if (leaf.end?.test(text.slice(cursor.at))) flow.leaf = null;
+    if (endsHtml(leaf.end, text.slice(cursor.at))) flow.leaf = null;
     flow.blank = blank;
     return { kind: 'html', line: null, cut };
   }
