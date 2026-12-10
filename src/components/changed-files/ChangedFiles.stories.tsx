@@ -7,13 +7,13 @@ const total: ChangedFile = {
   where: 'shop',
   why: ['Takes the coupon off before tax'],
   base: [
-    'export function total(basket) {',
+    'function total(basket) {',
     '  const sum = basket.items.reduce((all, item) => all + item.price, 0);',
     '  return sum + tax(sum);',
     '}',
   ].join('\n'),
   head: [
-    'export function total(basket) {',
+    'function total(basket) {',
     '  const sum = basket.items.reduce((all, item) => all + item.price, 0);',
     '  const off = coupon(basket, sum);',
     '  return sum - off + tax(sum - off);',
@@ -35,15 +35,15 @@ const moved: ChangedFile = {
   change: 'renamed',
   from: 'apps/web/checkout/coupon.ts',
   where: 'shop',
-  base: 'export const coupon = (basket) => basket.coupon?.amount ?? 0;',
-  head: 'export const coupon = (basket, sum) => basket.coupon?.percent ? sum * basket.coupon.percent : 0;',
+  base: 'const coupon = (basket) => basket.coupon?.amount ?? 0;',
+  head: 'const coupon = (basket, sum) => basket.coupon?.percent ? sum * basket.coupon.percent : 0;',
 };
 
 const gone: ChangedFile = {
   path: 'apps/web/basket/legacy.ts',
   change: 'removed',
   where: 'shop',
-  base: 'export const legacyTotal = () => 0;',
+  base: 'const legacyTotal = () => 0;',
   head: null,
 };
 
