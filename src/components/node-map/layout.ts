@@ -83,9 +83,11 @@ export interface MapLinks {
 
 export type ColumnKey = string | number;
 
-export const stackOf = (key: ColumnKey): string => `\u0000stack:${JSON.stringify(key)}`;
+export const cardOf = (id: string): string => JSON.stringify(['node', id]);
 
-const frameOf = (key: ColumnKey): string => `\u0000frame:${JSON.stringify(key)}`;
+export const stackOf = (key: ColumnKey): string => JSON.stringify(['stack', key]);
+
+const frameOf = (key: ColumnKey): string => JSON.stringify(['frame', key]);
 
 export function columnKeys(columns: MapColumn[], count: number): ColumnKey[] {
   const seen = new Set<string>();
@@ -107,7 +109,7 @@ export function cleanNodes(nodes: MapNode[]): MapNode[] {
   const seen = new Set<string>();
   const clean: MapNode[] = [];
   for (const node of nodes) {
-    if (seen.has(node.id) || node.id.startsWith('\u0000')) continue;
+    if (seen.has(node.id)) continue;
     seen.add(node.id);
     clean.push({ ...node, column: whole(node.column) ?? 0, row: whole(node.row) });
   }
@@ -171,10 +173,12 @@ interface Slot {
 
 function slotsOf(column: MapNode[], key: ColumnKey, opened: ReadonlySet<ColumnKey>, fold: number): Slot[] {
   const rowed = column.some((node) => node.row !== undefined);
-  if (rowed) return column.map((node, at) => ({ card: { id: node.id, node }, row: node.row ?? at }));
+  if (rowed) return column.map((node, at) => ({ card: { id: cardOf(node.id), node }, row: node.row ?? at }));
   const folds = column.length > fold;
   const shown = folds && !opened.has(key) ? Math.max(1, fold - 2) : column.length;
-  const slots: Slot[] = column.slice(0, shown).map((node, row) => ({ card: { id: node.id, node }, row }));
+  const slots: Slot[] = column
+    .slice(0, shown)
+    .map((node, row) => ({ card: { id: cardOf(node.id), node }, row }));
   if (folds)
     slots.push({
       card: {
@@ -188,7 +192,7 @@ function slotsOf(column: MapNode[], key: ColumnKey, opened: ReadonlySet<ColumnKe
 
 function linesOf(edges: MapEdge[], owner: ReadonlyMap<string, string>, rects: ReadonlyMap<string, Rect>) {
   const merged = new Map<string, { from: string; to: string; weight: number }>();
-  const resolve = (id: string) => (rects.has(id) ? id : owner.get(id));
+  const resolve = (id: string) => (rects.has(cardOf(id)) ? cardOf(id) : owner.get(id));
   for (const edge of edges) {
     const from = resolve(edge.from);
     const to = resolve(edge.to);

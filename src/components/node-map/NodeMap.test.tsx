@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkStories, type StoryModule } from '../../../test/stories.tsx';
-import { cleanNodes, columnCount, layoutOf, linksOf, pathBetween, stackOf } from './layout.ts';
+import { cardOf, cleanNodes, columnCount, layoutOf, linksOf, pathBetween, stackOf } from './layout.ts';
 import { NodeMap } from './NodeMap.tsx';
 import * as stories from './NodeMap.stories.tsx';
 import { fitWidth, nearestCard, nextCard, openedToRead, revealIn, zoomView } from './view.ts';
@@ -45,7 +46,7 @@ describe('NodeMap', () => {
     expect(layout.cards.filter((card) => card.node?.column === 1)).toHaveLength(7);
     const stack = layout.cards.find((card) => card.id === stackOf(1));
     expect(stack?.stack?.hidden).toHaveLength(5);
-    expect(layout.lines.map((line) => [line.from, line.to])).toEqual([['a', stackOf(1)]]);
+    expect(layout.lines.map((line) => [line.from, line.to])).toEqual([[cardOf('a'), stackOf(1)]]);
     expect([layout.cards[0]!.x, layout.cards[1]!.x]).toEqual([16, 308]);
     const opened = layoutOf([node('a', 0), ...many], [], [], new Set([1]), 9);
     expect(opened.cards.filter((card) => card.node?.column === 1)).toHaveLength(12);
@@ -63,13 +64,32 @@ describe('NodeMap', () => {
       new Set(),
       9,
     );
-    expect(layout.cards.find((card) => card.id === 'deep')?.y).toBe(34 + 3 * 68);
+    expect(layout.cards.find((card) => card.node?.id === 'deep')?.y).toBe(34 + 3 * 68);
     expect(layout.frames[0]).toMatchObject({ x: 300, y: 26 });
     expect(layout.lines).toHaveLength(1);
     expect(layout.lines[0]!.weight).toBe(5);
     expect(pathBetween({ x: 0, y: 0, width: 10, height: 10 }, { x: 40, y: 0, width: 10, height: 10 })).toBe(
       'M 10 5 C 34 5, 16 5, 40 5',
     );
+  });
+
+  it('keeps every node id, even one that reads like a key of its own', () => {
+    const odd = ['\u0000stack:1', stackOf(1), '["frame",1]', cardOf('a')];
+    const many = Array.from({ length: 12 }, (_, at) => node(`c1-${at}`, 1));
+    const nodes = [...odd.map((id) => node(id, 0)), ...many];
+    expect(cleanNodes(nodes).map((each) => each.id)).toEqual([...odd, ...many.map((each) => each.id)]);
+    const layout = layoutOf(nodes, [{ from: stackOf(1), to: 'c1-11' }], [{}, { framed: true }], new Set(), 9);
+    expect(layout.cards.filter((card) => card.node).map((card) => card.node!.id)).toEqual([
+      ...odd,
+      ...many.slice(0, 7).map((each) => each.id),
+    ]);
+    expect(new Set(layout.cards.map((card) => card.id)).size).toBe(layout.cards.length);
+    expect(layout.lines.map((line) => [line.from, line.to])).toEqual([[cardOf(stackOf(1)), stackOf(1)]]);
+    const onOpen = vi.fn();
+    const { container } = render(<NodeMap nodes={nodes} onOpen={onOpen} />);
+    expect(container.querySelectorAll('[data-slot="node-map-card"]')).toHaveLength(11);
+    fireEvent.click(screen.getByRole('button', { name: stackOf(1) }));
+    expect(onOpen).toHaveBeenCalledWith(stackOf(1));
   });
 
   it('keeps a node whose id is a number apart from an unnamed framed column', () => {
@@ -80,7 +100,7 @@ describe('NodeMap', () => {
       new Set(),
       9,
     );
-    expect(layout.lines.map((line) => [line.from, line.to])).toEqual([['0', '1']]);
+    expect(layout.lines.map((line) => [line.from, line.to])).toEqual([[cardOf('0'), cardOf('1')]]);
   });
 
   it('takes bad columns, rows, weights and repeated ids without throwing', () => {
@@ -335,6 +355,50 @@ describe('NodeMap', () => {
     controlled.rerender(<NodeMap nodes={[node('a', 0)]} focused="b" onFocusChange={held} />);
     controlled.rerender(<NodeMap nodes={[node('a', 0)]} focused="b" onFocusChange={held} />);
     expect(held.mock.calls).toEqual([[null]]);
+    controlled.rerender(<NodeMap nodes={nodes} focused="b" onFocusChange={held} />);
+    controlled.rerender(<NodeMap nodes={[node('a', 0)]} focused="b" onFocusChange={held} />);
+    expect(held.mock.calls).toEqual([[null], [null]]);
+  });
+
+  it('tells the app again when the same card goes away a second time', () => {
+    const nodes = [node('a', 0), node('b', 1)];
+    const onFocusChange = vi.fn();
+    const { container, rerender } = render(<NodeMap nodes={nodes} onFocusChange={onFocusChange} />);
+    for (const round of [1, 2]) {
+      rerender(<NodeMap nodes={nodes} onFocusChange={onFocusChange} />);
+      act(() => screen.getByRole('button', { name: 'b' }).focus());
+      act(() => screen.getByRole('button', { name: 'b' }).blur());
+      expect(onFocusChange).toHaveBeenLastCalledWith('b');
+      rerender(<NodeMap nodes={[node('a', 0)]} onFocusChange={onFocusChange} />);
+      expect(onFocusChange).toHaveBeenLastCalledWith(null);
+      expect(onFocusChange.mock.calls.filter(([id]) => id === null)).toHaveLength(round);
+      expect(container.querySelector('[data-on]')).toBeNull();
+    }
+    const held = vi.fn();
+    const Host = ({ shown }: { shown: boolean }) => {
+      const [focused, setFocused] = useState<string | null>(null);
+      return (
+        <NodeMap
+          nodes={shown ? nodes : [node('a', 0)]}
+          focused={focused}
+          onFocusChange={(id) => {
+            held(id);
+            setFocused(id);
+          }}
+        />
+      );
+    };
+    const controlled = render(<Host shown />);
+    for (const round of [1, 2]) {
+      controlled.rerender(<Host shown />);
+      act(() => within(controlled.container).getByRole('button', { name: 'b' }).focus());
+      act(() => within(controlled.container).getByRole('button', { name: 'b' }).blur());
+      expect(held).toHaveBeenLastCalledWith('b');
+      controlled.rerender(<Host shown={false} />);
+      expect(held).toHaveBeenLastCalledWith(null);
+      expect(held.mock.calls.filter(([id]) => id === null)).toHaveLength(round);
+      expect(controlled.container.querySelector('[data-on]')).toBeNull();
+    }
   });
 
   it('keeps the line under the map out of reach, and treats a click on the card in focus as a click', () => {

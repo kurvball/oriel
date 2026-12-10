@@ -16,6 +16,7 @@ import { useWheelZoom, type ZoomAnchor } from '../../primitives/useWheelZoom.ts'
 import { useWidth } from '../../primitives/useWidth.ts';
 import { Markdown } from '../markdown/index.ts';
 import {
+  cardOf,
   nearOf,
   strokeOf,
   type ColumnKey,
@@ -147,8 +148,8 @@ const Descriptions = memo(function Descriptions({
         const node = card.node;
         const id = ids.get(card.id);
         if (!node || id === undefined) return [];
-        const to = links.get(card.id)?.to ?? [];
-        const from = links.get(card.id)?.from ?? [];
+        const to = links.get(node.id)?.to ?? [];
+        const from = links.get(node.id)?.from ?? [];
         return [
           <div key={card.id} id={id} data-slot="node-map-description">
             {node.about && <Markdown text={node.about} profile="safe" />}
@@ -184,8 +185,7 @@ export function Canvas({
   const described = useMemo(() => {
     const ids = new Map<string, string>();
     drawn.cards.forEach((card, at) => {
-      const known = links.get(card.id);
-      if (card.node && (card.node.about || known)) ids.set(card.id, `${uid}-${at}`);
+      if (card.node && (card.node.about || links.has(card.node.id))) ids.set(card.id, `${uid}-${at}`);
     });
     return ids;
   }, [drawn, links, uid]);
@@ -237,14 +237,15 @@ export function Canvas({
     if (inside && nearest !== undefined) setPending(nearest);
   }
   const holding = controlled ? focused : shown;
-  if (typeof holding === 'string' && !cards.has(holding) && lost !== holding) {
+  const gone = typeof holding === 'string' && !cards.has(cardOf(holding));
+  if (gone && lost !== holding) {
     setLost(holding);
-    if (!(inside && holding === here && nearest !== undefined)) {
+    if (!(inside && cardOf(holding) === here && nearest !== undefined)) {
       setLit(false);
       setShown(null);
       setTold({ id: null });
     }
-  }
+  } else if (lost !== undefined && !(gone && lost === holding)) setLost(undefined);
   useTold(told, () => onFocusChange?.(null));
   if (pending !== undefined && !cards.has(pending)) setPending(undefined);
   if (seen !== drawn) {
@@ -255,11 +256,11 @@ export function Canvas({
   }
   if (controlled && width !== null && focused !== shown) {
     setShown(focused);
-    reveal(focused ?? undefined);
+    reveal(focused === null ? undefined : cardOf(focused));
   }
 
   const settled = here !== undefined && cards.has(here) ? here : undefined;
-  const asked = focused !== undefined && focused !== null && cards.has(focused) ? focused : undefined;
+  const asked = typeof focused === 'string' && cards.has(cardOf(focused)) ? cardOf(focused) : undefined;
   const focus = !controlled
     ? lit
       ? settled
@@ -269,7 +270,7 @@ export function Canvas({
   const stop = settled ?? focus ?? drawn.cards[0]?.id;
 
   const report = (id: string | undefined) => {
-    const node = id !== undefined && cards.get(id)?.node ? id : null;
+    const node = (id === undefined ? undefined : cards.get(id)?.node?.id) ?? null;
     setShown(node);
     onFocusChange?.(node);
   };
@@ -460,7 +461,7 @@ export function Canvas({
                   aria-describedby={described.get(card.id)}
                   onClick={() => {
                     pressed.current = undefined;
-                    onOpen?.(card.id);
+                    onOpen?.(card.node!.id);
                   }}
                   {...handlers(card.id)}
                 >
@@ -485,7 +486,7 @@ export function Canvas({
                     pressed.current = undefined;
                     const stack = card.stack!;
                     if (stack.opened) setFolding(card.id);
-                    else if (stack.hidden[0] !== undefined) setPending(stack.hidden[0]);
+                    else if (stack.hidden[0] !== undefined) setPending(cardOf(stack.hidden[0]));
                     onStack(stack.key, !stack.opened);
                   }}
                   {...handlers(card.id)}
